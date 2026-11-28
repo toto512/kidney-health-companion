@@ -47,7 +47,7 @@
     "web": "expo start --web",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "preexport:web": "npm run ocr-assets",
+    "preexport:web": "node scripts/check-turnstile-key.mjs && npm run ocr-assets",
     "export:web": "expo export --platform web"
   },
   "private": true

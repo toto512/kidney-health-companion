@@ -13,7 +13,7 @@ import { searchFoodNames } from '@/lib/foodSearch';
 import { MAX_BYTES } from '@/lib/labData';
 import { NUTRIENT_UNIT } from '@/lib/foodAmounts';
 import { plateCheck, worstFlag } from '@/lib/plateCheck';
-import { addEntry, foodById, groupEntries, MAX_SCAN_ITEMS, PORTIONS, plateTotals, portionAmounts, removeEntry, setPortion, type PortionKey, type ScanEntry } from '@/lib/plateScan';
+import { addEntry, foodById, groupEntries, MAX_SCAN_ITEMS, PORTIONS, plateTotals, portionAmounts, portionWeights, removeEntry, setPortion, weightParts, type PortionKey, type ScanEntry } from '@/lib/plateScan';
 import type { Country } from '@/lib/profile';
 import { supabase } from '@/lib/supabase';
 import { loadMyConditionIds } from '@/lib/userConditions';
@@ -102,7 +102,7 @@ export default function PlateScanScreen() {
                     <Text style={bold(color.text)}>{food.name}</Text>
                     {pa ? (
                       <>
-                        <Body>{t('plate.scan.serving', { portion: portionName(e.portion), grams: String(Math.round(pa.grams)), serving: pa.amounts.serving })}</Body>
+                        <Body>{t('plate.scan.serving', { portion: portionName(e.portion), grams: weightParts(pa.grams).g, oz: weightParts(pa.grams).oz, serving: pa.amounts.serving })}</Body>
                         {pa.rows.map((r) => (
                           <Text key={r.nutrient} style={{ fontSize: font.body, color: color.text, minHeight: 36 }}>
                             <Text style={{ fontWeight: '700' }}>{`${t(`food.n.${r.nutrient}` as Key)} `}</Text>
@@ -212,6 +212,7 @@ export default function PlateScanScreen() {
             <Text style={{ fontSize: font.body, fontWeight: '700', color: color.muted }}>{t(`foodgrp.${group}` as Key)}</Text>
             {entries.map((e) => {
               const name = foodById(e.id)!.name;
+              const weights = portionWeights(e.id, country);
               return (
                 <View key={e.id} style={{ gap: 8, padding: 12, borderRadius: 14, borderWidth: 2, borderColor: color.primary, backgroundColor: color.surface }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -222,13 +223,17 @@ export default function PlateScanScreen() {
                     </Pressable>
                   </View>
                   <Text style={{ fontSize: font.body, color: color.muted }}>{t('plate.scan.portion')}</Text>
+                  {weights ? null : <Text style={{ fontSize: font.body, color: color.muted }}>{t('plate.scan.noWeight')}</Text>}
                   <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                     {PORTIONS.map((p) => {
                       const on = e.portion === p.key;
+                      const w = weights?.find((x) => x.key === p.key);
+                      const wp = w ? weightParts(w.grams) : null;
                       return (
                         <Pressable key={p.key} accessibilityRole="radio" accessibilityState={{ selected: on, checked: on }} accessibilityLabel={`${name}, ${portionName(p.key)}`} onPress={() => setItems(setPortion(items, e.id, p.key))}
                           style={{ flexGrow: 1, flexBasis: 96, minHeight: 64, paddingVertical: 8, paddingHorizontal: 8, borderRadius: 14, borderWidth: 2, borderColor: color.primary, backgroundColor: on ? color.primary : color.surface, alignItems: 'center', justifyContent: 'center' }}>
                           <Text style={{ fontSize: font.label, fontWeight: '800', color: on ? color.primaryText : color.primary, textAlign: 'center' }}>{portionName(p.key)}</Text>
+                          {wp ? <Text style={{ fontSize: font.body * 0.85, color: on ? color.primaryText : color.primary, textAlign: 'center' }}>{t('plate.scan.weight', wp)}</Text> : null}
                         </Pressable>
                       );
                     })}

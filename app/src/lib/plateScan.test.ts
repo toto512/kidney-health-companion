@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FOOD_NUTRITION } from '../content/foodNutrition';
 import { FOODS } from '../content/foods';
 import { amountsFor, PLATE_NUTRIENTS } from './foodAmounts';
-import { addEntry, groupEntries, MAX_SCAN_ITEMS, plateTotals, portionAmounts, removeEntry, setPortion } from './plateScan';
+import { addEntry, portionWeights, weightParts, groupEntries, MAX_SCAN_ITEMS, plateTotals, portionAmounts, removeEntry, setPortion } from './plateScan';
 
 const withNums = Object.keys(FOOD_NUTRITION);
 const [a, b] = withNums;
@@ -81,5 +81,25 @@ describe('plate scan amounts', () => {
       const n = withNums.filter((id) => portionAmounts({ id, portion: 'medium' }, 'US')!.rows.find((r) => r.nutrient === k)!.value !== null).length;
       expect(n).toBeGreaterThan(withNums.length * 0.5);
     }
+  });
+});
+
+describe('portion weights in grams and ounces', () => {
+  it('Small, Medium and Large are half, one and two official servings, the same grams the totals use', () => {
+    const w = portionWeights(a, 'CA')!;
+    expect(w.map((x) => x.key)).toEqual(['small', 'medium', 'large']);
+    expect(w[0].grams).toBeCloseTo(w[1].grams / 2);
+    expect(w[2].grams).toBeCloseTo(w[1].grams * 2);
+    for (const x of w) expect(portionAmounts({ id: a, portion: x.key }, 'CA')!.grams).toBeCloseTo(x.grams);
+    expect(portionWeights(a, 'CA')).toEqual(portionWeights(a, 'US'));
+  });
+  it('gives no weights for a food without an official record', () => {
+    expect(portionWeights(noNums, 'CA')).toBeNull();
+  });
+  it('formats grams and ounces', () => {
+    expect(weightParts(28.3495)).toEqual({ g: '28', oz: '1' });
+    expect(weightParts(100)).toEqual({ g: '100', oz: '3.5' });
+    expect(weightParts(2.5)).toEqual({ g: '2.5', oz: '0.1' });
+    expect(weightParts(121.5)).toEqual({ g: '122', oz: '4.3' });
   });
 });

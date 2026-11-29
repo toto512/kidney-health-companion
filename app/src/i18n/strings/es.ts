@@ -820,7 +820,7 @@ export const es: Record<Key, string> = {
   "weight.one": "{n} peso",
   "weight.many": "{n} pesos",
   "weight.noneRange": "Últimos {days} días: sin pesos.",
-  "weight.summary": "Últimos {days} días: {count}, de {lo} a {hi} {unit}.",
+  "weight.summary": "Últimos {days} días: {count}, el más bajo {lo}, el más alto {hi} {unit}.",
   "weight.summaryOne": "Últimos {days} días: {count}, {lo} {unit}.",
   "weight.change": "Cambio del primero al último: {change} {unit}.",
   "weight.picked": "{when}: {weight} {unit}",

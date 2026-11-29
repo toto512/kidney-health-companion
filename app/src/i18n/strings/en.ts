@@ -819,7 +819,7 @@ export const en = {
   "weight.one": "{n} weight",
   "weight.many": "{n} weights",
   "weight.noneRange": "Last {days} days: no weights.",
-  "weight.summary": "Last {days} days: {count}, from {lo} to {hi} {unit}.",
+  "weight.summary": "Last {days} days: {count}, lowest {lo}, highest {hi} {unit}.",
   "weight.summaryOne": "Last {days} days: {count}, {lo} {unit}.",
   "weight.change": "Change from the first to the last: {change} {unit}.",
   "weight.picked": "{when}: {weight} {unit}",

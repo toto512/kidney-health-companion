@@ -820,7 +820,7 @@ export const he: Record<Key, string> = {
   "weight.one": "מדידה {n}",
   "weight.many": "{n} מדידות",
   "weight.noneRange": "{days} הימים האחרונים: אין מדידות משקל.",
-  "weight.summary": "{days} הימים האחרונים: {count}, מ־{lo} עד {hi} {unit}.",
+  "weight.summary": "{days} הימים האחרונים: {count}, הנמוך ביותר {lo}, הגבוה ביותר {hi} {unit}.",
   "weight.summaryOne": "{days} הימים האחרונים: {count}, {lo} {unit}.",
   "weight.change": "השינוי מהראשונה לאחרונה: {change} {unit}.",
   "weight.picked": "{when}: {weight} {unit}",

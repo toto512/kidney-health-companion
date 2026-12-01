@@ -19,9 +19,9 @@ const multOf = (p: PortionKey) => PORTIONS.find((x) => x.key === p)!.mult;
 const byId = new Map(FOODS.map((f) => [f.id, f] as const));
 export const foodById = (id: string): Food | undefined => byId.get(id);
 
-export function addEntry(items: ScanEntry[], id: string): ScanEntry[] {
+export function addEntry(items: ScanEntry[], id: string, portion: PortionKey = DEFAULT_PORTION): ScanEntry[] {
   if (!byId.has(id) || items.length >= MAX_SCAN_ITEMS || items.some((i) => i.id === id)) return items;
-  return [...items, { id, portion: DEFAULT_PORTION }];
+  return [...items, { id, portion }];
 }
 export const removeEntry = (items: ScanEntry[], id: string): ScanEntry[] => items.filter((i) => i.id !== id);
 export const setPortion = (items: ScanEntry[], id: string, portion: PortionKey): ScanEntry[] => items.map((i) => (i.id === id ? { ...i, portion } : i));

@@ -16,6 +16,8 @@ import { plateCheck, worstFlag } from '@/lib/plateCheck';
 import { addEntry, foodById, groupEntries, MAX_SCAN_ITEMS, PORTIONS, plateTotals, portionAmounts, portionWeights, removeEntry, setPortion, weightParts, type PortionKey, type ScanEntry } from '@/lib/plateScan';
 import type { Country } from '@/lib/profile';
 import { canSave, draftFromTotals, localIso, type SaltDraft } from '@/lib/saltLog';
+import { addRecent } from '@/lib/recentFoods';
+import { loadRecent, saveRecent } from '@/lib/recentFoodsData';
 import { addSalt, deleteSalt } from '@/lib/saltLogData';
 import { supabase } from '@/lib/supabase';
 import { loadMyConditionIds } from '@/lib/userConditions';
@@ -43,11 +45,13 @@ export default function PlateScanScreen() {
   const [saltState, setSaltState] = useState<'idle' | 'saving' | 'limit' | 'error'>('idle');
   const [saved, setSaved] = useState<{ id: string; draft: SaltDraft } | null>(null);
   const [undoErr, setUndoErr] = useState(false);
+  const [recent, setRecent] = useState<ScanEntry[]>([]);
 
   useEffect(() => {
     let alive = true;
     supabase.from('profiles').select('country_code').maybeSingle().then(({ data }) => { if (alive) setCountry(data?.country_code ?? null); }, () => { if (alive) setCountry(null); });
     void loadMyConditionIds().then((ids) => { if (alive) setConds(ids); });
+    void loadRecent().then((r) => { if (alive) setRecent(r); });
     return () => { alive = false; };
   }, []);
 
@@ -66,7 +70,8 @@ export default function PlateScanScreen() {
     if (r.status === 'ok') { setSaved({ id: r.id, draft: saltDraft }); setSaltState('idle'); setUndoErr(false); } else setSaltState(r.status);
   }
   // Done: save at once when the plate has an official sodium number, otherwise show the amounts (nothing to save).
-  function done() { if (saltDraft) void saveSalt(); else setResults(true); }
+  // The foods are remembered for the Recent foods buttons whichever way Done goes; a failure there never blocks the plate.
+  function done() { void saveRecent(items).then(() => loadRecent()).then(setRecent); if (saltDraft) void saveSalt(); else setResults(true); }
   async function undo() {
     if (!saved) return;
     setUndoErr(false);
@@ -219,6 +224,25 @@ export default function PlateScanScreen() {
         <Field label={t('plate.search')} value={q} onChangeText={(v) => { setQ(v); if (v) setSection(null); }} autoCorrect={false} autoCapitalize="none" returnKeyType="search" />
         {q.trim() && found.length === 0 ? <Body>{t('plate.noMatch')}</Body> : null}
         {found.map(pickRow)}
+        {!q.trim() && !section && recent.length > 0 ? (
+          <View style={{ gap: 8 }}>
+            <Text accessibilityRole="header" style={bold(color.text)}>{t('plate.recent.title')}</Text>
+            <Body>{t('plate.recent.hint')}</Body>
+            {recent.map((r) => {
+              const f = foodById(r.id)!;
+              const on = items.some((i) => i.id === r.id);
+              return (
+                <Pressable key={r.id} accessibilityRole="button" accessibilityLabel={t('plate.recent.a11y', { name: f.name, size: portionName(r.portion) })} disabled={on || items.length >= MAX_SCAN_ITEMS}
+                  onPress={() => setItems(addRecent(items, r))}
+                  style={{ minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingHorizontal: 14, borderRadius: 14, borderWidth: 2, borderColor: color.primary, backgroundColor: color.surface, opacity: on ? 0.5 : 1 }}>
+                  <FoodIcon food={f} />
+                  <Text style={{ flex: 1, minWidth: 0, fontSize: font.label, fontWeight: '700', color: color.text }}>{f.name}</Text>
+                  <Text style={{ fontSize: font.body, fontWeight: '700', color: color.primary }}>{portionName(r.portion)}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        ) : null}
         {!q.trim() ? (
           section ? (
             <>

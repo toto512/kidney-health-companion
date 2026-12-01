@@ -31,6 +31,17 @@ export function groupEntries(items: ScanEntry[]): { group: FoodGroup; entries: S
   return FOOD_GROUPS.map((group) => ({ group, entries: items.filter((i) => byId.get(i.id)?.group === group) })).filter((g) => g.entries.length > 0);
 }
 
+const OZ_G = 28.3495;
+/** Grams and ounces text for a weight in grams: grams under 10 keep one decimal, ounces always one decimal. */
+export function weightParts(grams: number): { g: string; oz: string } {
+  return { g: String(grams < 10 ? Math.round(grams * 10) / 10 : Math.round(grams)), oz: String(Math.round((grams / OZ_G) * 10) / 10) };
+}
+/** What Small, Medium and Large weigh for one food: the official serving weight times 0.5, 1 and 2. Null when no official record gives a serving weight. */
+export function portionWeights(foodId: string, country: string | null | undefined): { key: PortionKey; grams: number }[] | null {
+  const a = amountsFor(foodId, country, null);
+  return a ? PORTIONS.map((p) => ({ key: p.key, grams: a.servingG * p.mult })) : null;
+}
+
 export type PortionRow = { nutrient: Nutrient; value: number | null; raw: number | null; from: 'main' | 'other' | null };
 export type PortionAmounts = { amounts: ResolvedAmounts; grams: number; rows: PortionRow[] };
 

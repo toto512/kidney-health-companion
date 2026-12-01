@@ -181,14 +181,7 @@ export default function PlateScanScreen() {
                 <BigButton variant="secondary" label={t('plate.scan.saltOpen')} onPress={() => router.push('/feature/salt-log')} />
                 <BigButton variant="secondary" label={t('plate.scan.undo')} onPress={() => void undo()} />
               </>
-            ) : (
-              <>
-                <Body>{t('plate.scan.saltNote', { mg: String(saltDraft.sodium_mg), counted: String(saltDraft.foods_counted), of: String(saltDraft.foods_total), missing: String(saltDraft.foods_total - saltDraft.foods_counted) })}</Body>
-                {saltState === 'error' ? <Body tone="danger">{t('salt.errSave')}</Body> : null}
-                {saltState === 'limit' ? <Body tone="danger">{t('salt.limit')}</Body> : null}
-                <BigButton label={saltState === 'saving' ? t('profile.saving') : t('plate.scan.saltSave')} disabled={saltState === 'saving' || canSave(saltDraft, 0) !== 'ok'} onPress={() => void saveSalt()} />
-              </>
-            )}
+            ) : null}
           </Panel>
           <Text accessibilityRole="header" style={bold(color.text)}>{t('plate.scan.official')}</Text>
           {conds === undefined || country === undefined ? null : !conds || conds.length === 0 ? <Panel><Body>{t('plate.noConds')}</Body></Panel> : !country ? <Panel><Body>{t('plate.noCountry')}</Body></Panel> : (
@@ -294,7 +287,6 @@ export default function PlateScanScreen() {
         {saltState === 'error' ? <Body tone="danger">{t('salt.errSave')}</Body> : null}
         {saltState === 'limit' ? <Body tone="danger">{t('salt.limit')}</Body> : null}
         <BigButton label={saltState === 'saving' ? t('profile.saving') : t('plate.scan.done')} disabled={items.length === 0 || country === undefined || saltState === 'saving' || (!!saltDraft && canSave(saltDraft, 0) !== 'ok')} onPress={done} />
-        <BigButton variant="secondary" label={t('plate.scan.show')} disabled={items.length === 0} onPress={() => setResults(true)} />
         {photoView}
         {photoOpen ? (
           <>

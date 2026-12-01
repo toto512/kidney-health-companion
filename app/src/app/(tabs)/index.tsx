@@ -11,6 +11,8 @@ import { dismiss, wasDismissed } from '@/lib/suggestions';
 import { takeFlash } from '@/lib/flash';
 import { localeTag, nowHeading } from '@/i18n/core';
 import { formatWeight, isUnit } from '@/lib/weight';
+import { dayTotal, localIso, type SaltDay } from '@/lib/saltLog';
+import { loadSalt } from '@/lib/saltLogData';
 import { useI18n } from '@/i18n/I18nProvider';
 import { supabase } from '@/lib/supabase';
 import { displayPhone, relationshipLabel } from '@/lib/contactLogic';
@@ -22,6 +24,7 @@ import { font, space, useColors } from '@/theme/tokens';
 
 type MyDayState = { done: number; total: number; any: boolean } | null | 'error';
 type LatestWeight = { weight_kg: number; entered_unit: string; taken_at: string } | null | 'error';
+type SaltToday = SaltDay | null | 'error' | undefined;
 type Latest = { systolic: number; diastolic: number; taken_at: string } | null | 'error';
 
 export default function Today() {
@@ -51,6 +54,7 @@ export default function Today() {
   const [country, setCountry] = useState<string | null | undefined>(undefined);
   const [flash, setFlashMsg] = useState<string | null>(null);
   const [myDay, setMyDay] = useState<MyDayState>(null);
+  const [salt, setSalt] = useState<SaltToday>(undefined);
 
   // A confirmation from the screen the person just came from (for example "Profile saved."), shown for 6 seconds.
   useFocusEffect(useCallback(() => {
@@ -78,6 +82,13 @@ export default function Today() {
       if (!alive) return;
       setMyDay(!tk || !dn ? 'error' : { ...progress(tk, dn, n), any: tk.length > 0 });
     });
+    return () => { alive = false; };
+  }, []));
+
+  // Today's saved sodium (official numbers only), so the log does not need opening.
+  useFocusEffect(useCallback(() => {
+    let alive = true;
+    void loadSalt().then((r) => { if (alive) setSalt(r === null ? 'error' : dayTotal(r, localIso(new Date()))); });
     return () => { alive = false; };
   }, []));
 
@@ -134,6 +145,17 @@ export default function Today() {
           <Card title={t('myday.title')} icon="✅" accent="blue" onPress={() => router.push('/feature/my-day')}>
             <CardNote>{myDay === null ? t('myday.cardLoading') : myDay === 'error' ? t('myday.cardError') : !myDay.any ? t('myday.cardNone') : myDay.total === 0 ? t('myday.cardNoneToday') : t('myday.progress', { done: myDay.done, total: myDay.total })}</CardNote>
           </Card>
+          <Card title={t('today.saltTitle')} icon="🧂" accent="blue" onPress={() => router.push('/feature/salt-log')}>
+            {salt && salt !== 'error' ? (
+              <>
+                <CardValue accent="blue" unit={t('salt.mgSodium')}>{salt.mg}</CardValue>
+                <CardNote>{t('plate.scan.totalNote', { counted: String(salt.counted), of: String(salt.total), missing: String(salt.missing) })}</CardNote>
+              </>
+            ) : (
+              <CardNote>{salt === undefined ? t('today.bpLoading') : salt === 'error' ? t('today.saltError') : t('today.saltNone')}</CardNote>
+            )}
+          </Card>
+          <BigButton label={t('today.saltAdd')} onPress={() => router.push('/feature/plate-scan')} />
           <Card title={t('today.bpTitle')} icon="❤️" accent="red" onPress={() => router.push('/feature/blood-pressure')}>
             {bp && bp !== 'error' ? (
               <>

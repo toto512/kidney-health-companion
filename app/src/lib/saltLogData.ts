@@ -8,12 +8,14 @@ export async function loadSalt(): Promise<SaltRow[] | null> {
   if (error) return null;
   return (data ?? []) as SaltRow[];
 }
-export async function addSalt(d: SaltDraft): Promise<'ok' | 'limit' | 'error'> {
+export type AddSaltResult = { status: 'ok'; id: string } | { status: 'limit' | 'error' };
+/** Saves one plate and returns its row id so the screen can offer Undo (a delete of exactly that row). */
+export async function addSalt(d: SaltDraft): Promise<AddSaltResult> {
   const { data: u } = await supabase.auth.getUser();
-  if (!u.user?.id) return 'error';
-  const { error } = await supabase.from('salt_log').insert({ user_id: u.user.id, ...d });
-  if (!error) return 'ok';
-  return error.code === '23514' && /up to \d+ plates/i.test(error.message) ? 'limit' : 'error';
+  if (!u.user?.id) return { status: 'error' };
+  const { data, error } = await supabase.from('salt_log').insert({ user_id: u.user.id, ...d }).select('id').single();
+  if (!error && data?.id) return { status: 'ok', id: String(data.id) };
+  return { status: error && error.code === '23514' && /up to \d+ plates/i.test(error.message) ? 'limit' : 'error' };
 }
 export async function deleteSalt(id: string): Promise<boolean> {
   const { error } = await supabase.from('salt_log').delete().eq('id', id);

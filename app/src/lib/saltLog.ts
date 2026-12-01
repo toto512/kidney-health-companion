@@ -43,6 +43,9 @@ export function byDay(rows: SaltRow[]): SaltDay[] {
     });
 }
 
+/** Today's saved plates summed, or null when nothing is saved for that day. */
+export const dayTotal = (rows: SaltRow[], day: string): SaltDay | null => byDay(rows).find((d) => d.day === day) ?? null;
+
 export type SaltPoint = { day: string; mg: number | null };
 /** Every calendar day of the window ending today (oldest first). mg is null on days with nothing saved: a gap, never a zero. */
 export function windowPoints(rows: SaltRow[], days: number, today: string): SaltPoint[] {

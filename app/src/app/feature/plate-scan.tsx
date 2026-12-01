@@ -15,8 +15,8 @@ import { NUTRIENT_UNIT } from '@/lib/foodAmounts';
 import { plateCheck, worstFlag } from '@/lib/plateCheck';
 import { addEntry, foodById, groupEntries, MAX_SCAN_ITEMS, PORTIONS, plateTotals, portionAmounts, portionWeights, removeEntry, setPortion, weightParts, type PortionKey, type ScanEntry } from '@/lib/plateScan';
 import type { Country } from '@/lib/profile';
-import { canSave, draftFromTotals, localIso } from '@/lib/saltLog';
-import { addSalt } from '@/lib/saltLogData';
+import { canSave, draftFromTotals, localIso, type SaltDraft } from '@/lib/saltLog';
+import { addSalt, deleteSalt } from '@/lib/saltLogData';
 import { supabase } from '@/lib/supabase';
 import { loadMyConditionIds } from '@/lib/userConditions';
 import { font, useColors } from '@/theme/tokens';
@@ -24,7 +24,8 @@ import { font, useColors } from '@/theme/tokens';
 const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const bold = (c: string) => ({ fontSize: font.label, fontWeight: '800' as const, color: c });
 
-// Scan my plate. The camera photo is only shown on this screen (kept in memory, never uploaded) and is never read by the app: no cloud vision, no AI.
+// Add food (Scan my plate). The photo is optional, only shown on this screen (kept in memory, never uploaded) and is never read by the app: no cloud vision, no AI.
+// Done saves the plate's official sodium total to the salt log at once and offers Undo (deletes exactly that saved row).
 // The person picks each food from the sourced food list and a portion. Amounts are the official table's own values scaled to the portion, each with its
 // record and check date. A value the table marks "needs review" is hidden and left out of the plate total. Flags reuse the sourced condition lists only.
 export default function PlateScanScreen() {
@@ -38,7 +39,10 @@ export default function PlateScanScreen() {
   const [results, setResults] = useState(false);
   const [country, setCountry] = useState<string | null | undefined>(undefined);
   const [conds, setConds] = useState<string[] | null | undefined>(undefined);
-  const [saltState, setSaltState] = useState<'idle' | 'saving' | 'saved' | 'limit' | 'error'>('idle');
+  const [photoOpen, setPhotoOpen] = useState(false);
+  const [saltState, setSaltState] = useState<'idle' | 'saving' | 'limit' | 'error'>('idle');
+  const [saved, setSaved] = useState<{ id: string; draft: SaltDraft } | null>(null);
+  const [undoErr, setUndoErr] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -53,23 +57,29 @@ export default function PlateScanScreen() {
     if (!results || !conds || conds.length === 0 || !country) return [];
     return plateCheck(items.map((i) => foodById(i.id)?.name ?? i.id), conds, country as Country);
   }, [results, items, conds, country]);
-  const totals = useMemo(() => (results && country !== undefined ? plateTotals(items, country, lang) : []), [results, items, country, lang]);
-  const saltDraft = useMemo(() => (results ? draftFromTotals(totals, localIso(new Date())) : null), [results, totals]);
-  // A changed plate is a new plate: allow saving again.
-  useEffect(() => { setSaltState('idle'); }, [items, results]);
+  const totals = useMemo(() => (country !== undefined && items.length > 0 ? plateTotals(items, country, lang) : []), [items, country, lang]);
+  const saltDraft = useMemo(() => draftFromTotals(totals, localIso(new Date())), [totals]);
   async function saveSalt() {
-    if (!saltDraft || saltState === 'saving' || saltState === 'saved') return;
+    if (!saltDraft || saltState === 'saving' || saved) return;
     setSaltState('saving');
     const r = await addSalt(saltDraft);
-    setSaltState(r === 'ok' ? 'saved' : r);
+    if (r.status === 'ok') { setSaved({ id: r.id, draft: saltDraft }); setSaltState('idle'); setUndoErr(false); } else setSaltState(r.status);
   }
+  // Done: save at once when the plate has an official sodium number, otherwise show the amounts (nothing to save).
+  function done() { if (saltDraft) void saveSalt(); else setResults(true); }
+  async function undo() {
+    if (!saved) return;
+    setUndoErr(false);
+    if (await deleteSalt(saved.id)) { setSaved(null); setResults(false); } else setUndoErr(true);
+  }
+  function another() { setItems([]); setSaved(null); setResults(false); setQ(''); setSection(null); setPhoto(null); setPhotoOpen(false); setSaltState('idle'); }
   const back = () => (router.canGoBack() ? router.back() : router.replace('/feature/food'));
 
   function take(a: Shot | undefined) {
     if (!a) return;
     if (a.mimeType && !TYPES.includes(a.mimeType)) { setErr(t('plate.errType')); return; }
     if (a.fileSize && a.fileSize > MAX_BYTES) { setErr(t('plate.errSize')); return; }
-    setErr(''); setPhoto(a.uri); setItems([]); setQ(''); setSection(null); setResults(false);
+    setErr(''); setPhoto(a.uri); setPhotoOpen(false);
   }
   async function pickFile() {
     const res = await DocumentPicker.getDocumentAsync({ type: TYPES, copyToCacheDirectory: true, multiple: false });
@@ -78,23 +88,31 @@ export default function PlateScanScreen() {
   const unit = (n: keyof typeof NUTRIENT_UNIT) => t(`food.unit.${NUTRIENT_UNIT[n]}` as Key);
   const portionName = (p: PortionKey) => t(`plate.scan.p.${p}` as Key);
 
-  if (!photo) {
+  const photoView = !photo ? null : <Image accessibilityLabel={t('plate.photoAlt')} source={{ uri: photo }} resizeMode="contain" style={{ width: '100%', height: 240, borderRadius: 8, backgroundColor: color.surface }} />;
+  const groups = groupEntries(items);
+
+  if (saved && !results) {
     return (
       <ScrollView>
         <Screen>
-          <H1>{t('plate.scan.title')}</H1>
-          <Body>{t('plate.scan.intro')}</Body>
-          <UploadButtons onFile={() => void pickFile()} onAsset={take} />
-          {err ? <Body tone="danger">{err}</Body> : null}
-          <BigButton variant="secondary" label={t('food.backGroups')} onPress={back} />
+          <H1>{t('plate.scan.savedTitle')}</H1>
+          <Panel>
+            <Text style={{ fontSize: 30, lineHeight: 36, fontWeight: '800', color: color.accent.blue }}>
+              {saved.draft.sodium_mg}<Text style={{ fontSize: font.body, fontWeight: '600', color: color.muted }}>{` ${t('salt.mgSodium')}`}</Text>
+            </Text>
+            <Body>{t('plate.scan.totalNote', { counted: String(saved.draft.foods_counted), of: String(saved.draft.foods_total), missing: String(saved.draft.foods_total - saved.draft.foods_counted) })}</Body>
+          </Panel>
+          {undoErr ? <Body tone="danger">{t('plate.scan.errUndo')}</Body> : null}
+          <BigButton label={t('plate.scan.another')} onPress={another} />
+          <BigButton variant="secondary" label={t('plate.scan.saltOpen')} onPress={() => router.push('/feature/salt-log')} />
+          <BigButton variant="secondary" label={t('plate.scan.show')} onPress={() => setResults(true)} />
+          <BigButton variant="secondary" label={t('plate.scan.undo')} onPress={() => void undo()} />
+          <BigButton variant="secondary" label={t('profile.backHealth')} onPress={() => router.replace('/')} />
           <DisclaimerFooter />
         </Screen>
       </ScrollView>
     );
   }
-
-  const photoView = <Image accessibilityLabel={t('plate.photoAlt')} source={{ uri: photo }} resizeMode="contain" style={{ width: '100%', height: 240, borderRadius: 8, backgroundColor: color.surface }} />;
-  const groups = groupEntries(items);
 
   if (results) {
     return (
@@ -156,19 +174,14 @@ export default function PlateScanScreen() {
           </Panel>
           <Panel>
             <Text accessibilityRole="header" style={bold(color.text)}>{t('plate.scan.saltTitle')}</Text>
-            {!saltDraft ? <Body>{t('plate.scan.saltNone')}</Body> : saltState === 'saved' ? (
+            {!saltDraft ? <Body>{t('plate.scan.saltNone')}</Body> : saved ? (
               <>
                 <Body>{t('plate.scan.saltSaved')}</Body>
+                {undoErr ? <Body tone="danger">{t('plate.scan.errUndo')}</Body> : null}
                 <BigButton variant="secondary" label={t('plate.scan.saltOpen')} onPress={() => router.push('/feature/salt-log')} />
+                <BigButton variant="secondary" label={t('plate.scan.undo')} onPress={() => void undo()} />
               </>
-            ) : (
-              <>
-                <Body>{t('plate.scan.saltNote', { mg: String(saltDraft.sodium_mg), counted: String(saltDraft.foods_counted), of: String(saltDraft.foods_total), missing: String(saltDraft.foods_total - saltDraft.foods_counted) })}</Body>
-                {saltState === 'error' ? <Body tone="danger">{t('salt.errSave')}</Body> : null}
-                {saltState === 'limit' ? <Body tone="danger">{t('salt.limit')}</Body> : null}
-                <BigButton label={saltState === 'saving' ? t('profile.saving') : t('plate.scan.saltSave')} disabled={saltState === 'saving' || canSave(saltDraft, 0) !== 'ok'} onPress={() => void saveSalt()} />
-              </>
-            )}
+            ) : null}
           </Panel>
           <Text accessibilityRole="header" style={bold(color.text)}>{t('plate.scan.official')}</Text>
           {conds === undefined || country === undefined ? null : !conds || conds.length === 0 ? <Panel><Body>{t('plate.noConds')}</Body></Panel> : !country ? <Panel><Body>{t('plate.noCountry')}</Body></Panel> : (
@@ -178,8 +191,7 @@ export default function PlateScanScreen() {
             </>
           )}
           <Body>{t('tiles.askDoctor')}</Body>
-          <BigButton label={t('plate.scan.back')} onPress={() => setResults(false)} />
-          <BigButton variant="secondary" label={t('plate.newPhoto')} onPress={() => { setPhoto(null); setResults(false); }} />
+          <BigButton label={saved ? t('nav.back') : t('plate.scan.back')} onPress={() => setResults(false)} />
           <BigButton variant="secondary" label={t('food.backGroups')} onPress={back} />
           <DisclaimerFooter />
         </Screen>
@@ -203,7 +215,6 @@ export default function PlateScanScreen() {
     <ScrollView keyboardShouldPersistTaps="handled">
       <Screen>
         <H1>{t('plate.scan.title')}</H1>
-        {photoView}
         <Body>{t('plate.scan.step')}</Body>
         <Field label={t('plate.search')} value={q} onChangeText={(v) => { setQ(v); if (v) setSection(null); }} autoCorrect={false} autoCapitalize="none" returnKeyType="search" />
         {q.trim() && found.length === 0 ? <Body>{t('plate.noMatch')}</Body> : null}
@@ -272,8 +283,20 @@ export default function PlateScanScreen() {
           </View>
         ))}
         <Body>{t('plate.scan.approx')}</Body>
-        <BigButton label={t('plate.scan.show')} disabled={items.length === 0} onPress={() => setResults(true)} />
-        <BigButton variant="secondary" label={t('plate.newPhoto')} onPress={() => setPhoto(null)} />
+        {items.length > 0 && saltDraft ? <Body>{t('plate.scan.saltNote', { mg: String(saltDraft.sodium_mg), counted: String(saltDraft.foods_counted), of: String(saltDraft.foods_total), missing: String(saltDraft.foods_total - saltDraft.foods_counted) })}</Body> : null}
+        {saltState === 'error' ? <Body tone="danger">{t('salt.errSave')}</Body> : null}
+        {saltState === 'limit' ? <Body tone="danger">{t('salt.limit')}</Body> : null}
+        <BigButton label={saltState === 'saving' ? t('profile.saving') : t('plate.scan.done')} disabled={items.length === 0 || country === undefined || saltState === 'saving' || (!!saltDraft && canSave(saltDraft, 0) !== 'ok')} onPress={done} />
+        {photoView}
+        {photoOpen ? (
+          <>
+            <Body>{t('plate.scan.intro')}</Body>
+            <UploadButtons onFile={() => void pickFile()} onAsset={take} />
+            {err ? <Body tone="danger">{err}</Body> : null}
+          </>
+        ) : null}
+        <BigButton variant="secondary" label={photo ? t('plate.newPhoto') : t('plate.scan.photoOptional')} onPress={() => setPhotoOpen(!photoOpen)} />
+        {photo ? <BigButton variant="secondary" label={t('plate.scan.removePhoto')} onPress={() => { setPhoto(null); setPhotoOpen(false); }} /> : null}
         <BigButton variant="secondary" label={t('food.backGroups')} onPress={back} />
         <DisclaimerFooter />
       </Screen>

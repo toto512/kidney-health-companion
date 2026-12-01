@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, axis, byDay, canSave, draftFromTotals, inWindow, localIso, windowPoints, type SaltRow } from './saltLog';
+import { addDays, axis, byDay, canSave, dayTotal, draftFromTotals, inWindow, localIso, windowPoints, type SaltRow } from './saltLog';
 import { plateTotals, portionAmounts } from './plateScan';
 import { FOODS } from '../content/foods';
 import type { PlateTotal } from './plateScan';
@@ -98,5 +98,26 @@ describe('canSave', () => {
     expect(canSave(null, 0)).toBe('none');
     expect(canSave(d, 499)).toBe('ok');
     expect(canSave(d, 500)).toBe('limit');
+  });
+});
+
+describe('dayTotal', () => {
+  it('sums only the requested day and is null when nothing is saved', () => {
+    const rows = [row('a', '2026-12-01', 100, 1, 2), row('b', '2026-12-01', 250, 2, 2), row('c', '2026-11-30', 999)];
+    expect(dayTotal(rows, '2026-12-01')).toMatchObject({ mg: 350, counted: 3, total: 4, missing: 1 });
+    expect(dayTotal(rows, '2026-12-02')).toBeNull();
+  });
+});
+
+describe('plate total equals the sum of the displayed lines', () => {
+  it('for every nutrient on a two-food plate', () => {
+    const ids = FOODS.map((f) => ({ id: f.id, portion: 'small' as const })).filter((e) => portionAmounts(e, 'US') !== null).slice(0, 6);
+    for (let i = 0; i + 1 < ids.length; i += 2) {
+      const pair = [ids[i], ids[i + 1]];
+      for (const t of plateTotals(pair, 'US')) {
+        const vals = pair.map((e) => portionAmounts(e, 'US')!.rows.find((r) => r.nutrient === t.nutrient)!.value).filter((v): v is number => v !== null);
+        if (vals.length) expect(t.value).toBeCloseTo(vals.reduce((a, b) => a + b, 0), 5);
+      }
+    }
   });
 });

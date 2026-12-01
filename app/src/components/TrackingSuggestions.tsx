@@ -7,8 +7,9 @@ import { useI18n } from '@/i18n/I18nProvider';
 import { loadMyConditionIds } from '@/lib/userConditions';
 import { font, useColors } from '@/theme/tokens';
 
-// Only a blood pressure log and a weight log exist so far. Every other prompt is shown as "coming soon", with no sample data.
-const isBuiltPrompt = (t: string) => /blood pressure/i.test(t) || isWeightPrompt(t);
+// A blood pressure log, a weight log and a salt log exist so far. Every other prompt is shown as "coming soon", with no sample data.
+export const isSaltPrompt = (t: string) => /^salt in your food$/i.test(t.trim());
+const isBuiltPrompt = (t: string) => /blood pressure/i.test(t) || isWeightPrompt(t) || isSaltPrompt(t);
 
 export function TrackingSuggestions() {
   const color = useColors();
@@ -40,6 +41,7 @@ export function TrackingSuggestions() {
               ))}
               {c.bp ? <BigButton variant="secondary" label={t('sugg.openBp')} onPress={() => router.push('/feature/blood-pressure')} /> : null}
               {c.weight ? <BigButton variant="secondary" label={t('sugg.openWeight')} onPress={() => router.push('/feature/weight')} /> : null}
+              {c.track.some(isSaltPrompt) ? <BigButton variant="secondary" label={t('sugg.openSalt')} onPress={() => router.push('/feature/salt-log')} /> : null}
             </Panel>
           ))}
           <Text style={{ fontSize: font.body, color: color.muted }}>{t('sugg.note')}</Text>

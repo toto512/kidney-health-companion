@@ -68,12 +68,13 @@ export function portionAmounts(entry: ScanEntry, country: string | null | undefi
 }
 
 export type PlateTotal = { nutrient: Nutrient; value: number | null; counted: number; of: number };
-/** Plate total for each nutrient, summing only foods with a published, not-under-review value. value is null when no food on the plate has one. */
+/** Plate total for each nutrient (sum of the displayed, rounded food values), summing only foods with a published, not-under-review value. value is null when no food on the plate has one. */
 export function plateTotals(items: ScanEntry[], country: string | null | undefined, lang = 'en'): PlateTotal[] {
   const all = items.map((i) => portionAmounts(i, country, lang));
   return PLATE_NUTRIENTS.map((nutrient) => {
-    const raws = all.map((a) => a?.rows.find((r) => r.nutrient === nutrient)?.raw ?? null).filter((r): r is number => r !== null);
-    const sum = raws.reduce((a, b) => a + b, 0);
-    return { nutrient, value: raws.length === 0 ? null : perServing(nutrient, sum, 100), counted: raws.length, of: items.length };
+    // Sum the values as shown on each food line (already rounded), so a person adding the lines by hand gets the same total.
+    const vals = all.map((a) => a?.rows.find((r) => r.nutrient === nutrient)?.value ?? null).filter((r): r is number => r !== null);
+    const sum = vals.reduce((a, b) => a + b, 0);
+    return { nutrient, value: vals.length === 0 ? null : Math.round(sum * 10) / 10, counted: vals.length, of: items.length };
   });
 }

@@ -108,3 +108,16 @@ describe('dayTotal', () => {
     expect(dayTotal(rows, '2026-12-02')).toBeNull();
   });
 });
+
+describe('plate total equals the sum of the displayed lines', () => {
+  it('for every nutrient on a two-food plate', () => {
+    const ids = FOODS.map((f) => ({ id: f.id, portion: 'small' as const })).filter((e) => portionAmounts(e, 'US') !== null).slice(0, 6);
+    for (let i = 0; i + 1 < ids.length; i += 2) {
+      const pair = [ids[i], ids[i + 1]];
+      for (const t of plateTotals(pair, 'US')) {
+        const vals = pair.map((e) => portionAmounts(e, 'US')!.rows.find((r) => r.nutrient === t.nutrient)!.value).filter((v): v is number => v !== null);
+        if (vals.length) expect(t.value).toBeCloseTo(vals.reduce((a, b) => a + b, 0), 5);
+      }
+    }
+  });
+});

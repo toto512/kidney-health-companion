@@ -42,6 +42,7 @@ def variants(nm):
 _ovf = json.load(open(os.path.join(HERE, 'food-match-overrides.json')))
 ov = _ovf['byName']
 ov_id = _ovf.get('byId', {})  # exact app food id -> CNF code, for names shared by several foods
+SERV = _ovf.get('servings', {})  # app name or id -> exact CNF household measure label, where the automatic pick finds none
 variant_keys = set(_ovf.get('variants', []))  # app names or ids where one common variant was picked from several records
 names_of = {i: nm for i, nm in foods}
 matches = {}  # app id -> (cnf row, how)
@@ -75,7 +76,9 @@ for r in rd(os.path.join(a.cnf, 'Measure_Weight_Conversion.csv')):
 PREF = [r'^1 medium( \(|$| whole)', r'^1 slice( \(|$| presliced)', r'^1 small( \(|$| whole)', r'^1 large( \(|$| whole)', r'^250 ml$', r'^\d+ g$', r'^125 ml$']
 def tidy(lab):
     lab = re.sub(r'\s*\([^)]*\)', '', lab).replace(' whole', '').replace(' presliced', '').strip()  # drop sizes such as (18cm to 20cm long)
-    return {'250 ml': '1 cup', '125 ml': '\u00bd cup'}.get(lab, lab.replace(' ml', ' mL'))
+    m = re.match(r'^(5|15|60|125|250) ml\b(.*)$', lab)  # a spoon or cup amount keeps any trailing word, such as "shredded"
+    if m: return {'5': '1 tsp', '15': '1 tbsp', '60': '\u00bc cup', '125': '\u00bd cup', '250': '1 cup'}[m.group(1)] + m.group(2)
+    return lab.replace(' ml', ' mL')
 SMALL = {  # foods eaten by the spoon: the serving is a teaspoon, tablespoon or quarter cup, never a cup
     'tsp': ('culinary-herbs', 'spices', 'seasoning-blends', 'sugars-syrups', 'jams'),
     'tbsp': ('oils', 'animal-fats', 'sauces-condiments', 'processed-blende', 'seeds-nut-butters', 'nut-seed-butters', 'cream-butter-frozen--butter', 'cream-butter-frozen--clarified', 'heavy-whipping-cream'),
@@ -87,6 +90,10 @@ def small_kind(fid):
     return None
 def serving(code, fid=''):
     ms = meas.get(code, [])
+    pick = SERV.get(fid) or SERV.get(names_of.get(fid, ''))
+    if pick:
+        for lab, g in ms:
+            if lab == pick: return tidy(lab), g
     kind = small_kind(fid)
     want = {'tsp': ['5 ml', '15 ml'], 'tbsp': ['15 ml', '5 ml'], 'quarter': ['60 ml', '15 ml']}.get(kind, [])
     for w in want:

@@ -216,6 +216,9 @@ export default function PlateScanScreen() {
       <Screen>
         <H1>{t('plate.scan.title')}</H1>
         <Body>{t('plate.scan.step')}</Body>
+        {photoView}
+        {items.length > 0 ? <Text accessibilityRole="header" style={bold(color.text)}>{t('plate.onPlate', { n: String(items.length) })}</Text> : null}
+        {items.length > 0 ? <BigButton label={saltState === 'saving' ? t('profile.saving') : t('plate.scan.done')} disabled={items.length === 0 || country === undefined || saltState === 'saving' || (!!saltDraft && canSave(saltDraft, 0) !== 'ok')} onPress={done} /> : null}
         <Field label={t('plate.search')} value={q} onChangeText={(v) => { setQ(v); if (v) setSection(null); }} autoCorrect={false} autoCapitalize="none" returnKeyType="search" />
         {q.trim() && found.length === 0 ? <Body>{t('plate.noMatch')}</Body> : null}
         {found.map(pickRow)}
@@ -287,7 +290,6 @@ export default function PlateScanScreen() {
         {saltState === 'error' ? <Body tone="danger">{t('salt.errSave')}</Body> : null}
         {saltState === 'limit' ? <Body tone="danger">{t('salt.limit')}</Body> : null}
         <BigButton label={saltState === 'saving' ? t('profile.saving') : t('plate.scan.done')} disabled={items.length === 0 || country === undefined || saltState === 'saving' || (!!saltDraft && canSave(saltDraft, 0) !== 'ok')} onPress={done} />
-        {photoView}
         {photoOpen ? (
           <>
             <Body>{t('plate.scan.intro')}</Body>

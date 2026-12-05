@@ -353,6 +353,7 @@ export const fr: Record<Key, string> = {
   "tiles.tapSee": "Touchez pour voir pourquoi",
   "cond.choose": "Choisir mes maladies",
   "cond.noneYet": "Aucune page officielle pour cette maladie et ce pays ne cite encore rien ici.",
+  "cond.noneYetIL": "Aucune page du ministère de la Santé d’Israël n’a encore été trouvée pour cette maladie.",
   "food.check.title": "Ce que disent les pages officielles sur cet aliment pour vous",
   "food.check.none": "Aucune page officielle pour votre maladie ne cite cet aliment. Demandez à votre médecin ou diététiste.",
   "food.check.noConds": "Ajoutez vos maladies sous Mes maladies pour voir ce que disent les pages officielles sur cet aliment.",

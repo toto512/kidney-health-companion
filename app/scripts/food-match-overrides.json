@@ -1,6 +1,11 @@
 {
   "_note": "Hand-picked CNF Food_Code per app food name, used only where the name does not match a CNF description exactly. Each pick was checked by eye against the CNF description. The matched CNF name is shown to the user.",
   "byName": {
+    "Pili nuts": 2585,
+    "Decaf coffee": 4981,
+    "Liquid egg whites": 126,
+    "Beef broth/stock": 927,
+    "Brown beef gravy": 1001,
     "Oranges": 1616,
     "Lemons": 1587,
     "Black grapes": 1718,
@@ -775,11 +780,8 @@
     "Triticale": 169718,
     "Ravioli": 173328,
     "Tortellini": 172094,
-    "Bran flakes": 173888,
-    "Corn flakes": 174648,
     "Farina": 173917,
     "Puffed rice": 2779250,
-    "Shredded wheat": 172987,
     "Masa harina": 2710835,
     "Almond flour": 2261420,
     "Chestnut flour": 2515377,

@@ -244,7 +244,13 @@ def userving(f, fid):
         lab, mod, unit, amt_ = glabel(p)
         if 'nlea' in mod or 'racc' in mod or mod == '' and unit == '': continue
         L.append((lab, mod, unit, amt_, float(p['gramWeight'])))
-    if not L: return None
+    if not L:
+        # Last resort, only when the record has no other portion: the official reference amount (RACC) or the NLEA label serving, never a brand size.
+        for p in ps:
+            lab, mod, unit, amt_ = glabel(p)
+            if (p.get('measureUnit') or {}).get('name') == 'RACC' and (p.get('amount') or 1) == 1: L.append(((f"{round(p['gramWeight'] / 28.35)} oz" if fid.startswith(('meat-poultry/', 'fish-seafood/')) else '%d g' % round(p['gramWeight'])), 'racc', 'g', 1, float(p['gramWeight'])))
+            elif 'nlea' in mod and unit == '' and not fid.startswith(('meat-poultry/', 'fish-seafood/')): L.append((lab, mod, unit, amt_, float(p['gramWeight'])))
+        if not L: return None
     if fid.startswith(('meat-poultry/', 'fish-seafood/')):
         # Cuts and meats: a 3 or 4 oz serving only. Whole roasts, racks and the like are never a serving.
         for lab, mod, unit, amt_, g in L:

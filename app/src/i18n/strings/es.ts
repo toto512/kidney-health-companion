@@ -905,7 +905,6 @@ export const es: Record<Key, string> = {
   "plate.scan.savedTitle": "Guardado en su registro de sal",
   "plate.scan.undo": "Deshacer",
   "plate.scan.errUndo": "No se pudo deshacer. Inténtelo de nuevo.",
-  "plate.scan.undone": "Deshecho. No se guardó nada. Toque Listo para guardar de nuevo.",
   "plate.scan.another": "Añadir más comida",
   "plate.scan.photoOptional": "Añadir una foto (opcional)",
   "plate.scan.removePhoto": "Quitar la foto",

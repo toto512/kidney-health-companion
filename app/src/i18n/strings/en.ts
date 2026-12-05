@@ -904,7 +904,6 @@ export const en = {
   "plate.scan.savedTitle": "Saved to your salt log",
   "plate.scan.undo": "Undo",
   "plate.scan.errUndo": "Could not undo. Try again.",
-  "plate.scan.undone": "Undone. Nothing is saved. Tap Done to save again.",
   "plate.scan.another": "Add more food",
   "plate.scan.photoOptional": "Add a photo (optional)",
   "plate.scan.removePhoto": "Remove photo",

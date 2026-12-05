@@ -905,7 +905,6 @@ export const he: Record<Key, string> = {
   "plate.scan.savedTitle": "נשמר ביומן המלח שלך",
   "plate.scan.undo": "ביטול",
   "plate.scan.errUndo": "לא ניתן לבטל. נסו שוב.",
-  "plate.scan.undone": "בוטל. לא נשמר דבר. הקישו על סיום כדי לשמור שוב.",
   "plate.scan.another": "הוספת עוד מזון",
   "plate.scan.photoOptional": "הוספת תמונה (אופציונלי)",
   "plate.scan.removePhoto": "הסרת התמונה",

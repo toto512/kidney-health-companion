@@ -45,7 +45,6 @@ export default function PlateScanScreen() {
   const [saltState, setSaltState] = useState<'idle' | 'saving' | 'limit' | 'error'>('idle');
   const [saved, setSaved] = useState<{ id: string; draft: SaltDraft } | null>(null);
   const [undoErr, setUndoErr] = useState(false);
-  const [undone, setUndone] = useState(false);
   // One save or undo at a time: a double tap must not insert two rows or delete twice.
   const lock = useRef(singleFlight((job: () => Promise<void>) => job())).current;
 
@@ -69,7 +68,7 @@ export default function PlateScanScreen() {
       if (!saltDraft || saved) return;
       setSaltState('saving');
       const r = await addSalt(saltDraft);
-      if (r.status === 'ok') { setSaved({ id: r.id, draft: saltDraft }); setSaltState('idle'); setUndoErr(false); setUndone(false); } else setSaltState(r.status);
+      if (r.status === 'ok') { setSaved({ id: r.id, draft: saltDraft }); setSaltState('idle'); setUndoErr(false); } else setSaltState(r.status);
     });
   }
   // Done: save at once when the plate has an official sodium number, otherwise show the amounts (nothing to save).
@@ -78,10 +77,10 @@ export default function PlateScanScreen() {
     return lock(async () => {
       if (!saved) return;
       setUndoErr(false);
-      if (await deleteSalt(saved.id)) { setSaved(null); setResults(false); setUndone(true); } else setUndoErr(true);
+      if (await deleteSalt(saved.id)) { setSaved(null); setResults(false); setItems([]); router.replace('/'); } else setUndoErr(true);
     });
   }
-  function another() { setItems([]); setSaved(null); setUndone(false); setResults(false); setQ(''); setSection(null); setPhoto(null); setPhotoOpen(false); setSaltState('idle'); }
+  function another() { setItems([]); setSaved(null); setResults(false); setQ(''); setSection(null); setPhoto(null); setPhotoOpen(false); setSaltState('idle'); }
   const back = () => (router.canGoBack() ? router.back() : router.replace('/feature/food'));
 
   function take(a: Shot | undefined) {
@@ -224,7 +223,6 @@ export default function PlateScanScreen() {
     <ScrollView keyboardShouldPersistTaps="handled">
       <Screen>
         <H1>{t('plate.scan.title')}</H1>
-        {undone ? <Panel><Body>{t('plate.scan.undone')}</Body></Panel> : null}
         <Body>{t('plate.scan.step')}</Body>
         {photoView}
         {items.length > 0 ? <Text accessibilityRole="header" style={bold(color.text)}>{t('plate.onPlate', { n: String(items.length) })}</Text> : null}

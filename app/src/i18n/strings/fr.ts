@@ -905,7 +905,6 @@ export const fr: Record<Key, string> = {
   "plate.scan.savedTitle": "Enregistré dans votre journal du sel",
   "plate.scan.undo": "Annuler",
   "plate.scan.errUndo": "Impossible d’annuler. Réessayez.",
-  "plate.scan.undone": "Annulé. Rien n’est enregistré. Touchez Terminé pour enregistrer de nouveau.",
   "plate.scan.another": "Ajouter d’autres aliments",
   "plate.scan.photoOptional": "Ajouter une photo (facultatif)",
   "plate.scan.removePhoto": "Retirer la photo",

@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Platform, View } from 'react-native';
+import { useI18n } from '@/i18n/I18nProvider';
 import { Body } from './ui';
 
 export const CAPTCHA_SITEKEY = process.env.EXPO_PUBLIC_TURNSTILE_SITEKEY ?? '';
@@ -39,6 +40,7 @@ export function currentCaptchaToken(fallback: string | null): string | undefined
  * with CAPTCHA enabled server-side, native sign-in will fail until that is added (Phase 5).
  */
 export function Captcha({ onToken }: { onToken: (t: string | null) => void }) {
+  const { t } = useI18n();
   useEffect(() => {
     if (!captchaEnabled || Platform.OS !== 'web') return;
     const mount = () => {
@@ -71,6 +73,6 @@ export function Captcha({ onToken }: { onToken: (t: string | null) => void }) {
   }, [onToken]);
 
   if (!captchaEnabled) return null;
-  if (Platform.OS !== 'web') return <Body tone="danger">Human check is not available in the phone app yet.</Body>;
+  if (Platform.OS !== 'web') return <Body tone="danger">{t('captcha.noPhone')}</Body>;
   return <View nativeID="captcha-slot" />;
 }

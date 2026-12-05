@@ -32,25 +32,25 @@ function Group({ title, note, entries, accent }: { title: string; note: string; 
           {order.map((id) => {
             const s = SOURCES[id];
             return (
-              <View key={id} style={{ gap: 8, borderLeftWidth: 4, borderLeftColor: color.accent[accent], paddingLeft: 12 }}>
+              <View key={id} style={{ gap: 8, borderStartWidth: 4, borderStartColor: color.accent[accent], paddingStart: 12 }}>
                 {entries.filter((e) => !isGap(e) && e.src === id).map((e) => !isGap(e) && (
                   <View key={e.id} style={{ gap: 4 }}>
                     <Text style={{ fontSize: font.label, fontWeight: '700', color: color.text }}>{e.title}</Text>
                     {e.quotes.map((q, i) => <Text key={i} style={{ fontSize: font.body, lineHeight: 26, color: color.text }}>{'“'}{q}{'”'}</Text>)}
-                    {e.names ? <Text style={{ fontSize: font.body, lineHeight: 26, color: color.muted }}>Named on the page: {e.names.join(', ')}.</Text> : null}
+                    {e.names ? <Text style={{ fontSize: font.body, lineHeight: 26, color: color.muted }}>{t('ref.named', { names: e.names.join(', ') })}</Text> : null}
                   </View>
                 ))}
-                <Text style={{ fontSize: font.body, color: color.muted }}>Source: {sourceLabel(s)}.</Text>
-                <Text style={{ fontSize: font.body, color: color.muted }}>{s.dateText ? `Page says: ${s.dateText}.` : 'The page shows no review date.'} We checked it on {s.checkedOn}.</Text>
-                {overdue(s, today) ? <Text style={{ fontSize: font.body, fontWeight: '700', color: color.danger }}>The page{"'"}s own review date has passed. Check the page for newer information.</Text> : null}
+                <Text style={{ fontSize: font.body, color: color.muted }}>{t('ref.source', { label: sourceLabel(s, t) })}</Text>
+                <Text style={{ fontSize: font.body, color: color.muted }}>{s.dateText ? t('ref.pageSays', { date: s.dateText }) : t('ref.noReviewDate')} {t('ref.checkedOn', { date: s.checkedOn })}</Text>
+                {overdue(s, today) ? <Text style={{ fontSize: font.body, fontWeight: '700', color: color.danger }}>{t('ref.overdue')}</Text> : null}
                 <Pressable accessibilityRole="link" onPress={() => Linking.openURL(s.url)} style={{ minHeight: 48, justifyContent: 'center' }}>
-                  <Text style={{ fontSize: font.body, fontWeight: '700', color: color.primary, textDecorationLine: 'underline' }}>Open the official page</Text>
+                  <Text style={{ fontSize: font.body, fontWeight: '700', color: color.primary, textDecorationLine: 'underline' }}>{t('ref.openPage')}</Text>
                 </Pressable>
               </View>
             );
           })}
           {gaps.map((g) => (
-            <Text key={g.id} style={{ fontSize: font.body, lineHeight: 26, color: color.text }}><Text style={{ fontWeight: '700' }}>{g.title}:</Text> no official source found for your country, so nothing is shown.</Text>
+            <Text key={g.id} style={{ fontSize: font.body, lineHeight: 26, color: color.text }}>{t('ref.gap', { title: g.title })}</Text>
           ))}
         </View>
       ) : null}
@@ -60,13 +60,14 @@ function Group({ title, note, entries, accent }: { title: string; note: string; 
 
 // Medicines named and typical lab ranges for one condition in the user's country. Quotes only, no advice, no good or bad colours.
 export function ReferenceBlock({ country, condition, accent }: { country: Country; condition: string; accent: AccentName }) {
+  const { t } = useI18n();
   const entries = referenceFor(country, condition);
   const meds = entries.filter((e) => !isGap(e) && e.kind === 'medicine');
   const labs = entries.filter((e) => isGap(e) || e.kind === 'lab');
   return (
     <View style={{ gap: 10 }}>
-      <Group title="Medicines the official page names" note={NOTE_MED} entries={meds} accent={accent} />
-      <Group title="Typical ranges" note={NOTE_LAB} entries={labs} accent={accent} />
+      <Group title={t('ref.medTitle')} note={NOTE_MED} entries={meds} accent={accent} />
+      <Group title={t('ref.labTitle')} note={NOTE_LAB} entries={labs} accent={accent} />
     </View>
   );
 }

@@ -145,7 +145,7 @@ function Wheel({ group, selId, setSelId, onBack, onOpen }: { group: FoodGroup; s
                     accessibilityHint={on ? t('food.show') : undefined}
                     onLayout={(e) => { ys.current[f.id] = e.nativeEvent.layout.y; }}
                     onPress={() => { if (on) onOpen(f); else setSelId(f.id); }}
-                    style={{ minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6, paddingLeft: 14, paddingRight: 8, margin: 4, borderRadius: 12, borderWidth: on ? 2 : 0, borderColor: color.primary, backgroundColor: on ? color.primaryTint : 'transparent' }}>
+                    style={{ minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6, paddingStart: 14, paddingEnd: 8, margin: 4, borderRadius: 12, borderWidth: on ? 2 : 0, borderColor: color.primary, backgroundColor: on ? color.primaryTint : 'transparent' }}>
                     <FoodIcon food={f} />
                     <View style={{ flex: 1, minWidth: 0 }}>
                       <Text style={{ fontSize: font.label, fontWeight: on ? '800' : '600', color: color.text }}>{f.name}</Text>

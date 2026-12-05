@@ -19,7 +19,7 @@ import { font, mix, useColors } from '@/theme/tokens';
 function StrengthField({ label, value, onChange }: { label: string; value: string; onChange: (t: string) => void }) {
   const { t } = useI18n();
   return (
-    <View style={{ paddingLeft: 12 }}>
+    <View style={{ paddingStart: 12 }}>
       <Field label={label} value={value} onChangeText={onChange} placeholder={t('meds.example')} maxLength={MAX_STRENGTH} autoCapitalize="none" autoCorrect={false} />
     </View>
   );

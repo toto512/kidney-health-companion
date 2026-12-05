@@ -121,3 +121,18 @@ describe('calendarDate', () => {
   it('month and year only', () => expect(calendarDate(d, 'en', { month: 'long', year: 'numeric' })).toBe('November 2026'));
   it('French uses its own month name', () => expect(calendarDate(d, 'fr', { month: 'long', year: 'numeric' })).toBe('novembre 2026'));
 });
+
+// A string identical to English is either a real match (a name, unit or pattern with no words) or a forgotten translation. New identical strings fail here until a person checks them and adds the key below.
+describe('no forgotten translations', () => {
+  const SAME_OK: Record<string, string[]> = {
+    fr: ['emergency.ambulance', 'text.normal', 'rel.parent', 'upload.photo', 'lab.t.potassium', 'lab.t.sodium', 'lab.t.hba1c', 'food.n.sodiumMg', 'food.n.potassiumMg', 'food.unit.mg', 'food.unit.g', 'myday.summary', 'appt.dateLabel', 'appt.minute', 'calapp.google', 'calapp.outlook', 'calapp.apple', 'plate.scan.foodsIn', 'plate.scan.weight', 'food.n.energyKcal', 'food.unit.kcal'],
+    es: ['text.normal', 'lab.t.urea', 'lab.t.hba1c', 'food.unit.mg', 'food.unit.g', 'myday.summary', 'calapp.google', 'calapp.outlook', 'calapp.apple', 'plate.scan.foodsIn', 'plate.scan.weight', 'food.unit.kcal', 'weight.picked'],
+    he: ['lab.t.egfr', 'lab.t.hba1c', 'myday.summary', 'calapp.google', 'calapp.outlook', 'calapp.apple', 'plate.scan.foodsIn', 'weight.picked'],
+  };
+  for (const code of ['fr', 'es', 'he'] as const) {
+    it(`${code} has no unreviewed copies of English`, () => {
+      const same = Object.keys(en).filter((k) => DICTS[code][k] === (en as Record<string, string>)[k]);
+      expect(same.sort()).toEqual([...SAME_OK[code]].sort());
+    });
+  }
+});

@@ -12,7 +12,7 @@ header{background:var(--surface);border-bottom:1px solid var(--line);padding:14p
 main{max-width:760px;margin:0 auto;padding:28px 20px 80px}
 h1{font-size:clamp(28px,5vw,36px);line-height:1.2;letter-spacing:-.02em;margin:0 0 6px}h2{font-size:23px;margin:36px 0 8px;line-height:1.3}h3{font-size:19px;margin:22px 0 4px}
 p,li{margin:0 0 12px}ul{padding-left:22px}.meta{color:var(--muted)}a{color:var(--accent)}
-table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);font-size:16px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{background:var(--accent-pale)}
+details{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:4px 14px;margin:0 0 12px}summary{cursor:pointer;font-weight:700;min-height:44px;line-height:44px}table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);font-size:16px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{background:var(--accent-pale)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
 @media(max-width:560px){body{font-size:17px}table{font-size:15px}}</style>
 </head>
@@ -82,8 +82,55 @@ table{width:100%;border-collapse:collapse;background:var(--surface);border:1px s
 <p>We may also share information if the law requires it, for example a court order.</p>
 <p>Because some providers are in the United States, your information can be stored or handled outside Canada and may be reachable by courts or authorities there under their laws.</p>
 
-<h2>On your device</h2>
-<p>The app keeps small things on your device: your sign-in session, text size, language, units, and short hints you dismissed. If you switch it on, it can also keep a copy of "My people" on the device so you can call without internet. You can switch that off, and the copy is removed. You are signed out after 15 minutes of no use.</p>
+<h2>What this app stores on your device</h2>
+<p>The app has no advertising or tracking cookies, so it shows no cookie banner. It keeps a few small things on your device so it can work. None of them follow you to other sites.</p>
+<table>
+<tr><th>What</th><th>Why</th></tr>
+<tr><td>Your sign-in</td><td>Keeps you signed in. On a phone it sits in the phone's secure storage. You are signed out after 15 minutes of no use, or when you tap Sign out.</td></tr>
+<tr><td>Language</td><td>Remembers the language you chose.</td></tr>
+<tr><td>Text size</td><td>Remembers the size you chose.</td></tr>
+<tr><td>Height and weight units</td><td>Remembers if you use cm or feet, kg or pounds.</td></tr>
+<tr><td>Closed hints</td><td>Remembers hints you closed and that we already offered two-step sign-in, so we do not ask again.</td></tr>
+<tr><td>Copy of "My people"</td><td>Only if you switch it on. It lets you call without internet. Switch it off and the copy is removed.</td></tr>
+</table>
+<p>On the sign-in and sign-up pages of the website, a Cloudflare script loads for the human check (Cloudflare Turnstile, listed under "Who else handles your data"). Cloudflare may keep its own data in your browser for that check, under its own policy. Apart from that, the app does not load fonts, scripts or trackers from other companies.</p>
+<p>To remove these items: tap Sign out, clear this site's data in your browser, or delete the app.</p>
+<details lang="fr"><summary>Français (version provisoire)</summary>
+<p>L'application n'utilise aucun témoin (cookie) publicitaire ni de suivi, donc elle n'affiche pas de bannière de témoins. Elle garde quelques petites choses sur votre appareil pour fonctionner :</p>
+<ul>
+<li>votre connexion (déconnexion après 15 minutes sans utilisation, ou avec Se déconnecter);</li>
+<li>la langue et la taille du texte que vous avez choisies;</li>
+<li>vos unités de taille et de poids;</li>
+<li>les conseils que vous avez fermés;</li>
+<li>une copie de « Mes proches », seulement si vous l'activez (désactivez-la et la copie est supprimée).</li>
+</ul>
+<p>Sur les pages de connexion et d'inscription du site, un script de Cloudflare se charge pour la vérification humaine. Cloudflare peut garder ses propres données dans votre navigateur, selon sa propre politique. Sinon, l'application ne charge aucune police, aucun script ni aucun outil de suivi d'autres entreprises.</p>
+<p>Pour tout retirer : appuyez sur Se déconnecter, effacez les données de ce site dans votre navigateur, ou supprimez l'application.</p>
+</details>
+<details lang="es"><summary>Español (borrador)</summary>
+<p>La aplicación no usa cookies de publicidad ni de seguimiento, por eso no muestra un aviso de cookies. Guarda algunas cosas pequeñas en su dispositivo para funcionar:</p>
+<ul>
+<li>su inicio de sesión (se cierra tras 15 minutos sin uso, o con Cerrar sesión);</li>
+<li>el idioma y el tamaño del texto que eligió;</li>
+<li>sus unidades de estatura y peso;</li>
+<li>los consejos que cerró;</li>
+<li>una copia de «Mis personas», solo si usted la activa (si la desactiva, la copia se borra).</li>
+</ul>
+<p>En las páginas de inicio de sesión y registro del sitio web se carga un script de Cloudflare para la verificación humana. Cloudflare puede guardar sus propios datos en su navegador, según su propia política. Aparte de eso, la aplicación no carga fuentes, scripts ni rastreadores de otras empresas.</p>
+<p>Para quitar todo: toque Cerrar sesión, borre los datos de este sitio en su navegador, o elimine la aplicación.</p>
+</details>
+<details lang="he" dir="rtl"><summary>עברית (טיוטה)</summary>
+<p>האפליקציה אינה משתמשת בעוגיות פרסום או מעקב, ולכן היא אינה מציגה באנר עוגיות. היא שומרת כמה דברים קטנים במכשיר שלך כדי לפעול:</p>
+<ul>
+<li>ההתחברות שלך (יציאה אוטומטית אחרי 15 דקות ללא שימוש, או בלחיצה על יציאה);</li>
+<li>השפה וגודל הטקסט שבחרת;</li>
+<li>יחידות הגובה והמשקל שלך;</li>
+<li>רמזים שסגרת;</li>
+<li>עותק של "האנשים שלי", רק אם הפעלת אותו (אם תכבה אותו, העותק יימחק).</li>
+</ul>
+<p>בדפי ההתחברות וההרשמה באתר נטען סקריפט של Cloudflare לבדיקה שאתה אדם. Cloudflare עשויה לשמור נתונים משלה בדפדפן שלך, לפי המדיניות שלה. מלבד זאת, האפליקציה אינה טוענת גופנים, סקריפטים או כלי מעקב מחברות אחרות.</p>
+<p>כדי להסיר הכול: לחץ על יציאה, מחק את נתוני האתר בדפדפן, או מחק את האפליקציה.</p>
+</details>
 
 <h2>How long we keep it</h2>
 <p>We keep your information until you delete it or delete your account. In the app you can delete a blood test and its file, or choose <strong>Delete my account</strong>. Deleting your account removes your sign-in, your data, and your stored files. Copies in backups, if any, are deleted within 30 days.</p>

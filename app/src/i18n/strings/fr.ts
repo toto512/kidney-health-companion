@@ -39,6 +39,7 @@ export const fr: Record<Key, string> = {
   'language.title': 'Langue',
   'language.intro': 'Choisissez la langue de l’application. Les citations officielles sur la santé restent dans leur langue d’origine, avec un lien vers la source.',
   'language.review': 'Traduction provisoire. Elle n’a pas encore été révisée par un locuteur natif.',
+  'names.draft': 'Noms provisoires. Les noms français des aliments, des maladies et des médicaments sont des brouillons qu’un locuteur natif n’a pas encore révisés. Les citations officielles restent dans leur langue d’origine.',
   'language.saved': 'Langue enregistrée.',
 
   "contact.call": "Appeler",

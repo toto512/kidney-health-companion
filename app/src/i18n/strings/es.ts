@@ -39,6 +39,7 @@ export const es: Record<Key, string> = {
   'language.title': 'Idioma',
   'language.intro': 'Elija el idioma de la aplicación. Las citas oficiales sobre salud se mantienen en su idioma original, con un enlace a la fuente.',
   'language.review': 'Traducción provisional. Aún no la ha revisado un hablante nativo.',
+  'names.draft': 'Nombres provisionales. Los nombres en español de alimentos, enfermedades y medicamentos son borradores que un hablante nativo aún no ha revisado. Las citas oficiales se quedan en su idioma original.',
   'language.saved': 'Idioma guardado.',
 
   "contact.call": "Llamar",

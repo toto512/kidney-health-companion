@@ -1,8 +1,8 @@
 import type { Food, FoodGroup } from '../content/foods';
 
-/** Lower case, no accents or punctuation, single spaces. */
+/** Lower case, no accents or punctuation, single spaces. Hebrew letters are kept (Hebrew vowel marks are not). */
 export function norm(s: string): string {
-  return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9\u0590-\u05ff]+/g, ' ').trim();
 }
 
 function distance(a: string, b: string): number {
@@ -34,7 +34,7 @@ function wordScore(q: string, w: string): number {
 }
 
 function foodScore(words: string[], f: Food): number {
-  const phrases = [f.name, f.sub, ...(f.synonyms ?? [])].map(norm);
+  const phrases = [f.name, f.sub, ...(f.synonyms ?? []), ...(f.local ? [f.local] : [])].map(norm);
   let best = 0;
   for (const p of phrases) {
     const pw = p.split(' ');
@@ -68,10 +68,10 @@ export function searchFoodNames(foods: Food[], query: string): Food[] {
   if (words.length === 0) return [];
   const phrase = words.join(' ');
   const rank = (f: Food) => {
-    const n = norm(f.name);
+    const n = norm(`${f.name} ${f.local ?? ''}`);
     return n.startsWith(phrase) ? 0 : n.split(' ').some((w) => w.startsWith(phrase)) ? 1 : 2;
   };
   return foods
-    .filter((f) => { const n = norm(f.name); return words.every((w) => n.includes(w)); })
+    .filter((f) => { const n = norm(`${f.name} ${f.local ?? ''}`); return words.every((w) => n.includes(w)); })
     .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
 }

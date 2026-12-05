@@ -1,6 +1,6 @@
 import * as DocumentPicker from 'expo-document-picker';
 import { router } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Image, Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { FoodIcon } from '@/components/FoodIcon';
 import { PlateFlagCard } from '@/components/PlateFlagCard';
@@ -16,7 +16,7 @@ import { NUTRIENT_UNIT } from '@/lib/foodAmounts';
 import { plateCheck, worstFlag } from '@/lib/plateCheck';
 import { addEntry, foodById, groupEntries, MAX_SCAN_ITEMS, PORTIONS, plateTotals, portionAmounts, portionWeights, removeEntry, setPortion, weightParts, type PortionKey, type ScanEntry } from '@/lib/plateScan';
 import type { Country } from '@/lib/profile';
-import { canSave, draftFromTotals, localIso, type SaltDraft } from '@/lib/saltLog';
+import { canSave, singleFlight, draftFromTotals, localIso, type SaltDraft } from '@/lib/saltLog';
 import { addSalt, deleteSalt } from '@/lib/saltLogData';
 import { supabase } from '@/lib/supabase';
 import { loadMyConditionIds } from '@/lib/userConditions';
@@ -45,6 +45,9 @@ export default function PlateScanScreen() {
   const [saltState, setSaltState] = useState<'idle' | 'saving' | 'limit' | 'error'>('idle');
   const [saved, setSaved] = useState<{ id: string; draft: SaltDraft } | null>(null);
   const [undoErr, setUndoErr] = useState(false);
+  const [undone, setUndone] = useState(false);
+  // One save or undo at a time: a double tap must not insert two rows or delete twice.
+  const lock = useRef(singleFlight((job: () => Promise<void>) => job())).current;
 
   useEffect(() => {
     let alive = true;
@@ -61,20 +64,24 @@ export default function PlateScanScreen() {
   }, [results, items, conds, country]);
   const totals = useMemo(() => (country !== undefined && items.length > 0 ? plateTotals(items, country, lang) : []), [items, country, lang]);
   const saltDraft = useMemo(() => draftFromTotals(totals, localIso(new Date())), [totals]);
-  async function saveSalt() {
-    if (!saltDraft || saltState === 'saving' || saved) return;
-    setSaltState('saving');
-    const r = await addSalt(saltDraft);
-    if (r.status === 'ok') { setSaved({ id: r.id, draft: saltDraft }); setSaltState('idle'); setUndoErr(false); } else setSaltState(r.status);
+  function saveSalt() {
+    return lock(async () => {
+      if (!saltDraft || saved) return;
+      setSaltState('saving');
+      const r = await addSalt(saltDraft);
+      if (r.status === 'ok') { setSaved({ id: r.id, draft: saltDraft }); setSaltState('idle'); setUndoErr(false); setUndone(false); } else setSaltState(r.status);
+    });
   }
   // Done: save at once when the plate has an official sodium number, otherwise show the amounts (nothing to save).
   function done() { if (saltDraft) void saveSalt(); else setResults(true); }
-  async function undo() {
-    if (!saved) return;
-    setUndoErr(false);
-    if (await deleteSalt(saved.id)) { setSaved(null); setResults(false); } else setUndoErr(true);
+  function undo() {
+    return lock(async () => {
+      if (!saved) return;
+      setUndoErr(false);
+      if (await deleteSalt(saved.id)) { setSaved(null); setResults(false); setUndone(true); } else setUndoErr(true);
+    });
   }
-  function another() { setItems([]); setSaved(null); setResults(false); setQ(''); setSection(null); setPhoto(null); setPhotoOpen(false); setSaltState('idle'); }
+  function another() { setItems([]); setSaved(null); setUndone(false); setResults(false); setQ(''); setSection(null); setPhoto(null); setPhotoOpen(false); setSaltState('idle'); }
   const back = () => (router.canGoBack() ? router.back() : router.replace('/feature/food'));
 
   function take(a: Shot | undefined) {
@@ -105,10 +112,10 @@ export default function PlateScanScreen() {
             <Body>{t('plate.scan.totalNote', { counted: String(saved.draft.foods_counted), of: String(saved.draft.foods_total), missing: String(saved.draft.foods_total - saved.draft.foods_counted) })}</Body>
           </Panel>
           {undoErr ? <Body tone="danger">{t('plate.scan.errUndo')}</Body> : null}
+          <BigButton label={t('plate.scan.undo')} onPress={() => void undo()} />
           <BigButton label={t('plate.scan.another')} onPress={another} />
           <BigButton variant="secondary" label={t('plate.scan.saltOpen')} onPress={() => router.push('/feature/salt-log')} />
           <BigButton variant="secondary" label={t('plate.scan.show')} onPress={() => setResults(true)} />
-          <BigButton variant="secondary" label={t('plate.scan.undo')} onPress={() => void undo()} />
           <BigButton variant="secondary" label={t('profile.backHealth')} onPress={() => router.replace('/')} />
           <DisclaimerFooter />
         </Screen>
@@ -217,6 +224,7 @@ export default function PlateScanScreen() {
     <ScrollView keyboardShouldPersistTaps="handled">
       <Screen>
         <H1>{t('plate.scan.title')}</H1>
+        {undone ? <Panel><Body>{t('plate.scan.undone')}</Body></Panel> : null}
         <Body>{t('plate.scan.step')}</Body>
         {photoView}
         {items.length > 0 ? <Text accessibilityRole="header" style={bold(color.text)}>{t('plate.onPlate', { n: String(items.length) })}</Text> : null}

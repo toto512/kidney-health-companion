@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, axis, byDay, canSave, dayTotal, draftFromTotals, inWindow, localIso, windowPoints, type SaltRow } from './saltLog';
+import { addDays, axis, byDay, canSave, dayTotal, singleFlight, draftFromTotals, inWindow, localIso, windowPoints, type SaltRow } from './saltLog';
 import { plateTotals, portionAmounts } from './plateScan';
 import { FOODS } from '../content/foods';
 import type { PlateTotal } from './plateScan';
@@ -119,5 +119,24 @@ describe('plate total equals the sum of the displayed lines', () => {
         if (vals.length) expect(t.value).toBeCloseTo(vals.reduce((a, b) => a + b, 0), 5);
       }
     }
+  });
+});
+
+describe('singleFlight', () => {
+  it('ignores a second call while the first is running, then allows the next', async () => {
+    let n = 0; let release!: () => void;
+    const f = singleFlight(() => new Promise<void>((r) => { n++; release = r; }));
+    const a = f(); void f();
+    expect(n).toBe(1);
+    release(); await a;
+    const b = f();
+    expect(n).toBe(2);
+    release(); await b;
+  });
+  it('allows another call after an error', async () => {
+    let n = 0;
+    const f = singleFlight(async () => { n++; throw new Error('x'); });
+    await f().catch(() => {}); await f().catch(() => {});
+    expect(n).toBe(2);
   });
 });

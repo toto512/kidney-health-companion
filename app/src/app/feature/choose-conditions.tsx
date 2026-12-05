@@ -4,6 +4,8 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { BigButton, Body, DisclaimerFooter, Field, H1, Screen } from '@/components/ui';
 import { CONDITION_LIST, groupByDomain, searchConditions } from '@/content/conditionList';
 import { useI18n } from '@/i18n/I18nProvider';
+import { useNames } from '@/i18n/useNames';
+import { DraftNamesNote } from '@/components/DraftNamesNote';
 import { toggleId } from '@/lib/conditionSelection';
 import { setFlash } from '@/lib/flash';
 import { loadMyConditionIds, saveMyConditionIds } from '@/lib/userConditions';
@@ -13,6 +15,7 @@ import { font, mix, useColors } from '@/theme/tokens';
 export default function ChooseConditions() {
   const color = useColors();
   const { t } = useI18n();
+  const names = useNames();
   const [saved, setSaved] = useState<string[] | null | undefined>(undefined);
   const [picked, setPicked] = useState<string[]>([]);
   const [q, setQ] = useState('');
@@ -21,9 +24,15 @@ export default function ChooseConditions() {
   const [err, setErr] = useState('');
 
   useEffect(() => { void loadMyConditionIds().then((ids) => { setSaved(ids); setPicked(ids ?? []); }); }, []);
-  const groups = useMemo(() => groupByDomain(searchConditions(q)), [q]);
+  // Typing in the chosen language also finds the (draft) translated name.
+  const groups = useMemo(() => {
+    const base = searchConditions(q);
+    const needle = q.trim().toLowerCase();
+    if (!needle || names.lang === 'en') return groupByDomain(base);
+    return groupByDomain(CONDITION_LIST.filter((x) => base.includes(x) || names.condition(x.id, x.name).toLowerCase().includes(needle)));
+  }, [q, names]);
   const searching = q.trim() !== '';
-  const nameOf = (id: string) => CONDITION_LIST.find((c) => c.id === id)?.name ?? id;
+  const nameOf = (id: string) => { const c = CONDITION_LIST.find((x) => x.id === id); return c ? names.condition(c.id, c.name) : id; };
 
   async function save() {
     setBusy(true); setErr('');
@@ -38,6 +47,7 @@ export default function ChooseConditions() {
     <ScrollView keyboardShouldPersistTaps="handled">
       <Screen>
         <H1>{t('track.title')}</H1>
+        <DraftNamesNote />
         <Body>{t('track.intro')}</Body>
         {saved === undefined ? <Body>{t('common.loading')}</Body> : null}
         {saved === null ? <Body tone="danger">{t('track.errLoad')}</Body> : null}
@@ -62,12 +72,12 @@ export default function ChooseConditions() {
               {isOpen ? g.items.map((c) => {
                 const on = picked.includes(c.id);
                 return (
-                  <Pressable key={c.id} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={c.name} onPress={() => setPicked(toggleId(picked, c.id))}
+                  <Pressable key={c.id} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={names.condition(c.id, c.name)} onPress={() => setPicked(toggleId(picked, c.id))}
                     style={{ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 12, borderWidth: 2, borderColor: on ? color.primary : color.outline, backgroundColor: on ? color.primaryTint : color.surface }}>
                     <View style={{ width: 28, height: 28, borderRadius: 6, borderWidth: 2, borderColor: on ? color.primary : color.inputBorder, backgroundColor: on ? color.primary : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
                       {on ? <Text style={{ color: color.primaryText, fontWeight: '800', fontSize: 20, lineHeight: 24 }}>✓</Text> : null}
                     </View>
-                    <Text style={{ flex: 1, fontSize: font.label, color: color.text }}>{c.name}</Text>
+                    <Text style={{ flex: 1, fontSize: font.label, color: color.text }}>{names.condition(c.id, c.name)}</Text>
                   </Pressable>
                 );
               }) : null}

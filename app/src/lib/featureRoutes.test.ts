@@ -51,7 +51,7 @@ describe('My conditions shows only what the person chose', () => {
   const screen = src('../app/feature/conditions.tsx');
   it('has no default list of conditions as a fallback', () => {
     expect(screen).not.toMatch(/CONDITIONS\.map\(/);
-    expect(screen).toContain('picked && picked.length ? cardsFor(picked) : []');
+    expect(screen).toContain('picked && picked.length ? cardsFor(picked, names.condition) : []');
   });
   it('says plainly when nothing is chosen or the list cannot be read', () => {
     expect(screen).toContain("t('cond.nonePicked')");

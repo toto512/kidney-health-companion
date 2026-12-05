@@ -1,10 +1,11 @@
 // Food list. Names and groups only: 12 everyday groups, sub-groups from the project's food taxonomy file.
-// Nutrient amounts live in foodNutrition.ts (generated from the Canadian Nutrient File and USDA FoodData Central, each with a source and check date). Food names stay in English until a native medical reviewer checks them.
+// Nutrient amounts live in foodNutrition.ts (generated from the Canadian Nutrient File and USDA FoodData Central, each with a source and check date). Names here are English. French, Spanish and Hebrew display names are drafts in content/names (not yet reviewed by a native speaker).
 // Left out of this version on purpose: baby foods and traditional (American Indigenous) foods.
 export type FoodGroup = 'vegetables' | 'fruit' | 'grains-bread' | 'milk-cheese' | 'eggs' | 'meat-poultry' | 'fish-seafood' | 'beans-nuts-seeds' | 'drinks' | 'sweets-snacks' | 'soups-sauces-meals' | 'takeout-fast';
 export const FOOD_GROUPS: FoodGroup[] = ['vegetables', 'fruit', 'grains-bread', 'milk-cheese', 'eggs', 'meat-poultry', 'fish-seafood', 'beans-nuts-seeds', 'drinks', 'sweets-snacks', 'soups-sauces-meals', 'takeout-fast'];
 
-export type Food = { id: string; name: string; group: FoodGroup; sub: string; synonyms?: string[] };
+export type Food = { id: string; name: string; group: FoodGroup; sub: string; synonyms?: string[]; local?: string };
+// `local` is set only by withLocalSearch (content/names): the translated name, used for searching. Never stored in this list.
 
 export const FOODS: Food[] = [
   { id: 'vegetables/dark-green-leafy-veg-arugula', name: 'Arugula', group: 'vegetables', sub: 'Dark Green Leafy Vegetables' },

@@ -8,6 +8,7 @@ import { UploadButtons, type Shot } from '@/components/UploadButtons';
 import { BigButton, Body, DisclaimerFooter, Field, H1, Panel, Screen } from '@/components/ui';
 import { FOOD_GROUPS, FOODS, type FoodGroup } from '@/content/foods';
 import { useI18n } from '@/i18n/I18nProvider';
+import { useNames } from '@/i18n/useNames';
 import type { Key } from '@/i18n/strings/en';
 import { searchFoodNames } from '@/lib/foodSearch';
 import { MAX_BYTES } from '@/lib/labData';
@@ -30,6 +31,7 @@ const bold = (c: string) => ({ fontSize: font.label, fontWeight: '800' as const,
 // record and check date. A value the table marks "needs review" is hidden and left out of the plate total. Flags reuse the sourced condition lists only.
 export default function PlateScanScreen() {
   const { t, lang } = useI18n();
+  const names = useNames();
   const color = useColors();
   const [photo, setPhoto] = useState<string | null>(null);
   const [err, setErr] = useState('');
@@ -51,8 +53,8 @@ export default function PlateScanScreen() {
     return () => { alive = false; };
   }, []);
 
-  const found = useMemo(() => (q.trim() ? searchFoodNames(FOODS, q).slice(0, 8) : []), [q]);
-  const inSection = useMemo(() => (section ? FOODS.filter((f) => f.group === section).sort((a, b) => a.name.localeCompare(b.name)) : []), [section]);
+  const found = useMemo(() => (q.trim() ? searchFoodNames(names.foods(FOODS), q).slice(0, 8) : []), [q, names]);
+  const inSection = useMemo(() => (section ? FOODS.filter((f) => f.group === section).sort((a, b) => names.food(a).localeCompare(names.food(b), lang)) : []), [section, names, lang]);
   const flags = useMemo(() => {
     if (!results || !conds || conds.length === 0 || !country) return [];
     return plateCheck(items.map((i) => foodById(i.id)?.name ?? i.id), conds, country as Country);
@@ -129,7 +131,7 @@ export default function PlateScanScreen() {
                 const pa = portionAmounts(e, country, lang);
                 return (
                   <Panel key={e.id}>
-                    <Text style={bold(color.text)}>{food.name}</Text>
+                    <Text style={bold(color.text)}>{names.food(food)}</Text>
                     {pa ? (
                       <>
                         <Body>{t('plate.scan.serving', { portion: portionName(e.portion), grams: weightParts(pa.grams).g, oz: weightParts(pa.grams).oz, serving: pa.amounts.serving })}</Body>
@@ -200,12 +202,12 @@ export default function PlateScanScreen() {
   }
 
   const pickRow = (f: { id: string; name: string; sub: string; group: FoodGroup }) => (
-    <Pressable key={f.id} accessibilityRole="button" accessibilityLabel={t('plate.scan.pickA11y', { name: f.name })} disabled={items.length >= MAX_SCAN_ITEMS || items.some((i) => i.id === f.id)}
+    <Pressable key={f.id} accessibilityRole="button" accessibilityLabel={t('plate.scan.pickA11y', { name: names.food(f) })} disabled={items.length >= MAX_SCAN_ITEMS || items.some((i) => i.id === f.id)}
       onPress={() => { setItems(addEntry(items, f.id)); setQ(''); }}
       style={{ minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingHorizontal: 14, borderRadius: 14, borderWidth: 2, borderColor: color.border, backgroundColor: color.surface, opacity: items.some((i) => i.id === f.id) ? 0.5 : 1 }}>
       <FoodIcon food={f} />
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={{ fontSize: font.label, fontWeight: '700', color: color.text }}>{f.name}</Text>
+        <Text style={{ fontSize: font.label, fontWeight: '700', color: color.text }}>{names.food(f)}</Text>
         <Text style={{ fontSize: font.body * 0.85, color: color.muted }}>{f.sub}</Text>
       </View>
     </Pressable>
@@ -250,7 +252,7 @@ export default function PlateScanScreen() {
           <View key={group} style={{ gap: 10 }}>
             <Text style={{ fontSize: font.body, fontWeight: '700', color: color.muted }}>{t(`foodgrp.${group}` as Key)}</Text>
             {entries.map((e) => {
-              const name = foodById(e.id)!.name;
+              const name = names.food(foodById(e.id)!);
               const weights = portionWeights(e.id, country);
               return (
                 <View key={e.id} style={{ gap: 8, padding: 12, borderRadius: 14, borderWidth: 2, borderColor: color.primary, backgroundColor: color.surface }}>

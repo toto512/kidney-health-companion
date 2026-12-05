@@ -7,7 +7,7 @@ export const officialId = (pickerId: string) => OFFICIAL_ID[pickerId] ?? pickerI
 export type ConditionCard = { key: string; officialId: string; label: string };
 
 // One card per picked condition, in picker order. Conditions that share official content (two heart conditions) show one card.
-export function cardsFor(picked: string[]): ConditionCard[] {
+export function cardsFor(picked: string[], localize: (id: string, english: string) => string = (_id, english) => english): ConditionCard[] {
   const out: ConditionCard[] = [];
   const seen = new Set<string>();
   for (const id of picked) {
@@ -15,7 +15,7 @@ export function cardsFor(picked: string[]): ConditionCard[] {
     if (seen.has(oid)) continue;
     seen.add(oid);
     const name = CONDITION_LIST.find((c) => c.id === id)?.name ?? id;
-    out.push({ key: oid, officialId: oid, label: name });
+    out.push({ key: oid, officialId: oid, label: localize(id, name) });
   }
   return out;
 }

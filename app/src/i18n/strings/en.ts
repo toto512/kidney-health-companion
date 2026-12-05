@@ -38,6 +38,7 @@ export const en = {
   'language.title': 'Language',
   'language.intro': 'Choose the language for the app. Official health quotes stay in their original language, with a link to the source.',
   'language.review': 'Draft translation. A native speaker has not reviewed it yet.',
+  'names.draft': 'Draft names. The French, Spanish and Hebrew names of foods, conditions and medicines are drafts that a native speaker has not reviewed yet. Official quotes stay in their original language.',
   'language.saved': 'Language saved.',
 
   "contact.call": "Call",

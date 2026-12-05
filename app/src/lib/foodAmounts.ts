@@ -33,6 +33,7 @@ export type ResolvedAmounts = {
   variant: boolean; // one common variant was picked from several official records: other types can differ
   missing: 'raw' | 'cooked' | null; // the other form, when the shown one is raw or cooked and no official record exists for the other
   serving: string;
+  typicalServing: boolean; // the serving is a common household measure, not an official serving size
   servingG: number; // weight of the official serving, grams
   per100: Per100; // the record's values per 100 g, as published
   cls: Partial<Record<Nutrient, NutrientClass>>; // CNF only: how each value was obtained
@@ -72,6 +73,7 @@ export function amountsFor(foodId: string, country: string | null | undefined, w
     missing,
     variant: !!food.variant,
     serving: /\bg$/.test(n.servingLabel) ? n.servingLabel : `${n.servingLabel} (${Math.round(n.servingG)} g)`,
+    typicalServing: !!n.typical,
     servingG: n.servingG,
     per100: rec.per100,
     cls: source === 'cnf' ? n.cnf!.cls : {},

@@ -1,5 +1,16 @@
 {
   "_note": "Hand-picked CNF Food_Code per app food name, used only where the name does not match a CNF description exactly. Each pick was checked by eye against the CNF description. The matched CNF name is shown to the user.",
+  "genericServings": {
+    "_note": "James approved 2026-12-05: foods whose official record has no serving size get a common household measure, shown on screen as a typical amount and not an official serving. g is the weight of that same measure in a closely related official record (basis). Nutrient numbers stay as published.",
+    "Sunflower oil": {"label": "1 tbsp", "g": 13.6, "basis": "SR Legacy 171025 Oil, sunflower, linoleic (approx. 65%), 1 tbsp"},
+    "Safflower oil": {"label": "1 tbsp", "g": 13.6, "basis": "SR Legacy 171026 Oil, safflower, salad or cooking, linoleic (over 70%), 1 tbsp"},
+    "Ghee": {"label": "1 tbsp", "g": 12.8, "basis": "SR Legacy 173412 Butter oil, anhydrous, 1 tbsp"},
+    "Clarified butter": {"label": "1 tbsp", "g": 12.8, "basis": "SR Legacy 173412 Butter oil, anhydrous, 1 tbsp"},
+    "Oat milk": {"label": "1 cup", "g": 240, "basis": "SR Legacy 171942 Beverages, rice milk, unsweetened, 8 fl oz = 240 g (no oat milk portion is published)"},
+    "Tortilla": {"label": "1 tortilla", "g": 49, "basis": "SR Legacy 167535 Tortillas, ready-to-bake or -fry, flour, shelf stable, 1 tortilla"},
+    "Puffed rice": {"label": "1 cup", "g": 14, "basis": "SR Legacy 173912 Cereals ready-to-eat, rice, puffed, fortified, 1 cup"},
+    "Anchovies": {"label": "5 anchovies", "g": 20, "basis": "SR Legacy 174183 Fish, anchovy, european, canned in oil, drained solids, 5 anchovies"}
+  },
   "byName": {
     "Pili nuts": 2585,
     "Decaf coffee": 4981,

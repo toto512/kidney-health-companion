@@ -185,4 +185,6 @@ export const REFERENCE: Record<Country, Record<CondId, RefEntry[]>> = {
 
 export const referenceFor = (country: Country, cond: string): RefEntry[] => (REFERENCE[country] as Record<string, RefEntry[]>)[cond] ?? [];
 export const overdue = (s: RefSource, today: Date) => !!s.nextReviewDue && new Date(s.nextReviewDue).getTime() < today.getTime();
-export const sourceLabel = (s: RefSource) => (s.type === 'provincial_government' ? `${s.publisher}, provincial government, not a national page` : `${s.publisher}, government`);
+export const sourceLabel = (s: RefSource, t?: (k: 'ref.srcProv' | 'ref.srcGov', v: { publisher: string }) => string) =>
+  (t ? t(s.type === 'provincial_government' ? 'ref.srcProv' : 'ref.srcGov', { publisher: s.publisher })
+    : s.type === 'provincial_government' ? `${s.publisher}, provincial government, not a national page` : `${s.publisher}, government`);

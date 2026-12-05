@@ -48,7 +48,9 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     let alive = true;
     supabase.from('profiles').select('language').maybeSingle().then(({ data }) => {
       const l = data?.language;
-      if (alive && isLang(l)) { apply(l); AsyncStorage.setItem(KEY, l).catch(() => {}); }
+      if (!alive) return;
+      if (isLang(l)) { apply(l); AsyncStorage.setItem(KEY, l).catch(() => {}); }
+      else if (data && lang !== DEFAULT_LANG) void supabase.from('profiles').upsert({ user_id: uid, language: lang }); // a choice made before sign-in moves to the new account
     });
     return () => { alive = false; };
   }, [uid, apply]);

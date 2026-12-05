@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, TextInputProps, use
 import { badgeSize } from '@/lib/contactLayout';
 import { AccentName, font, mix, MIN_TOUCH, Palette, space, useColors } from '@/theme/tokens';
 import { useI18n } from '@/i18n/I18nProvider';
+import { LANGUAGES } from '@/i18n/core';
 
 // Soft pink-to-lilac wash at the top of every screen, fading into the page colour (the Apple Health Summary look).
 function Backdrop() {
@@ -155,7 +156,7 @@ export function Suggestion({ label, title, body, action, onAction, onDismiss }: 
       <View style={s.cardHead}>
         <Text style={[s.cardTitle, { fontSize: font.body, color: color.muted, textTransform: 'uppercase', letterSpacing: 0.5 }]}>{label}</Text>
         <Pressable accessibilityRole="button" accessibilityLabel={`Dismiss: ${title}`} onPress={onDismiss} hitSlop={8}
-          style={{ width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, alignItems: 'center', justifyContent: 'center', marginRight: -8, marginTop: -8 }}>
+          style={{ width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, alignItems: 'center', justifyContent: 'center', marginEnd: -8, marginTop: -8 }}>
           <Text style={{ fontSize: 26, color: color.muted }} accessible={false}>✕</Text>
         </Pressable>
       </View>
@@ -187,6 +188,12 @@ export function Brand() {
   );
 }
 
+// The four languages, each by its own name, before sign-in too. The choice is kept on the device and moves to the account after sign-in.
+function AuthLanguage() {
+  const { t, lang, setLang } = useI18n();
+  return <Segmented label={t('auth.pickLanguage')} value={lang} options={LANGUAGES.map((l) => ({ value: l.code, label: l.native }))} onChange={(l) => { void setLang(l); }} />;
+}
+
 // Shared layout for sign-in, create account, reset password and the authenticator code screens.
 export function AuthScreen({ title, children, disclaimer }: { title: string; children: ReactNode; disclaimer?: boolean }) {
   const s = useStyles(); const color = useColors();
@@ -200,6 +207,7 @@ export function AuthScreen({ title, children, disclaimer }: { title: string; chi
             <H1>{title}</H1>
             {children}
           </View>
+          <AuthLanguage />
           {disclaimer ? <DisclaimerFooter /> : null}
         </View>
       </ScrollView>

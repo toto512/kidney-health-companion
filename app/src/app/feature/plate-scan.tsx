@@ -132,7 +132,7 @@ export default function PlateScanScreen() {
                     <Text style={bold(color.text)}>{food.name}</Text>
                     {pa ? (
                       <>
-                        <Body>{t('plate.scan.serving', { portion: portionName(e.portion), grams: weightParts(pa.grams).g, oz: weightParts(pa.grams).oz, serving: pa.amounts.serving })}</Body>
+                        <Body>{t(pa.amounts.typicalServing ? 'plate.scan.servingTypical' : 'plate.scan.serving', { portion: portionName(e.portion), grams: weightParts(pa.grams).g, oz: weightParts(pa.grams).oz, serving: pa.amounts.serving })}</Body>
                         {pa.rows.map((r) => (
                           <Text key={r.nutrient} style={{ fontSize: font.body, color: color.text, minHeight: 36 }}>
                             <Text style={{ fontWeight: '700' }}>{`${t(`food.n.${r.nutrient}` as Key)} `}</Text>

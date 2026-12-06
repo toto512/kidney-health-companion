@@ -74,3 +74,13 @@ export function canSave(d: SaltDraft | null, existingCount: number): 'ok' | 'non
   if (!d) return 'none';
   return existingCount >= MAX_SALT_PLATES ? 'limit' : 'ok';
 }
+
+/** Runs fn once at a time: a second call while one is running is ignored. Stops a double tap on Done or Undo from saving or deleting twice. */
+export function singleFlight<A extends unknown[]>(fn: (...a: A) => Promise<void>): (...a: A) => Promise<void> {
+  let busy = false;
+  return async (...a: A) => {
+    if (busy) return;
+    busy = true;
+    try { await fn(...a); } finally { busy = false; }
+  };
+}

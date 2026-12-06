@@ -2,9 +2,12 @@ import { useEffect } from 'react';
 import { Platform, View } from 'react-native';
 import { useI18n } from '@/i18n/I18nProvider';
 import { Body } from './ui';
+import { testKeyInProduction } from './captchaKey';
 
 export const CAPTCHA_SITEKEY = process.env.EXPO_PUBLIC_TURNSTILE_SITEKEY ?? '';
 export const captchaEnabled = CAPTCHA_SITEKEY.length > 0;
+// A Cloudflare test key in a production build: the widget is never rendered, so no token exists and sign-in stays disabled.
+const BLOCKED = testKeyInProduction(CAPTCHA_SITEKEY, __DEV__);
 
 declare global {
   interface Window {
@@ -42,7 +45,7 @@ export function currentCaptchaToken(fallback: string | null): string | undefined
 export function Captcha({ onToken }: { onToken: (t: string | null) => void }) {
   const { t } = useI18n();
   useEffect(() => {
-    if (!captchaEnabled || Platform.OS !== 'web') return;
+    if (!captchaEnabled || BLOCKED || Platform.OS !== 'web') return;
     const mount = () => {
       const el = document.getElementById('captcha-slot');
       if (!el || !window.turnstile || el.childElementCount > 0) return;
@@ -73,6 +76,7 @@ export function Captcha({ onToken }: { onToken: (t: string | null) => void }) {
   }, [onToken]);
 
   if (!captchaEnabled) return null;
+  if (BLOCKED) return <Body tone="danger">Setup error: a Cloudflare test key is set in a production build. Use the real site key.</Body>;
   if (Platform.OS !== 'web') return <Body tone="danger">{t('captcha.noPhone')}</Body>;
   return <View nativeID="captcha-slot" />;
 }

@@ -10,6 +10,9 @@ const flat = (s) => s.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>
   .replace(/&amp;/g, '&').replace(/&#0?39;|&#x27;|&#8217;|&rsquo;|’|‘/g, "'").replace(/&quot;|&ldquo;|&rdquo;|“|”/g, '"')
   .replace(/&ndash;|&mdash;|–|—/g, '-').replace(/\s+/g, ' ').replace(/ ([.,;:!?)])/g, '$1').replace(/\( /g, '(').trim();
 const squash = (s) => s.replace(/[^\p{L}\p{N}]/gu, '');
+const HE_MONTHS = { January: 'ינואר', February: 'פברואר', March: 'מרץ', April: 'אפריל', May: 'מאי', June: 'יוני', July: 'יולי', August: 'אוגוסט', September: 'ספטמבר', October: 'אוקטובר', November: 'נובמבר', December: 'דצמבר' };
+// Hebrew pages print the month in Hebrew ("9 אוקטובר 2024"), so the English date we store is converted before the search.
+const dateFor = (f) => f.lang === 'he' ? f.pageReviewed.replace(/[A-Za-z]+/, (m) => HE_MONTHS[m] ?? m) : f.pageReviewed;
 let bad = 0;
 for (const [id, facts] of Object.entries(IL_FACTS)) {
   for (const f of facts) {
@@ -20,8 +23,12 @@ for (const [id, facts] of Object.entries(IL_FACTS)) {
       else {
         const t = flat(await r.text());
         const q = flat(f.quote);
-        const date = t.includes(f.pageReviewed) ? 'date ok' : `DATE "${f.pageReviewed}" not found`;
+        const d = dateFor(f);
+        const date = t.includes(d) ? 'date ok' : `DATE "${d}" not found`;
         line = t.includes(q) ? `OK, ${date}` : squash(t).includes(squash(q)) ? `LOOSE, ${date}` : `FAIL, ${date}`;
+        const at = t.indexOf(q);
+        if (at >= 0) line += `\n  sentence continues: "${t.slice(at + q.length, at + q.length + 80)}"`;
+        else { const w = q.split(' ').slice(0, 3).join(' '); const i = t.indexOf(w); line += i >= 0 ? `\n  page says: "${t.slice(i, i + q.length + 40)}"` : '\n  first words not on page'; }
         if (r.url !== f.url) line += ` (REDIRECTED to ${r.url})`;
       }
     } catch (e) { line = `MANUAL (${e.message})`; }

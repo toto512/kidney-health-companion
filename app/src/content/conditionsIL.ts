@@ -23,7 +23,7 @@ export const IL_FACTS: Record<string, ILFact[]> = {
   ],
   diabetes: [
     he('diabetes-type-2', 'שמירה קפדנית על אורח חיים בריא ופעיל עשויה לדחות במשך שנים הופעת סוכרת ולהפחית את סיבוכיה.', '9 October 2024'),
-    en('diabetes-type-2', 'From the age of 64, one in four people in Israel has diabetes, which is a condition that causes high blood sugar levels.', '20 November 2025'),
+    en('diabetes-type-2', 'Starting from the age of 64, every fourth person in Israel suffers from diabetes.', '25 November 2026'),
   ],
   heart: [
     he('heart-diseases', 'מחלות לב הן הסיבה השנייה בשכיחותה למוות בישראל.', '9 October 2024'),

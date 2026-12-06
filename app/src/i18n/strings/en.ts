@@ -422,7 +422,7 @@ export const en = {
   "sugg.change": "Change my conditions",
   "sugg.openSalt": "Open salt log",
   "salt.title": "Salt in my food",
-  "salt.intro": "This log adds up the sodium from plates you save from Scan my plate. Only foods with an official number are counted, so a total can be lower than what you really ate.",
+  "salt.intro": "This log adds up the sodium from foods you save with Add food or Scan my plate. Only foods with an official number are counted, so a total can be lower than what you really ate.",
   "salt.empty": "Nothing saved yet. Tap \"Add food\", pick your foods, then tap Done.",
   "salt.scan": "+ Add food",
   "salt.noneInRange": "Nothing saved in the last {days} days.",

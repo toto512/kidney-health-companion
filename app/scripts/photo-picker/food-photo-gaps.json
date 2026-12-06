@@ -1,0 +1,668 @@
+[
+ {
+  "id": "vegetables/dark-green-leafy-veg-arugula",
+  "name": "Arugula",
+  "group": "vegetables",
+  "query": "Arugula vegetable"
+ },
+ {
+  "id": "vegetables/dark-green-leafy-veg-broccoli",
+  "name": "Broccoli",
+  "group": "vegetables",
+  "query": "Broccoli vegetable"
+ },
+ {
+  "id": "vegetables/dark-green-leafy-veg-escarole",
+  "name": "Escarole",
+  "group": "vegetables",
+  "query": "Escarole vegetable"
+ },
+ {
+  "id": "vegetables/dark-green-leafy-veg-turnip-greens",
+  "name": "Turnip greens",
+  "group": "vegetables",
+  "query": "Turnip greens vegetable"
+ },
+ {
+  "id": "vegetables/red-and-orange-veget-red-chili-peppers",
+  "name": "Red chili peppers",
+  "group": "vegetables",
+  "query": "Red chili peppers vegetable"
+ },
+ {
+  "id": "vegetables/cruciferous-vegetabl-green-cabbage",
+  "name": "Green cabbage",
+  "group": "vegetables",
+  "query": "Green cabbage vegetable"
+ },
+ {
+  "id": "vegetables/cruciferous-vegetabl-turnips",
+  "name": "Turnips",
+  "group": "vegetables",
+  "query": "Turnips vegetable"
+ },
+ {
+  "id": "vegetables/alliums-chives",
+  "name": "Chives",
+  "group": "vegetables",
+  "query": "Chives vegetable"
+ },
+ {
+  "id": "vegetables/gourds-squashes-frui-bitter-melon",
+  "name": "Bitter melon",
+  "group": "vegetables",
+  "query": "Bitter melon vegetable"
+ },
+ {
+  "id": "vegetables/gourds-squashes-frui-chayote",
+  "name": "Chayote",
+  "group": "vegetables",
+  "query": "Chayote vegetable"
+ },
+ {
+  "id": "vegetables/algae-sea-vegetables-chlorella",
+  "name": "Chlorella",
+  "group": "vegetables",
+  "query": "Chlorella vegetable"
+ },
+ {
+  "id": "vegetables/algae-sea-vegetables-spirulina",
+  "name": "Spirulina",
+  "group": "vegetables",
+  "query": "Spirulina vegetable"
+ },
+ {
+  "id": "fruit/berries-acai-berries",
+  "name": "Acai berries",
+  "group": "fruit",
+  "query": "Acai berries fruit"
+ },
+ {
+  "id": "fruit/berries-boysenberries",
+  "name": "Boysenberries",
+  "group": "fruit",
+  "query": "Boysenberries fruit"
+ },
+ {
+  "id": "fruit/berries-cloudberries",
+  "name": "Cloudberries",
+  "group": "fruit",
+  "query": "Cloudberries fruit"
+ },
+ {
+  "id": "fruit/berries-cranberries",
+  "name": "Cranberries",
+  "group": "fruit",
+  "query": "Cranberries fruit"
+ },
+ {
+  "id": "fruit/berries-mulberries",
+  "name": "Mulberries",
+  "group": "fruit",
+  "query": "Mulberries fruit"
+ },
+ {
+  "id": "fruit/berries-redcurrants",
+  "name": "Redcurrants",
+  "group": "fruit",
+  "query": "Redcurrants fruit"
+ },
+ {
+  "id": "fruit/stone-fruits-apricots",
+  "name": "Apricots",
+  "group": "fruit",
+  "query": "Apricots fruit"
+ },
+ {
+  "id": "fruit/stone-fruits-longan",
+  "name": "Longan",
+  "group": "fruit",
+  "query": "Longan fruit"
+ },
+ {
+  "id": "fruit/stone-fruits-nectarines",
+  "name": "Nectarines",
+  "group": "fruit",
+  "query": "Nectarines fruit"
+ },
+ {
+  "id": "fruit/tropical-exotic-frui-cherimoya",
+  "name": "Cherimoya",
+  "group": "fruit",
+  "query": "Cherimoya fruit"
+ },
+ {
+  "id": "fruit/tropical-exotic-frui-kiwi",
+  "name": "Kiwi",
+  "group": "fruit",
+  "query": "Kiwi fruit"
+ },
+ {
+  "id": "fruit/tropical-exotic-frui-papayas",
+  "name": "Papayas",
+  "group": "fruit",
+  "query": "Papayas fruit"
+ },
+ {
+  "id": "fruit/tropical-exotic-frui-tamarind",
+  "name": "Tamarind",
+  "group": "fruit",
+  "query": "Tamarind fruit"
+ },
+ {
+  "id": "fruit/melons-cantaloupe",
+  "name": "Cantaloupe",
+  "group": "fruit",
+  "query": "Cantaloupe fruit"
+ },
+ {
+  "id": "fruit/melons-casaba",
+  "name": "Casaba",
+  "group": "fruit",
+  "query": "Casaba fruit"
+ },
+ {
+  "id": "grains-bread/true-cereal-grains-barley",
+  "name": "Barley",
+  "group": "grains-bread",
+  "query": "Barley"
+ },
+ {
+  "id": "grains-bread/true-cereal-grains-fonio",
+  "name": "Fonio",
+  "group": "grains-bread",
+  "query": "Fonio"
+ },
+ {
+  "id": "grains-bread/true-cereal-grains-millet",
+  "name": "Millet",
+  "group": "grains-bread",
+  "query": "Millet"
+ },
+ {
+  "id": "grains-bread/true-cereal-grains-oats",
+  "name": "Oats",
+  "group": "grains-bread",
+  "query": "Oats"
+ },
+ {
+  "id": "grains-bread/true-cereal-grains-rice",
+  "name": "Rice",
+  "group": "grains-bread",
+  "query": "Rice"
+ },
+ {
+  "id": "grains-bread/true-cereal-grains-rye",
+  "name": "Rye",
+  "group": "grains-bread",
+  "query": "Rye"
+ },
+ {
+  "id": "grains-bread/true-cereal-grains-sorghum",
+  "name": "Sorghum",
+  "group": "grains-bread",
+  "query": "Sorghum"
+ },
+ {
+  "id": "grains-bread/true-cereal-grains-teff",
+  "name": "Teff",
+  "group": "grains-bread",
+  "query": "Teff"
+ },
+ {
+  "id": "grains-bread/true-cereal-grains-triticale",
+  "name": "Triticale",
+  "group": "grains-bread",
+  "query": "Triticale"
+ },
+ {
+  "id": "grains-bread/true-cereal-grains-wheat",
+  "name": "Wheat",
+  "group": "grains-bread",
+  "query": "Wheat"
+ },
+ {
+  "id": "grains-bread/pseudocereals-chia",
+  "name": "Chia",
+  "group": "grains-bread",
+  "query": "Chia"
+ },
+ {
+  "id": "grains-bread/pseudocereals-quinoa",
+  "name": "Quinoa",
+  "group": "grains-bread",
+  "query": "Quinoa"
+ },
+ {
+  "id": "grains-bread/pasta-noodles-couscous",
+  "name": "Couscous",
+  "group": "grains-bread",
+  "query": "Couscous"
+ },
+ {
+  "id": "grains-bread/breakfast-cereals-cream-of-wheat",
+  "name": "Cream of wheat",
+  "group": "grains-bread",
+  "query": "Cream of wheat"
+ },
+ {
+  "id": "grains-bread/breakfast-cereals-oatmeal",
+  "name": "Oatmeal",
+  "group": "grains-bread",
+  "query": "Oatmeal"
+ },
+ {
+  "id": "grains-bread/grain-flours-masa-harina",
+  "name": "Masa harina",
+  "group": "grains-bread",
+  "query": "Masa harina"
+ },
+ {
+  "id": "grains-bread/grain-flours-teff-flour",
+  "name": "Teff flour",
+  "group": "grains-bread",
+  "query": "Teff flour"
+ },
+ {
+  "id": "grains-bread/nut-legume-tuber-flo-almond-flour",
+  "name": "Almond flour",
+  "group": "grains-bread",
+  "query": "Almond flour"
+ },
+ {
+  "id": "grains-bread/nut-legume-tuber-flo-cassava-flour",
+  "name": "Cassava flour",
+  "group": "grains-bread",
+  "query": "Cassava flour"
+ },
+ {
+  "id": "grains-bread/nut-legume-tuber-flo-chestnut-flour",
+  "name": "Chestnut flour",
+  "group": "grains-bread",
+  "query": "Chestnut flour"
+ },
+ {
+  "id": "grains-bread/breads-rolls-dinner-rolls",
+  "name": "Dinner rolls",
+  "group": "grains-bread",
+  "query": "Dinner rolls"
+ },
+ {
+  "id": "grains-bread/breads-rolls-pumpernickel",
+  "name": "Pumpernickel",
+  "group": "grains-bread",
+  "query": "Pumpernickel"
+ },
+ {
+  "id": "grains-bread/crackers-savory-bake-breadsticks",
+  "name": "Breadsticks",
+  "group": "grains-bread",
+  "query": "Breadsticks"
+ },
+ {
+  "id": "milk-cheese/fluid-cultured-milks-1-low-fat-milk",
+  "name": "1% low-fat milk",
+  "group": "milk-cheese",
+  "query": "1% low-fat milk"
+ },
+ {
+  "id": "milk-cheese/fluid-cultured-milks-2-reduced-fat-milk",
+  "name": "2% reduced-fat milk",
+  "group": "milk-cheese",
+  "query": "2% reduced-fat milk"
+ },
+ {
+  "id": "milk-cheese/fluid-cultured-milks-goat-milk",
+  "name": "Goat milk",
+  "group": "milk-cheese",
+  "query": "Goat milk"
+ },
+ {
+  "id": "milk-cheese/fluid-cultured-milks-sheep-milk",
+  "name": "Sheep milk",
+  "group": "milk-cheese",
+  "query": "Sheep milk"
+ },
+ {
+  "id": "milk-cheese/fluid-cultured-milks-skim-milk",
+  "name": "Skim milk",
+  "group": "milk-cheese",
+  "query": "Skim milk"
+ },
+ {
+  "id": "milk-cheese/fluid-cultured-milks-whole-milk",
+  "name": "Whole milk",
+  "group": "milk-cheese",
+  "query": "Whole milk"
+ },
+ {
+  "id": "milk-cheese/plant-based-dairy-al-pea-protein-milk",
+  "name": "Pea-protein milk",
+  "group": "milk-cheese",
+  "query": "Pea-protein milk"
+ },
+ {
+  "id": "milk-cheese/plant-based-dairy-al-soy-coconut-almond-yogurts",
+  "name": "Soy/coconut/almond yogurts",
+  "group": "milk-cheese",
+  "query": "Soy/coconut/almond yogurts"
+ },
+ {
+  "id": "milk-cheese/yogurt-fermented-dai-creme-fraiche",
+  "name": "Creme fraiche",
+  "group": "milk-cheese",
+  "query": "Creme fraiche"
+ },
+ {
+  "id": "milk-cheese/cheeses-cream-cheese",
+  "name": "Cream cheese",
+  "group": "milk-cheese",
+  "query": "Cream cheese"
+ },
+ {
+  "id": "milk-cheese/cheeses-monterey-jack",
+  "name": "Monterey Jack",
+  "group": "milk-cheese",
+  "query": "Monterey Jack"
+ },
+ {
+  "id": "milk-cheese/cream-butter-frozen--gelato",
+  "name": "Gelato",
+  "group": "milk-cheese",
+  "query": "Gelato"
+ },
+ {
+  "id": "milk-cheese/cream-butter-frozen--half-and-half",
+  "name": "Half-and-half",
+  "group": "milk-cheese",
+  "query": "Half-and-half"
+ },
+ {
+  "id": "milk-cheese/cream-butter-frozen--sherbet",
+  "name": "Sherbet",
+  "group": "milk-cheese",
+  "query": "Sherbet"
+ },
+ {
+  "id": "eggs/eggs-and-egg-product-pasteurized-egg-substitutes",
+  "name": "Pasteurized egg substitutes",
+  "group": "eggs",
+  "query": "Pasteurized egg substitutes"
+ },
+ {
+  "id": "eggs/eggs-and-egg-product-powdered-eggs",
+  "name": "Powdered eggs",
+  "group": "eggs",
+  "query": "Powdered eggs"
+ },
+ {
+  "id": "meat-poultry/steaks-roasts-tenderloin",
+  "name": "Tenderloin",
+  "group": "meat-poultry",
+  "query": "Tenderloin"
+ },
+ {
+  "id": "meat-poultry/beef-offal-tripe",
+  "name": "Tripe",
+  "group": "meat-poultry",
+  "query": "Tripe"
+ },
+ {
+  "id": "meat-poultry/fresh-pork-cuts-center-cut-chop",
+  "name": "Center-cut chop",
+  "group": "meat-poultry",
+  "query": "Center-cut chop"
+ },
+ {
+  "id": "meat-poultry/fresh-pork-cuts-pork-hock",
+  "name": "Pork hock",
+  "group": "meat-poultry",
+  "query": "Pork hock"
+ },
+ {
+  "id": "meat-poultry/pork-offal-heart",
+  "name": "Heart",
+  "group": "meat-poultry",
+  "query": "Heart"
+ },
+ {
+  "id": "meat-poultry/pork-offal-kidney",
+  "name": "Kidney",
+  "group": "meat-poultry",
+  "query": "Kidney"
+ },
+ {
+  "id": "meat-poultry/pork-offal-pork-liver",
+  "name": "Pork liver",
+  "group": "meat-poultry",
+  "query": "Pork liver"
+ },
+ {
+  "id": "meat-poultry/chicken-drumstick",
+  "name": "Drumstick",
+  "group": "meat-poultry",
+  "query": "Drumstick"
+ },
+ {
+  "id": "meat-poultry/turkey-thigh",
+  "name": "Thigh",
+  "group": "meat-poultry",
+  "query": "Thigh"
+ },
+ {
+  "id": "meat-poultry/turkey-turkey-breast",
+  "name": "Turkey breast",
+  "group": "meat-poultry",
+  "query": "Turkey breast"
+ },
+ {
+  "id": "meat-poultry/turkey-whole-turkey",
+  "name": "Whole turkey",
+  "group": "meat-poultry",
+  "query": "Whole turkey"
+ },
+ {
+  "id": "meat-poultry/turkey-wing",
+  "name": "Wing",
+  "group": "meat-poultry",
+  "query": "Wing"
+ },
+ {
+  "id": "meat-poultry/sausages-frankfurters-hot-dogs",
+  "name": "Frankfurters/hot dogs",
+  "group": "meat-poultry",
+  "query": "Frankfurters/hot dogs"
+ },
+ {
+  "id": "fish-seafood/finfish-catfish",
+  "name": "Catfish",
+  "group": "fish-seafood",
+  "query": "Catfish"
+ },
+ {
+  "id": "fish-seafood/finfish-halibut",
+  "name": "Halibut",
+  "group": "fish-seafood",
+  "query": "Halibut"
+ },
+ {
+  "id": "fish-seafood/finfish-herring",
+  "name": "Herring",
+  "group": "fish-seafood",
+  "query": "Herring"
+ },
+ {
+  "id": "fish-seafood/finfish-shark-other-fish-eel",
+  "name": "Eel",
+  "group": "fish-seafood",
+  "query": "Eel"
+ },
+ {
+  "id": "fish-seafood/finfish-walleye",
+  "name": "Walleye",
+  "group": "fish-seafood",
+  "query": "Walleye"
+ },
+ {
+  "id": "beans-nuts-seeds/dry-canned-beans-garbanzo-beans",
+  "name": "Garbanzo beans",
+  "group": "beans-nuts-seeds",
+  "query": "Garbanzo beans"
+ },
+ {
+  "id": "beans-nuts-seeds/dry-canned-beans-great-northern-beans",
+  "name": "Great northern beans",
+  "group": "beans-nuts-seeds",
+  "query": "Great northern beans"
+ },
+ {
+  "id": "beans-nuts-seeds/dry-canned-beans-kidney-beans",
+  "name": "Kidney beans",
+  "group": "beans-nuts-seeds",
+  "query": "Kidney beans"
+ },
+ {
+  "id": "beans-nuts-seeds/lentils-split-peas-green-lentils",
+  "name": "Green lentils",
+  "group": "beans-nuts-seeds",
+  "query": "Green lentils"
+ },
+ {
+  "id": "beans-nuts-seeds/lentils-split-peas-puy-lentils",
+  "name": "Puy lentils",
+  "group": "beans-nuts-seeds",
+  "query": "Puy lentils"
+ },
+ {
+  "id": "beans-nuts-seeds/tree-nuts-chestnuts",
+  "name": "Chestnuts",
+  "group": "beans-nuts-seeds",
+  "query": "Chestnuts"
+ },
+ {
+  "id": "beans-nuts-seeds/tree-nuts-kola-nuts",
+  "name": "Kola nuts",
+  "group": "beans-nuts-seeds",
+  "query": "Kola nuts"
+ },
+ {
+  "id": "beans-nuts-seeds/tree-nuts-pecans",
+  "name": "Pecans",
+  "group": "beans-nuts-seeds",
+  "query": "Pecans"
+ },
+ {
+  "id": "beans-nuts-seeds/seeds-chia-seeds",
+  "name": "Chia seeds",
+  "group": "beans-nuts-seeds",
+  "query": "Chia seeds"
+ },
+ {
+  "id": "beans-nuts-seeds/nut-seed-butters-pas-hazelnut-spread",
+  "name": "Hazelnut spread",
+  "group": "beans-nuts-seeds",
+  "query": "Hazelnut spread"
+ },
+ {
+  "id": "beans-nuts-seeds/nut-seed-butters-pas-sunflower-seed-butter",
+  "name": "Sunflower seed butter",
+  "group": "beans-nuts-seeds",
+  "query": "Sunflower seed butter"
+ },
+ {
+  "id": "drinks/water-coconut-water",
+  "name": "Coconut water",
+  "group": "drinks",
+  "query": "Coconut water"
+ },
+ {
+  "id": "drinks/water-mineral-water",
+  "name": "Mineral water",
+  "group": "drinks",
+  "query": "Mineral water"
+ },
+ {
+  "id": "drinks/water-sparkling-carbonated-water",
+  "name": "Sparkling/carbonated water",
+  "group": "drinks",
+  "query": "Sparkling/carbonated water"
+ },
+ {
+  "id": "drinks/water-tap-water",
+  "name": "Tap water",
+  "group": "drinks",
+  "query": "Tap water"
+ },
+ {
+  "id": "drinks/coffee-tea-cold-brew",
+  "name": "Cold brew",
+  "group": "drinks",
+  "query": "Cold brew"
+ },
+ {
+  "id": "drinks/soft-drinks-sweetene-energy-drinks",
+  "name": "Energy drinks",
+  "group": "drinks",
+  "query": "Energy drinks"
+ },
+ {
+  "id": "drinks/soft-drinks-sweetene-sports-drinks",
+  "name": "Sports drinks",
+  "group": "drinks",
+  "query": "Sports drinks"
+ },
+ {
+  "id": "drinks/soft-drinks-sweetene-tonic-water",
+  "name": "Tonic water",
+  "group": "drinks",
+  "query": "Tonic water"
+ },
+ {
+  "id": "drinks/alcoholic-beverages-distilled-spirits",
+  "name": "Distilled spirits",
+  "group": "drinks",
+  "query": "Distilled spirits"
+ },
+ {
+  "id": "drinks/protein-powders-and--protein-shake",
+  "name": "Protein shake",
+  "group": "drinks",
+  "query": "Protein shake"
+ },
+ {
+  "id": "drinks/protein-powders-and--whey-protein-supplement",
+  "name": "Whey protein supplement",
+  "group": "drinks",
+  "query": "Whey protein supplement"
+ },
+ {
+  "id": "sweets-snacks/sugars-syrups-agave-nectar",
+  "name": "Agave nectar",
+  "group": "sweets-snacks",
+  "query": "Agave nectar"
+ },
+ {
+  "id": "sweets-snacks/sugars-syrups-high-fructose-corn-syrup",
+  "name": "High-fructose corn syrup",
+  "group": "sweets-snacks",
+  "query": "High-fructose corn syrup"
+ },
+ {
+  "id": "sweets-snacks/jams-jellies-sweet-d-fruit-jam",
+  "name": "Fruit jam",
+  "group": "sweets-snacks",
+  "query": "Fruit jam"
+ },
+ {
+  "id": "sweets-snacks/jams-jellies-sweet-d-fruit-preserves",
+  "name": "Fruit preserves",
+  "group": "sweets-snacks",
+  "query": "Fruit preserves"
+ },
+ {
+  "id": "sweets-snacks/jams-jellies-sweet-d-jelly",
+  "name": "Jelly",
+  "group": "sweets-snacks",
+  "query": "Jelly"
+ }
+]

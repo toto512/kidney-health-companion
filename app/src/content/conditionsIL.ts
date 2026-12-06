@@ -18,7 +18,7 @@ const en = (path: string, quote: string, pageReviewed: string): ILFact => ({ lan
 
 export const IL_FACTS: Record<string, ILFact[]> = {
   hbp: [
-    he('high-blood-presure', 'יתר לחץ דם (כלומר, לחץ דם גבוה מ- 140/90) הוא אחד מגורמי הסיכון העיקריים למחלות לב וכלי דם', '4 January 2024'),
+    he('high-blood-presure', 'יתר לחץ דם (כלומר, לחץ דם גבוה מ- 140/90) הוא אחד מגורמי הסיכון העיקריים למחלות לב וכלי דם, לרבות התקף לב ואירוע מוחי (שבץ).', '4 January 2024'),
     en('high-blood-presure', 'High blood pressure can be caused by lifestyle factors or diseases.', '15 January 2025'),
   ],
   diabetes: [

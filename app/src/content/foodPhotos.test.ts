@@ -5,8 +5,11 @@ import { FOODS } from './foods';
 import { FOOD_PHOTO_INFO } from './foodPhotoData';
 
 describe('food photos', () => {
-  it('ship only public domain or CC0 photos', () => {
-    for (const p of FOOD_PHOTO_INFO) expect(['Public domain', 'CC0']).toContain(p.license);
+  it('never ship GFDL or unusual licences, and keep the credit data', () => {
+    for (const p of FOOD_PHOTO_INFO) {
+      expect(p.license).toMatch(/^(Public domain|CC0|CC BY(-SA)? [0-9.]+( [a-z]{2})?)$/);
+      expect(p.author.length).toBeGreaterThan(0);
+    }
   });
   it('map to real foods, once each, with a file and a source link', () => {
     const ids = new Set(FOODS.map((f) => f.id));

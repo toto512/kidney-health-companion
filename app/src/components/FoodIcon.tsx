@@ -14,7 +14,7 @@ export function FoodIcon({ food, tile, size = 48 }: { food?: Pick<Food, 'name' |
   const key = tile ? TILE_ICON[tile] : food ? foodIcon(food).key : '';
   const xml = ICON_SVG[key];
   if (photo) {
-    // Real photo (public domain or CC0) where one is shipped; any load error falls back to the icon below.
+    // Real photo where one is shipped (credit data is in content/foodPhotoData.ts, not shown); any load error falls back to the icon below.
     return (
       <View accessible={false} importantForAccessibility="no-hide-descendants" aria-hidden
         style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color.surface, borderWidth: 1, borderColor: color.border, overflow: 'hidden', flexShrink: 0 }}>

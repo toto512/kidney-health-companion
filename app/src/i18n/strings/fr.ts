@@ -423,7 +423,7 @@ export const fr: Record<Key, string> = {
   "sugg.change": "Modifier mes problèmes de santé",
   "sugg.openSalt": "Ouvrir le journal du sel",
   "salt.title": "Le sel dans mes aliments",
-  "salt.intro": "Ce journal additionne le sodium des assiettes que vous enregistrez depuis « Scanner mon assiette ». Seuls les aliments avec une valeur officielle sont comptés : un total peut donc être plus bas que ce que vous avez vraiment mangé.",
+  "salt.intro": "Ce journal additionne le sodium des aliments que vous enregistrez avec « Ajouter un aliment » ou « Scanner mon assiette ». Seuls les aliments avec une valeur officielle sont comptés : un total peut donc être plus bas que ce que vous avez vraiment mangé.",
   "salt.empty": "Rien d’enregistré pour l’instant. Touchez « Ajouter un aliment », choisissez vos aliments, puis touchez Terminé.",
   "salt.scan": "+ Ajouter un aliment",
   "salt.noneInRange": "Rien d’enregistré ces {days} derniers jours.",

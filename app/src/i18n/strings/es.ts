@@ -423,7 +423,7 @@ export const es: Record<Key, string> = {
   "sugg.change": "Cambiar mis afecciones",
   "sugg.openSalt": "Abrir el registro de sal",
   "salt.title": "La sal en mi comida",
-  "salt.intro": "Este registro suma el sodio de los platos que guarda desde «Escanear mi plato». Solo se cuentan los alimentos con un valor oficial, así que un total puede ser menor que lo que realmente comió.",
+  "salt.intro": "Este registro suma el sodio de los alimentos que guarda con «Añadir comida» o «Escanear mi plato». Solo se cuentan los alimentos con un valor oficial, así que un total puede ser menor que lo que realmente comió.",
   "salt.empty": "Aún no hay nada guardado. Toque «Añadir comida», elija sus alimentos y toque Listo.",
   "salt.scan": "+ Añadir comida",
   "salt.noneInRange": "No hay nada guardado en los últimos {days} días.",

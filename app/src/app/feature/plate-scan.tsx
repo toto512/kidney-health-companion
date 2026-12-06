@@ -16,6 +16,7 @@ import { NUTRIENT_UNIT } from '@/lib/foodAmounts';
 import { plateCheck, worstFlag } from '@/lib/plateCheck';
 import { addEntry, foodById, groupEntries, MAX_SCAN_ITEMS, PORTIONS, plateTotals, portionAmounts, portionWeights, removeEntry, setPortion, weightParts, type PortionKey, type ScanEntry } from '@/lib/plateScan';
 import type { Country } from '@/lib/profile';
+import { loadRecent, saveRecent } from '@/lib/recentFoods';
 import { canSave, singleFlight, draftFromTotals, localIso, type SaltDraft } from '@/lib/saltLog';
 import { addSalt, deleteSalt } from '@/lib/saltLogData';
 import { supabase } from '@/lib/supabase';
@@ -45,6 +46,8 @@ export default function PlateScanScreen() {
   const [saltState, setSaltState] = useState<'idle' | 'saving' | 'limit' | 'error'>('idle');
   const [saved, setSaved] = useState<{ id: string; draft: SaltDraft } | null>(null);
   const [undoErr, setUndoErr] = useState(false);
+  const [recent, setRecent] = useState<ScanEntry[]>([]);
+  const [uid, setUid] = useState<string | null>(null);
   // One save or undo at a time: a double tap must not insert two rows or delete twice.
   const lock = useRef(singleFlight((job: () => Promise<void>) => job())).current;
 
@@ -52,6 +55,11 @@ export default function PlateScanScreen() {
     let alive = true;
     supabase.from('profiles').select('country_code').maybeSingle().then(({ data }) => { if (alive) setCountry(data?.country_code ?? null); }, () => { if (alive) setCountry(null); });
     void loadMyConditionIds().then((ids) => { if (alive) setConds(ids); });
+    supabase.auth.getUser().then(async ({ data }) => {
+      const id = data.user?.id ?? null;
+      if (!alive || !id) return;
+      setUid(id); const r = await loadRecent(id); if (alive) setRecent(r);
+    }, () => {});
     return () => { alive = false; };
   }, []);
 
@@ -72,7 +80,10 @@ export default function PlateScanScreen() {
     });
   }
   // Done: save at once when the plate has an official sodium number, otherwise show the amounts (nothing to save).
-  function done() { if (saltDraft) void saveSalt(); else setResults(true); }
+  function done() {
+    if (uid && items.length > 0) void saveRecent(uid, items).then(setRecent);
+    if (saltDraft) void saveSalt(); else setResults(true);
+  }
   function undo() {
     return lock(async () => {
       if (!saved) return;
@@ -98,6 +109,7 @@ export default function PlateScanScreen() {
 
   const photoView = !photo ? null : <Image accessibilityLabel={t('plate.photoAlt')} source={{ uri: photo }} resizeMode="contain" style={{ width: '100%', height: 240, borderRadius: 8, backgroundColor: color.surface }} />;
   const groups = groupEntries(items);
+  const recentShown = recent.filter((e) => foodById(e.id));
 
   if (saved && !results) {
     return (
@@ -230,6 +242,24 @@ export default function PlateScanScreen() {
         <Field label={t('plate.search')} value={q} onChangeText={(v) => { setQ(v); if (v) setSection(null); }} autoCorrect={false} autoCapitalize="none" returnKeyType="search" />
         {q.trim() && found.length === 0 ? <Body>{t('plate.noMatch')}</Body> : null}
         {found.map(pickRow)}
+        {!q.trim() && !section && recentShown.length > 0 ? (
+          <>
+            <Text accessibilityRole="header" style={bold(color.text)}>{t('plate.scan.recent')}</Text>
+            {recentShown.map((e) => {
+              const f = foodById(e.id)!;
+              const on = items.some((i) => i.id === e.id);
+              return (
+                <Pressable key={e.id} accessibilityRole="button" accessibilityLabel={t('plate.scan.recentA11y', { name: f.name, portion: portionName(e.portion) })} disabled={on || items.length >= MAX_SCAN_ITEMS}
+                  onPress={() => setItems(addEntry(items, e.id, e.portion))}
+                  style={{ minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingHorizontal: 14, borderRadius: 14, borderWidth: 2, borderColor: color.primary, backgroundColor: color.surface, opacity: on ? 0.5 : 1 }}>
+                  <FoodIcon food={f} />
+                  <Text style={{ flex: 1, minWidth: 0, fontSize: font.label, fontWeight: '700', color: color.text }}>{f.name}</Text>
+                  <Text style={{ fontSize: font.body, fontWeight: '700', color: color.primary }}>{on ? t('plate.scan.recentOn') : portionName(e.portion)}</Text>
+                </Pressable>
+              );
+            })}
+          </>
+        ) : null}
         {!q.trim() ? (
           section ? (
             <>

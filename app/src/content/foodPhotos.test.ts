@@ -1,0 +1,26 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { FOODS } from './foods';
+import { FOOD_PHOTO_INFO } from './foodPhotoData';
+
+describe('food photos', () => {
+  it('ship only public domain or CC0 photos', () => {
+    for (const p of FOOD_PHOTO_INFO) expect(['Public domain', 'CC0']).toContain(p.license);
+  });
+  it('map to real foods, once each, with a file and a source link', () => {
+    const ids = new Set(FOODS.map((f) => f.id));
+    const seen = new Set<string>();
+    for (const p of FOOD_PHOTO_INFO) {
+      expect(ids.has(p.id)).toBe(true);
+      expect(seen.has(p.id)).toBe(false);
+      seen.add(p.id);
+      expect(existsSync(join(__dirname, '../../assets/food-photos', `${p.file}.webp`))).toBe(true);
+      expect(p.url).toMatch(/^https:\/\/commons\.wikimedia\.org\//);
+    }
+  });
+  it('never uses one photo for two foods', () => {
+    const files = FOOD_PHOTO_INFO.map((p) => p.file);
+    expect(new Set(files).size).toBe(files.length);
+  });
+});

@@ -5,8 +5,10 @@ import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { UploadButtons } from '@/components/UploadButtons';
 import { BigButton, Body, DisclaimerFooter, Field, H1, Panel, Screen } from '@/components/ui';
 import { useI18n } from '@/i18n/I18nProvider';
+import { useNames } from '@/i18n/useNames';
+import { DraftNamesNote } from '@/components/DraftNamesNote';
 import { trError } from '@/i18n/labels';
-import { groupMeds, medById, medLabel, searchMeds } from '@/content/medList';
+import { groupMeds, MED_LIST, medById, searchMeds } from '@/content/medList';
 import { toggleId } from '@/lib/conditionSelection';
 import { FILE_EXT, MAX_BYTES } from '@/lib/labData';
 import { matchMed, readMedLabel } from '@/lib/medLabelReader';
@@ -19,7 +21,7 @@ import { font, mix, useColors } from '@/theme/tokens';
 function StrengthField({ label, value, onChange }: { label: string; value: string; onChange: (t: string) => void }) {
   const { t } = useI18n();
   return (
-    <View style={{ paddingLeft: 12 }}>
+    <View style={{ paddingStart: 12 }}>
       <Field label={label} value={value} onChangeText={onChange} placeholder={t('meds.example')} maxLength={MAX_STRENGTH} autoCapitalize="none" autoCorrect={false} />
     </View>
   );
@@ -29,6 +31,7 @@ function StrengthField({ label, value, onChange }: { label: string; value: strin
 export default function ChooseMedicines() {
   const color = useColors();
   const { t } = useI18n();
+  const names = useNames();
   const [saved, setSaved] = useState<MyMeds | null | undefined>(undefined);
   const [ids, setIds] = useState<string[]>([]);
   const [custom, setCustom] = useState<string[]>([]);
@@ -41,7 +44,13 @@ export default function ChooseMedicines() {
   const [err, setErr] = useState('');
 
   useEffect(() => { void loadMyMeds().then((m) => { setSaved(m); setIds(m?.ids ?? []); setCustom(m?.custom ?? []); setStrengths(m?.strengths ?? {}); }); }, []);
-  const groups = useMemo(() => groupMeds(searchMeds(q)), [q]);
+  // Typing in the chosen language also finds the (draft) translated name.
+  const groups = useMemo(() => {
+    const base = searchMeds(q);
+    const needle = q.trim().toLowerCase();
+    if (!needle || names.lang === 'en') return groupMeds(base);
+    return groupMeds(MED_LIST.filter((x) => base.includes(x) || names.medicine(x.med_id, x.generic).toLowerCase().includes(needle)));
+  }, [q, names]);
   const searching = q.trim() !== '';
   const total = ids.length + custom.length;
 
@@ -123,6 +132,7 @@ export default function ChooseMedicines() {
     <ScrollView keyboardShouldPersistTaps="handled">
       <Screen>
         <H1>{t('meds.pickTitle')}</H1>
+        <DraftNamesNote />
         <Body>{t('meds.intro')}</Body>
         {saved === undefined ? <Body>{t('common.loading')}</Body> : null}
         {saved === null ? <Body tone="danger">{t('meds.errLoad')}</Body> : null}
@@ -147,14 +157,14 @@ export default function ChooseMedicines() {
                 const on = ids.includes(m.med_id);
                 return (
                   <View key={m.med_id} style={{ gap: 6 }}>
-                  <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={medLabel(m)} onPress={() => setIds(toggleId(ids, m.med_id))}
+                  <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={names.medLabel(m)} onPress={() => setIds(toggleId(ids, m.med_id))}
                     style={{ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 12, borderWidth: 2, borderColor: on ? color.primary : color.outline, backgroundColor: on ? color.primaryTint : color.surface }}>
                     <View style={{ width: 28, height: 28, borderRadius: 6, borderWidth: 2, borderColor: on ? color.primary : color.inputBorder, backgroundColor: on ? color.primary : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
                       {on ? <Text style={{ color: color.primaryText, fontWeight: '800', fontSize: 20, lineHeight: 24 }}>✓</Text> : null}
                     </View>
-                    <Text style={{ flex: 1, fontSize: font.label, color: color.text }}>{medLabel(m)}</Text>
+                    <Text style={{ flex: 1, fontSize: font.label, color: color.text }}>{names.medLabel(m)}</Text>
                   </Pressable>
-                  {on ? <StrengthField label={t('meds.strengthOf', { name: m.generic })} value={strengths[listKey(m.med_id)] ?? ''} onChange={(t) => setStrengths({ ...strengths, [listKey(m.med_id)]: t })} /> : null}
+                  {on ? <StrengthField label={t('meds.strengthOf', { name: names.medicine(m.med_id, m.generic) })} value={strengths[listKey(m.med_id)] ?? ''} onChange={(t) => setStrengths({ ...strengths, [listKey(m.med_id)]: t })} /> : null}
                   </View>
                 );
               }) : null}

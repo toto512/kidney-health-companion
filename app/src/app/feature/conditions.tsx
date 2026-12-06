@@ -7,6 +7,8 @@ import { BigButton, Body, DisclaimerFooter, H1, Panel, Screen, SectionHeader } f
 import { CONDITIONS, EXTRAS, sourceReviewOverdue } from '@/content/conditions';
 import { hasTiles } from '@/content/conditionTiles';
 import { useI18n } from '@/i18n/I18nProvider';
+import { useNames } from '@/i18n/useNames';
+import { DraftNamesNote } from '@/components/DraftNamesNote';
 import { countryLabel } from '@/i18n/labels';
 import { cardsFor } from '@/lib/conditionIds';
 import { countryName, isSupported } from '@/lib/profile';
@@ -21,6 +23,7 @@ const ACCENT: Record<string, AccentName> = { ckd: 'teal', gout: 'orange', hbp: '
 export default function Conditions() {
   const color = useColors();
   const { t, lang } = useI18n();
+  const names = useNames();
   const [country, setCountry] = useState<string | null | undefined>(undefined);
   useEffect(() => {
     supabase.from('profiles').select('country_code').maybeSingle().then(({ data }) => setCountry(data?.country_code ?? null));
@@ -29,12 +32,13 @@ export default function Conditions() {
   useEffect(() => { void loadMyConditionIds().then(setPicked); }, []);
   const today = new Date();
   // Only the conditions this person picked get a card. Nobody sees a default list: with none picked (or the list unreadable) there are no cards.
-  const cards = picked && picked.length ? cardsFor(picked) : [];
+  const cards = picked && picked.length ? cardsFor(picked, names.condition) : [];
 
   return (
     <ScrollView>
       <Screen>
         <H1>{t('cond.title')}</H1>
+        <DraftNamesNote />
         {country === undefined ? <Body>{t('common.loading')}</Body> : null}
         {country === null ? (
           <>
@@ -64,7 +68,7 @@ export default function Conditions() {
               const f = c.facts[country];
               return (
                 <Panel key={c.id}>
-                  <SectionHeader icon={ICON[c.id] ?? '🩺'} accent={ACCENT[c.id] ?? 'blue'}>{c.label}</SectionHeader>
+                  <SectionHeader icon={ICON[c.id] ?? '🩺'} accent={ACCENT[c.id] ?? 'blue'}>{names.condition(c.id, c.label)}</SectionHeader>
                   <Body>{'“'}{f.quote}{'”'}</Body>
                   {EXTRAS[`${c.id}.${country}`]?.symptoms ? <Body>{t('cond.symptoms', { q: EXTRAS[`${c.id}.${country}`].symptoms ?? '' })}</Body> : null}
                   {EXTRAS[`${c.id}.${country}`]?.getHelp ? <Body>{t('cond.getHelp', { q: EXTRAS[`${c.id}.${country}`].getHelp ?? '' })}</Body> : null}
@@ -75,7 +79,7 @@ export default function Conditions() {
                     <Text style={{ fontSize: font.label, fontWeight: '700', color: color.primary, textDecorationLine: 'underline' }}>{t('cond.openPage')}</Text>
                   </Pressable>
                   <ReferenceBlock country={country} condition={c.id} accent={ACCENT[c.id] ?? 'blue'} />
-                  {hasTiles(c.id, country) ? <ConditionTiles country={country} condition={c.id} conditionLabel={c.label} accent={ACCENT[c.id] ?? 'blue'} others={cards.map((x) => ({ id: x.officialId, label: x.label }))} /> : null}
+                  {hasTiles(c.id, country) ? <ConditionTiles country={country} condition={c.id} conditionLabel={names.condition(c.id, c.label)} accent={ACCENT[c.id] ?? 'blue'} others={cards.map((x) => ({ id: x.officialId, label: x.label }))} /> : null}
                 </Panel>
               );
             })}

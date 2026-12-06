@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { useI18n } from '@/i18n/I18nProvider';
 import { font, MIN_TOUCH, useColors } from '@/theme/tokens';
 
 // Only one dropdown is open at a time: opening one closes any other (accordion behaviour).
@@ -11,10 +12,13 @@ const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
 
 // Dropdown that opens directly under its field, with a search box and a scrollable list.
 // Built from core components so it behaves the same on web, iOS and Android.
-export function Select<T extends string>({ label, value, options, onChange, placeholder = 'Choose', searchLabel = 'Type to search', searchable = true, width, valueSize = font.label }: {
+export function Select<T extends string>({ label, value, options, onChange, placeholder: placeholderIn, searchLabel: searchLabelIn, searchable = true, width, valueSize = font.label }: {
   label: string; value: T | ''; options: { value: T; label: string }[]; onChange: (v: T) => void; placeholder?: string; searchLabel?: string; searchable?: boolean; width?: number; valueSize?: number;
 }) {
   const color = useColors();
+  const { t } = useI18n();
+  const placeholder = placeholderIn ?? t('select.choose');
+  const searchLabel = searchLabelIn ?? t('select.search');
   const id = useId();
   const [open, setOpenState] = useState(false);
   useEffect(() => {
@@ -41,7 +45,7 @@ export function Select<T extends string>({ label, value, options, onChange, plac
           {searchable ? <TextInput accessibilityLabel={searchLabel} placeholder={searchLabel} placeholderTextColor={color.muted} value={q} onChangeText={setQ} autoFocus autoCorrect={false} autoCapitalize="none"
             style={{ fontSize: font.label, minHeight: MIN_TOUCH, paddingVertical: 8, paddingHorizontal: 16, color: color.text, borderBottomWidth: 1, borderColor: color.border }} /> : null}
           <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled" style={{ maxHeight: 320 }}>
-            {shown.length === 0 ? <Text style={{ fontSize: font.body, padding: 16, color: color.text }}>No match. Check the spelling.</Text> : null}
+            {shown.length === 0 ? <Text style={{ fontSize: font.body, padding: 16, color: color.text }}>{t('select.noMatch')}</Text> : null}
             {shown.map((o, i) => (
               <Pressable key={o.value} accessibilityRole="menuitem" accessibilityState={{ selected: o.value === value }} onPress={() => { onChange(o.value); close(); }}
                 style={{ minHeight: MIN_TOUCH, paddingVertical: 8, justifyContent: 'center', paddingHorizontal: 16, borderTopWidth: i === 0 ? 0 : 1, borderColor: color.border, backgroundColor: o.value === value ? color.primaryTint : color.surface }}>

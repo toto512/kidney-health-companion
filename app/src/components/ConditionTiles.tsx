@@ -142,7 +142,7 @@ function FoodGroups({ groups, accent, tile, condition, country, others }: { grou
         const gs = TILE_SOURCES[g.src];
         const stricter = stricterElsewhere(g.foods, tile, condition, others, country);
         return (
-          <View key={i} style={{ gap: 6, borderLeftWidth: 4, borderLeftColor: accent, paddingLeft: 10 }}>
+          <View key={i} style={{ gap: 6, borderStartWidth: 4, borderStartColor: accent, paddingStart: 10 }}>
             <Text style={{ fontSize: font.body, lineHeight: 26, color: color.text }}>{'“'}{g.quote}{g.list && !/[?:]$/.test(g.quote) ? ':' : ''}{'”'}</Text>
             {g.list ? <Text style={{ fontSize: font.body, color: color.muted }}>{t('tiles.listOnPage')}</Text> : null}
             {g.list ? <FoodList foods={g.foods} /> : null}

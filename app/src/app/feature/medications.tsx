@@ -4,8 +4,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { UploadButtons } from '@/components/UploadButtons';
 import { BigButton, Body, DisclaimerFooter, H1, Panel, Screen, SectionHeader } from '@/components/ui';
-import { linkFor, medById, medLabel } from '@/content/medList';
+import { linkFor, medById } from '@/content/medList';
 import { useI18n } from '@/i18n/I18nProvider';
+import { useNames } from '@/i18n/useNames';
+import { DraftNamesNote } from '@/components/DraftNamesNote';
 import { customKey, listKey } from '@/lib/medSelection';
 import { loadMyMeds, MyMeds } from '@/lib/userMedications';
 import { supabase } from '@/lib/supabase';
@@ -15,6 +17,7 @@ import { font, useColors } from '@/theme/tokens';
 export default function Medications() {
   const color = useColors();
   const { t, lang } = useI18n();
+  const names = useNames();
   const [m, setM] = useState<MyMeds | null | undefined>(undefined);
   useFocusEffect(useCallback(() => { let alive = true; void loadMyMeds().then((v) => { if (alive) setM(v); }); return () => { alive = false; }; }, []));
   const [country, setCountry] = useState<string | null>(null);
@@ -34,6 +37,7 @@ export default function Medications() {
     <ScrollView>
       <Screen>
         <H1>{t('medlist.title')}</H1>
+        <DraftNamesNote />
         {m === undefined ? <Body>{t('common.loading')}</Body> : null}
         {m === null ? <Body tone="danger">{t('medlist.errLoad')}</Body> : null}
         {m && items.length === 0 && m.custom.length === 0 ? (
@@ -47,7 +51,7 @@ export default function Medications() {
             <SectionHeader icon="💊" accent="teal">{t('meds.pickTitle')}</SectionHeader>
             {items.map((x) => x && (
               <View key={x.med_id} style={{ gap: 4, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: color.border }}>
-                <Text style={{ fontSize: font.label, fontWeight: '700', color: color.text }}>{medLabel(x)}</Text>
+                <Text style={{ fontSize: font.label, fontWeight: '700', color: color.text }}>{names.medLabel(x)}</Text>
                 {m.strengths[listKey(x.med_id)] ? <Text style={{ fontSize: font.body, color: color.text }}>{t('medlist.strength', { s: m.strengths[listKey(x.med_id)] })}</Text> : null}
                 {(() => { const l = linkFor(x, country); return l ? (
                   <View>

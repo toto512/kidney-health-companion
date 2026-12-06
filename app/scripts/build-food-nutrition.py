@@ -42,6 +42,7 @@ def variants(nm):
 _ovf = json.load(open(os.path.join(HERE, 'food-match-overrides.json')))
 ov = _ovf['byName']
 ov_id = _ovf.get('byId', {})  # exact app food id -> CNF code, for names shared by several foods
+SERV = _ovf.get('servings', {})  # app name or id -> exact CNF household measure label, where the automatic pick finds none
 variant_keys = set(_ovf.get('variants', []))  # app names or ids where one common variant was picked from several records
 names_of = {i: nm for i, nm in foods}
 matches = {}  # app id -> (cnf row, how)
@@ -75,7 +76,9 @@ for r in rd(os.path.join(a.cnf, 'Measure_Weight_Conversion.csv')):
 PREF = [r'^1 medium( \(|$| whole)', r'^1 slice( \(|$| presliced)', r'^1 small( \(|$| whole)', r'^1 large( \(|$| whole)', r'^250 ml$', r'^\d+ g$', r'^125 ml$']
 def tidy(lab):
     lab = re.sub(r'\s*\([^)]*\)', '', lab).replace(' whole', '').replace(' presliced', '').strip()  # drop sizes such as (18cm to 20cm long)
-    return {'250 ml': '1 cup', '125 ml': '\u00bd cup'}.get(lab, lab.replace(' ml', ' mL'))
+    m = re.match(r'^(5|15|60|125|250) ml\b(.*)$', lab)  # a spoon or cup amount keeps any trailing word, such as "shredded"
+    if m: return {'5': '1 tsp', '15': '1 tbsp', '60': '\u00bc cup', '125': '\u00bd cup', '250': '1 cup'}[m.group(1)] + m.group(2)
+    return lab.replace(' ml', ' mL')
 SMALL = {  # foods eaten by the spoon: the serving is a teaspoon, tablespoon or quarter cup, never a cup
     'tsp': ('culinary-herbs', 'spices', 'seasoning-blends', 'sugars-syrups', 'jams'),
     'tbsp': ('oils', 'animal-fats', 'sauces-condiments', 'processed-blende', 'seeds-nut-butters', 'nut-seed-butters', 'cream-butter-frozen--butter', 'cream-butter-frozen--clarified', 'heavy-whipping-cream'),
@@ -85,8 +88,12 @@ def small_kind(fid):
     for k, parts in SMALL.items():
         if any(p in fid for p in parts): return k
     return None
-def serving(code, fid=''):
+def serving0(code, fid=''):
     ms = meas.get(code, [])
+    pick = SERV.get(fid) or SERV.get(names_of.get(fid, ''))
+    if pick:
+        for lab, g in ms:
+            if lab == pick: return tidy(lab), g
     kind = small_kind(fid)
     want = {'tsp': ['5 ml', '15 ml'], 'tbsp': ['15 ml', '5 ml'], 'quarter': ['60 ml', '15 ml']}.get(kind, [])
     for w in want:
@@ -102,6 +109,12 @@ def serving(code, fid=''):
         for lab, g in ms:
             if re.search(p, lab): return tidy(lab), g
     return None
+
+GEN = _ovf.get('genericServings', {})
+def gen_of(fid):
+    g = GEN.get(fid) or GEN.get(names_of.get(fid, ''))
+    return (g['label'], float(g['g'])) if g else None
+def serving(code, fid=''): return serving0(code, fid) or gen_of(fid)
 
 # USDA: Foundation Foods (newer) first, then SR Legacy, both JSON, linked through the NDB number the CNF stores
 def load(path, key):
@@ -174,6 +187,7 @@ def make_form(cr, fid=''):
     code = cr['Food_Code']; sv = serving(code, fid); am = amt.get(code, {})
     if not sv or not am: return None
     rec = {'form': form_of(cr['Food_Description_EN']), 'servingG': num(sv[1]), 'servingLabel': sv[0],
+           **({'typical': True} if sv == gen_of(fid) else {}),
            'cnf': {'code': int(code), 'name': cr['Food_Description_EN'],
                    'per100': {k: num(v[0]) for k, v in am.items()},
                    'src': {k: v[1] for k, v in am.items()},
@@ -230,14 +244,20 @@ def glabel(p):
     frac = {0.25: '\u00bc', 0.33: '\u2153', 0.5: '\u00bd', 0.67: '\u2154', 0.75: '\u00be'}
     amt_s = str(int(amt_)) if float(amt_).is_integer() else frac.get(round(float(amt_), 2), str(round(amt_, 2)))
     return f"{amt_s} {unit} {mod}".replace('  ', ' ').strip(), (p.get('modifier') or '').lower(), unit.lower(), amt_
-def userving(f, fid):
+def userving0(f, fid):
     ps = [p for p in f.get('foodPortions', []) if p.get('gramWeight')]
     L = []
     for p in ps:
         lab, mod, unit, amt_ = glabel(p)
         if 'nlea' in mod or 'racc' in mod or mod == '' and unit == '': continue
         L.append((lab, mod, unit, amt_, float(p['gramWeight'])))
-    if not L: return None
+    if not L:
+        # Last resort, only when the record has no other portion: the official reference amount (RACC) or the NLEA label serving, never a brand size.
+        for p in ps:
+            lab, mod, unit, amt_ = glabel(p)
+            if (p.get('measureUnit') or {}).get('name') == 'RACC' and (p.get('amount') or 1) == 1: L.append(((f"{round(p['gramWeight'] / 28.35)} oz" if fid.startswith(('meat-poultry/', 'fish-seafood/')) else '%d g' % round(p['gramWeight'])), 'racc', 'g', 1, float(p['gramWeight'])))
+            elif 'nlea' in mod and unit == '' and not fid.startswith(('meat-poultry/', 'fish-seafood/')): L.append((lab, mod, unit, amt_, float(p['gramWeight'])))
+        if not L: return None
     if fid.startswith(('meat-poultry/', 'fish-seafood/')):
         # Cuts and meats: a 3 or 4 oz serving only. Whole roasts, racks and the like are never a serving.
         for lab, mod, unit, amt_, g in L:
@@ -264,10 +284,12 @@ def userving(f, fid):
     r = find(lambda l, m, u, x: (u == 'oz' or m.startswith('oz')) and x in (1, 3))
     if r: return r
     return tidy(L[0][0]), L[0][4]
+def userving(f, fid): return userving0(f, fid) or gen_of(fid)
 def make_uform(f, file, fid):
     d = pick(f); sv = userving(f, fid)
     if not d or not sv: return None
     return {'form': form_of(f['description']), 'servingG': num(sv[1]), 'servingLabel': sv[0],
+            **({'typical': True} if sv == gen_of(fid) else {}),
             'usda': {'fdcId': int(f['fdcId']), 'name': f['description'], 'file': file, 'per100': {k: num(v) for k, v in d.items()}}}
 u_skipped = []
 for i, nm in foods:
@@ -292,7 +314,7 @@ lines = ["// Generated by scripts/build-food-nutrition.py from the Canadian Nutr
          "export type NutrientClass = 'analysed' | 'usda' | 'calculated' | 'review';",
          "export type FormKind = 'raw' | 'cooked' | 'other';",
          "export type NutritionForm = {",
-         "  form: FormKind; servingG: number; servingLabel: string;",
+         "  form: FormKind; servingG: number; servingLabel: string; typical?: true;",
          "  cnf?: { code: number; name: string; per100: Per100; src: Partial<Record<Nutrient, number>>; cls: Partial<Record<Nutrient, NutrientClass>> };",
          "  usda?: { fdcId: number; name: string; file: string; per100: Per100 };",
          "};",

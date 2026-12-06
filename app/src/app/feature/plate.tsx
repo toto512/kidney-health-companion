@@ -7,6 +7,7 @@ import { UploadButtons, type Shot } from '@/components/UploadButtons';
 import { BigButton, Body, DisclaimerFooter, Field, H1, Panel, Screen } from '@/components/ui';
 import { FOODS } from '@/content/foods';
 import { useI18n } from '@/i18n/I18nProvider';
+import { useNames } from '@/i18n/useNames';
 import type { Key } from '@/i18n/strings/en';
 import { MAX_BYTES } from '@/lib/labData';
 import { addItem, MAX_PLATE_ITEMS, plateCheck, removeItem, worstFlag } from '@/lib/plateCheck';
@@ -22,6 +23,7 @@ const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 // what the official pages we already store say about those foods for their own conditions and country. No weights, no "ok to eat" label.
 export default function PlateScreen() {
   const { t } = useI18n();
+  const names = useNames();
   const color = useColors();
   const [photo, setPhoto] = useState<string | null>(null);
   const [err, setErr] = useState('');
@@ -38,7 +40,7 @@ export default function PlateScreen() {
     return () => { alive = false; };
   }, []);
 
-  const found = useMemo(() => (q.trim() ? searchFoodNames(FOODS, q).slice(0, 8) : []), [q]);
+  const found = useMemo(() => (q.trim() ? searchFoodNames(names.foods(FOODS), q).slice(0, 8) : []), [q, names]);
   const rows = useMemo(() => (results && conds && conds.length > 0 && country ? plateCheck(items, conds, country as Country) : []), [results, items, conds, country]);
   const worst = worstFlag(rows);
 
@@ -107,10 +109,10 @@ export default function PlateScreen() {
         <Field label={t('plate.search')} value={q} onChangeText={setQ} autoCorrect={false} autoCapitalize="none" returnKeyType="search" />
         {q.trim() && found.length === 0 ? <Body>{t('plate.noMatch')}</Body> : null}
         {found.map((f) => (
-          <Pressable key={f.id} accessibilityRole="button" accessibilityLabel={t('plate.add', { name: f.name })} disabled={items.length >= MAX_PLATE_ITEMS}
+          <Pressable key={f.id} accessibilityRole="button" accessibilityLabel={t('plate.add', { name: names.food(f) })} disabled={items.length >= MAX_PLATE_ITEMS}
             onPress={() => { setItems(addItem(items, f.name)); setQ(''); }}
             style={{ minHeight: 64, justifyContent: 'center', paddingVertical: 8, paddingHorizontal: 14, borderRadius: 14, borderWidth: 2, borderColor: color.border, backgroundColor: color.surface }}>
-            <Text style={{ fontSize: font.label, fontWeight: '700', color: color.text }}>{f.name}</Text>
+            <Text style={{ fontSize: font.label, fontWeight: '700', color: color.text }}>{names.food(f)}</Text>
             <Text style={{ fontSize: font.body * 0.85, color: color.muted }}>{f.sub}</Text>
           </Pressable>
         ))}

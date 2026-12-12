@@ -39,7 +39,7 @@ export default function MyDayTasks() {
   async function save() {
     if (!form) return;
     setErr('');
-    const r = validateTask({ template: form.template, title: form.title, time: form.time, days: form.days });
+    const r = validateTask({ template: form.template, title: form.title, time: form.time, days: form.template && isHabit(form.template) ? EVERY_DAY : form.days });
     if (!r.ok) { setErr(trError(t, r.error)); return; }
     setBusy(true);
     let ok = false;
@@ -150,7 +150,7 @@ export default function MyDayTasks() {
               {habits.map(row)}
               {chores.length > 0 ? <H2>{t('myday.pickChores')}</H2> : null}
               {chores.map(row)}
-              {chores.length > 0 ? <DayPicker label={t('myday.daysLabel')} value={pick.days} onChange={(v) => { setPick({ ...pick, days: v }); setErr(''); }} /> : null}
+              {pick.keys.some((k) => !isHabit(k)) ? <DayPicker label={t('myday.daysLabel')} value={pick.days} onChange={(v) => { setPick({ ...pick, days: v }); setErr(''); }} /> : null}
               <BigButton label={busy ? t('myday.saving') : t('myday.pickSave')} disabled={busy} onPress={() => void savePick()} />
               <BigButton variant="secondary" label={t('myday.cancel')} onPress={() => { setPick(null); setErr(''); }} />
             </Panel>
@@ -164,7 +164,7 @@ export default function MyDayTasks() {
               : <Field label={t('myday.titleLabel')} value={form.title} onChangeText={(v) => { setForm({ ...form, title: v }); setErr(''); }} maxLength={MAX_TITLE} />}
             <Text style={{ fontSize: font.label, fontWeight: '600', color: color.text }}>{t('myday.timeLabel')}</Text>
             <Segmented<TimeOfDay> label={t('myday.timeLabel')} value={form.time} options={TIMES.map((v) => ({ value: v, label: timeLabel(t, v) }))} onChange={(v) => { setForm({ ...form, time: v }); setErr(''); }} />
-            <DayPicker label={t('myday.daysLabel')} value={form.days} onChange={(v) => { setForm({ ...form, days: v }); setErr(''); }} />
+            {form.template && isHabit(form.template) ? null : <DayPicker label={t('myday.daysLabel')} value={form.days} onChange={(v) => { setForm({ ...form, days: v }); setErr(''); }} />}
             <BigButton label={busy ? t('myday.saving') : t('myday.save')} disabled={busy} onPress={() => void save()} />
             <BigButton variant="secondary" label={t('myday.cancel')} onPress={() => { setForm(null); setErr(''); }} />
           </Panel>

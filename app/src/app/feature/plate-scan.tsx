@@ -1,7 +1,8 @@
 import * as DocumentPicker from 'expo-document-picker';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Image, Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { Image, Linking, PixelRatio, Pressable, ScrollView, Text, View } from 'react-native';
+import { fitMinWidth } from '@/lib/browseLayout';
 import { FoodIcon } from '@/components/FoodIcon';
 import { PlateFlagCard } from '@/components/PlateFlagCard';
 import { UploadButtons, type Shot } from '@/components/UploadButtons';
@@ -106,6 +107,10 @@ export default function PlateScanScreen() {
   }
   const unit = (n: keyof typeof NUTRIENT_UNIT) => t(`food.unit.${NUTRIENT_UNIT[n]}` as Key);
   const portionName = (p: PortionKey) => t(`plate.scan.p.${p}` as Key);
+  // Buttons never get narrower than their longest word (no mid-word breaks); they wrap to the next row instead.
+  const fs = PixelRatio.getFontScale();
+  const needPortion = fitMinWidth(PORTIONS.map((p) => portionName(p.key)), font.label, 20, fs);
+  const needGroup = fitMinWidth(FOOD_GROUPS.map((g) => t(`foodgrp.${g}` as Key)), font.label, 28, fs);
 
   const photoView = !photo ? null : <Image accessibilityLabel={t('plate.photoAlt')} source={{ uri: photo }} resizeMode="contain" style={{ width: '100%', height: 240, borderRadius: 8, backgroundColor: color.surface }} />;
   const groups = groupEntries(items);
@@ -277,7 +282,7 @@ export default function PlateScanScreen() {
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
                 {FOOD_GROUPS.map((g) => (
                   <Pressable key={g} accessibilityRole="button" onPress={() => setSection(g)}
-                    style={{ flexGrow: 1, flexBasis: 150, minHeight: 64, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 14, borderWidth: 2, borderColor: color.border, backgroundColor: color.surface, justifyContent: 'center' }}>
+                    style={{ flexGrow: 1, flexBasis: 150, minWidth: needGroup, maxWidth: '100%', minHeight: 64, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 14, borderWidth: 2, borderColor: color.border, backgroundColor: color.surface, justifyContent: 'center' }}>
                     <Text style={{ fontSize: font.label, fontWeight: '700', color: color.text }}>{t(`foodgrp.${g}` as Key)}</Text>
                   </Pressable>
                 ))}
@@ -311,7 +316,7 @@ export default function PlateScanScreen() {
                       const wp = w ? weightParts(w.grams) : null;
                       return (
                         <Pressable key={p.key} accessibilityRole="radio" accessibilityState={{ selected: on, checked: on }} accessibilityLabel={`${name}, ${portionName(p.key)}`} onPress={() => setItems(setPortion(items, e.id, p.key))}
-                          style={{ flexGrow: 1, flexBasis: 96, minHeight: 64, paddingVertical: 8, paddingHorizontal: 8, borderRadius: 14, borderWidth: 2, borderColor: color.primary, backgroundColor: on ? color.primary : color.surface, alignItems: 'center', justifyContent: 'center' }}>
+                          style={{ flexGrow: 1, flexBasis: 96, minWidth: needPortion, maxWidth: '100%', minHeight: 64, paddingVertical: 8, paddingHorizontal: 8, borderRadius: 14, borderWidth: 2, borderColor: color.primary, backgroundColor: on ? color.primary : color.surface, alignItems: 'center', justifyContent: 'center' }}>
                           <Text style={{ fontSize: font.label, fontWeight: '800', color: on ? color.primaryText : color.primary, textAlign: 'center' }}>{portionName(p.key)}</Text>
                           {wp ? <Text style={{ fontSize: font.body * 0.85, color: on ? color.primaryText : color.primary, textAlign: 'center' }}>{t('plate.scan.weight', wp)}</Text> : null}
                         </Pressable>

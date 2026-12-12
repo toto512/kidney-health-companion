@@ -12,7 +12,6 @@
   }
   function start() {
     if (!sitekey) return send({ type: 'error', code: 'bad-sitekey' });
-    if (!window.turnstile) return setTimeout(start, 100);
     send({ type: 'ready' });
     window.turnstile.render('#w', {
       sitekey: sitekey,
@@ -27,10 +26,12 @@
       'after-interactive-callback': function () { send({ type: 'interactive-done' }); }
     });
   }
+  window.addEventListener('error', function () { send({ type: 'error', code: 'page-script' }); });
   // The script tag is async: poll briefly rather than depend on its onload (CSP-friendly, no inline code).
   var tries = 0;
   (function wait() {
-    if (window.turnstile || tries++ > 150) return start();
+    if (window.turnstile) return start();
+    if (tries++ > 150) return send({ type: 'error', code: 'script-load' });
     setTimeout(wait, 100);
   })();
 })();

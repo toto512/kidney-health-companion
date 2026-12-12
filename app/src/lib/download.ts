@@ -1,4 +1,6 @@
 import { Linking, Platform, Share } from 'react-native';
+import { File, Paths } from 'expo-file-system';
+import * as Sharing from 'expo-sharing';
 
 // A byte-order mark at the start tells Excel the file is UTF-8, so accented lab names show correctly.
 // Hands the person a text file: a download in the browser, the share sheet on a phone.
@@ -8,6 +10,16 @@ export async function saveTextFile(name: string, text: string, mime = 'text/csv'
     const a = document.createElement('a');
     a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
+    return;
+  }
+  // Phone: write a real named file to the cache folder and open the share sheet with it.
+  // Plain text sharing is only the fallback when file sharing is not available on the device.
+  if (await Sharing.isAvailableAsync()) {
+    const file = new File(Paths.cache, name);
+    file.create({ overwrite: true });
+    file.write(bom ? '\ufeff' + text : text);
+    try { await Sharing.shareAsync(file.uri, { mimeType: mime, dialogTitle: name }); }
+    finally { try { file.delete(); } catch { /* the cache folder is cleared by the system anyway */ } }
     return;
   }
   await Share.share({ message: text, title: name });

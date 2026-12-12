@@ -9,8 +9,9 @@ export function csvCell(v: string | number | null | undefined): string {
   return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 }
 
-export function labCsv(rows: CsvRow[]): string {
+// testName turns an internal code such as uric_acid into the readable name in the person's language. Unknown codes stay as they are.
+export function labCsv(rows: CsvRow[], testName: (code: string) => string = (c) => c): string {
   const head = 'date,test,value,unit,lab';
-  const body = rows.map((r) => [r.taken_on, r.test, r.value, r.unit, r.lab].map(csvCell).join(','));
+  const body = rows.map((r) => [r.taken_on, testName(r.test), r.value, r.unit, r.lab].map(csvCell).join(','));
   return [head, ...body].join('\r\n') + '\r\n';
 }

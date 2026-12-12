@@ -63,7 +63,7 @@ export default function BloodResults() {
       const rows = await exportRows();
       if (!rows) { setExportMsg({ text: t('lab.exportFailed'), bad: true }); return; }
       if (rows.length === 0) { setExportMsg({ text: t('lab.exportNone'), bad: false }); return; }
-      await saveTextFile('blood-results.csv', labCsv(rows));
+      await saveTextFile('blood-results.csv', labCsv(rows, (code) => t(`lab.t.${code}` as Key)));
       setExportMsg({ text: t('lab.exportDone'), bad: false });
     } catch {
       setExportMsg({ text: t('lab.exportFailed'), bad: true });

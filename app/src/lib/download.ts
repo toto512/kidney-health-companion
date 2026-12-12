@@ -12,7 +12,8 @@ export async function saveTextFile(name: string, text: string, mime = 'text/csv'
     setTimeout(() => URL.revokeObjectURL(url), 10000);
     return;
   }
-  // Phone: write a real named file to the cache folder and open the share sheet with it.
+  // Phone: needs a native build that includes expo-file-system and expo-sharing (added in PR 42); an older installed build cannot share files.
+  // Write a real named file to the cache folder and open the share sheet with it.
   // Plain text sharing is only the fallback when file sharing is not available on the device.
   if (await Sharing.isAvailableAsync()) {
     const file = new File(Paths.cache, name);

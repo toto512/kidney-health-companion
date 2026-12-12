@@ -735,7 +735,7 @@ export const fr: Record<Key, string> = {
   "myday.addOwn": "Ajouter ma propre tâche",
   "myday.addShort": "Ajouter",
   "myday.pickTitle": "Ajouter : {time}",
-  "myday.pickIntro": "Cochez les tâches voulues, choisissez les jours, puis ajoutez-les.",
+  "myday.pickIntro": "Cochez les tâches voulues, puis ajoutez-les.",
   "myday.pickSlots": "Places restantes sur votre liste : {n}",
   "myday.pickFull": "Votre liste est pleine. Retirez une tâche pour en ajouter.",
   "myday.pickNone": "Cochez au moins une tâche.",

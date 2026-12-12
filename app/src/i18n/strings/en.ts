@@ -734,7 +734,7 @@ export const en = {
   "myday.addOwn": "Add my own task",
   "myday.addShort": "Add",
   "myday.pickTitle": "Add to {time}",
-  "myday.pickIntro": "Tick the tasks you want, choose the days, then add them.",
+  "myday.pickIntro": "Tick the tasks you want, then add them.",
   "myday.pickSlots": "Spaces left on your list: {n}",
   "myday.pickFull": "Your list is full. Remove a task to add another.",
   "myday.pickNone": "Tick at least one task.",

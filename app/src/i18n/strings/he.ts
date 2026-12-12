@@ -735,7 +735,7 @@ export const he: Record<Key, string> = {
   "myday.addOwn": "הוספת משימה משלי",
   "myday.addShort": "הוספה",
   "myday.pickTitle": "הוספה: {time}",
-  "myday.pickIntro": "סמנו את המשימות הרצויות, בחרו ימים והוסיפו אותן.",
+  "myday.pickIntro": "סמנו את המשימות הרצויות והוסיפו אותן.",
   "myday.pickSlots": "מקומות פנויים ברשימה: {n}",
   "myday.pickFull": "הרשימה מלאה. הסירו משימה כדי להוסיף אחרת.",
   "myday.pickNone": "סמנו לפחות משימה אחת.",

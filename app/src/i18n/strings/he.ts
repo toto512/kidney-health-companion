@@ -461,7 +461,10 @@ export const he: Record<Key, string> = {
   "select.noMatch": "לא נמצאה התאמה. בדקו את האיות.",
   "select.choose": "בחרו",
   "select.search": "הקלידו כדי לחפש",
-  "captcha.noPhone": "בדיקת האנושיות עדיין אינה זמינה באפליקציה בטלפון.",
+  "captcha.checking": "בודקים שאתם אדם…",
+  "captcha.hint": "סמנו את התיבה כדי להמשיך",
+  "captcha.failed": "הבדיקה לא נטענה. בדקו את החיבור לאינטרנט ונסו שוב.",
+  "captcha.retry": "נסו שוב",
   "auth.pickLanguage": "שפה",
 
   "ts.title": "התחברות בשני שלבים",

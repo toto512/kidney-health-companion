@@ -460,7 +460,10 @@ export const en = {
   "select.noMatch": "No match. Check the spelling.",
   "select.choose": "Choose",
   "select.search": "Type to search",
-  "captcha.noPhone": "Human check is not available in the phone app yet.",
+  "captcha.checking": "Checking that you are a person…",
+  "captcha.hint": "Tick the box to continue",
+  "captcha.failed": "The check did not load. Check your internet, then try again.",
+  "captcha.retry": "Try again",
   "auth.pickLanguage": "Language",
 
   "ts.title": "Two-step sign-in",

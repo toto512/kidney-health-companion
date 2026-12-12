@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import { Platform, View } from 'react-native';
-import { useI18n } from '@/i18n/I18nProvider';
 import { Body } from './ui';
 import { testKeyInProduction } from './captchaKey';
+import { NativeTurnstile, nativeReset, nativeToken } from './NativeTurnstile';
 
 export const CAPTCHA_SITEKEY = process.env.EXPO_PUBLIC_TURNSTILE_SITEKEY ?? '';
 export const captchaEnabled = CAPTCHA_SITEKEY.length > 0;
@@ -20,7 +20,7 @@ let widgetId: string | undefined;
 
 /** Resets the widget after a failed or used attempt (tokens are single use). */
 export function resetCaptcha() {
-  if (Platform.OS === 'web' && window.turnstile) window.turnstile.reset(widgetId);
+  if (Platform.OS === 'web') { if (window.turnstile) window.turnstile.reset(widgetId); } else nativeReset();
 }
 
 /**
@@ -28,7 +28,7 @@ export function resetCaptcha() {
  * Falls back to the given value (the state copy) if the widget reports none.
  */
 export function currentCaptchaToken(fallback: string | null): string | undefined {
-  const t = (Platform.OS === 'web' && window.turnstile ? window.turnstile.getResponse(widgetId) : undefined) || fallback || undefined;
+  const t = (Platform.OS === 'web' && window.turnstile ? window.turnstile.getResponse(widgetId) : undefined) || (Platform.OS !== 'web' ? nativeToken() : undefined) || fallback || undefined;
   if (__DEV__) {
     // Length and a short checksum only, never the token. A different checksum per attempt proves a fresh token each time.
     let h = 5381;
@@ -39,11 +39,10 @@ export function currentCaptchaToken(fallback: string | null): string | undefined
 }
 
 /**
- * Cloudflare Turnstile on web. Native (iOS/Android) needs a WebView host and is not built yet:
- * with CAPTCHA enabled server-side, native sign-in will fail until that is added (Phase 5).
+ * Cloudflare Turnstile. Web renders the widget directly; iOS and Android show the same widget in a WebView
+ * (NativeTurnstile.native.tsx) that loads captcha-native.html from health.carciente.ca.
  */
 export function Captcha({ onToken }: { onToken: (t: string | null) => void }) {
-  const { t } = useI18n();
   useEffect(() => {
     if (!captchaEnabled || BLOCKED || Platform.OS !== 'web') return;
     const mount = () => {
@@ -77,6 +76,6 @@ export function Captcha({ onToken }: { onToken: (t: string | null) => void }) {
 
   if (!captchaEnabled) return null;
   if (BLOCKED) return <Body tone="danger">Setup error: a Cloudflare test key is set in a production build. Use the real site key.</Body>;
-  if (Platform.OS !== 'web') return <Body tone="danger">{t('captcha.noPhone')}</Body>;
+  if (Platform.OS !== 'web') return <NativeTurnstile sitekey={CAPTCHA_SITEKEY} onToken={onToken} />;
   return <View nativeID="captcha-slot" />;
 }

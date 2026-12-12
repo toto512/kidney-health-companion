@@ -26,9 +26,6 @@ export const localDateKey = (d: Date): string =>
 export type TemplateLink = '/feature/medications' | '/feature/blood-pressure' | '/feature/my-people' | '/feature/conditions' | '/feature/calendar';
 export const TEMPLATES = [
   // Morning
-  { key: 'bathroom', time: 'morning', days: EVERY_DAY, habit: true },
-  { key: 'wash-dress', time: 'morning', days: EVERY_DAY, habit: true },
-  { key: 'breakfast', time: 'morning', days: EVERY_DAY, habit: true },
   { key: 'medicines', time: 'morning', days: EVERY_DAY, habit: true, link: '/feature/medications' },
   { key: 'blood-pressure', time: 'morning', days: EVERY_DAY, habit: true, link: '/feature/blood-pressure' },
   { key: 'calendar', time: 'morning', days: EVERY_DAY, link: '/feature/calendar' },
@@ -51,6 +48,9 @@ export const TEMPLATES = [
   { key: 'walkways', time: 'bedtime', days: EVERY_DAY, habit: true },
   { key: 'clothes', time: 'bedtime', days: EVERY_DAY, habit: true },
   // Earlier menu tasks, kept valid for tasks already saved
+  { key: 'bathroom', time: 'morning', days: EVERY_DAY, habit: true, legacy: true },
+  { key: 'wash-dress', time: 'morning', days: EVERY_DAY, habit: true, legacy: true },
+  { key: 'breakfast', time: 'morning', days: EVERY_DAY, habit: true, legacy: true },
   { key: 'meal', time: 'midday', days: EVERY_DAY, habit: true, legacy: true },
   { key: 'bed', time: 'bedtime', days: EVERY_DAY, habit: true, legacy: true },
   { key: 'pillbox', time: 'morning', days: 64, link: '/feature/medications', legacy: true }, // Sunday

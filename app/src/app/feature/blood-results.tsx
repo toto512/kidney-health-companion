@@ -28,6 +28,8 @@ export default function BloodResults() {
   const [reports, setReports] = useState<LabReport[] | null>(null);
   const [err, setErr] = useState('');
   const [note, setNote] = useState('');
+  // Shown right under the export button: the page is long and the top messages are off screen when the button is tapped.
+  const [exportMsg, setExportMsg] = useState<{ text: string; bad: boolean } | null>(null);
   const [confirmId, setConfirmId] = useState('');
   const [confirmAll, setConfirmAll] = useState(false);
 
@@ -56,11 +58,16 @@ export default function BloodResults() {
     await openLink(u);
   }
   async function exportCsv() {
-    setErr(''); setNote('');
-    const rows = await exportRows();
-    if (!rows) { setErr(t('lab.exportFailed')); return; }
-    if (rows.length === 0) { setNote(t('lab.exportNone')); return; }
-    await saveTextFile('blood-results.csv', labCsv(rows));
+    setErr(''); setNote(''); setExportMsg(null);
+    try {
+      const rows = await exportRows();
+      if (!rows) { setExportMsg({ text: t('lab.exportFailed'), bad: true }); return; }
+      if (rows.length === 0) { setExportMsg({ text: t('lab.exportNone'), bad: false }); return; }
+      await saveTextFile('blood-results.csv', labCsv(rows));
+      setExportMsg({ text: t('lab.exportDone'), bad: false });
+    } catch {
+      setExportMsg({ text: t('lab.exportFailed'), bad: true });
+    }
   }
 
   return (
@@ -94,6 +101,7 @@ export default function BloodResults() {
           </Panel>
         ))}
         <BigButton variant="secondary" label={t('lab.export')} onPress={() => void exportCsv()} />
+        {exportMsg ? <Body tone={exportMsg.bad ? 'danger' : undefined}>{exportMsg.text}</Body> : null}
         {confirmAll ? (
           <Panel tone="danger">
             <Body tone="danger">{t('lab.deleteAllAsk')}</Body>

@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Image, Linking, Platform, Pressable, ScrollView, type ScrollViewInstance, Text, View } from 'react-native';
+import { Image, Linking, PixelRatio, Platform, Pressable, ScrollView, type ScrollViewInstance, Text, View } from 'react-native';
 import { BigButton, Body, DisclaimerFooter, Field, H1, Panel, Screen } from '@/components/ui';
 import { FoodIcon } from '@/components/FoodIcon';
 import { TILE_IMAGE } from '@/content/foodTileImages';
@@ -18,6 +18,7 @@ import { loadMyConditionIds } from '@/lib/userConditions';
 import type { Country } from '@/lib/profile';
 import { supabase } from '@/lib/supabase';
 import { font, useColors } from '@/theme/tokens';
+import { fitMinWidth } from '@/lib/browseLayout';
 
 const CC_BY_URL = 'https://creativecommons.org/licenses/by/4.0/';
 
@@ -96,6 +97,8 @@ function GroupTile({ g, onPick }: { g: FoodGroup; onPick: (g: FoodGroup) => void
   const { t } = useI18n();
   const [w, setW] = useState(0);
   const side = w >= 250 && font.label <= 20;
+  // In the stacked layout the tile is at least as wide as the longest word of its name, so the name never breaks mid-word.
+  const need = fitMinWidth([t(`foodgrp.${g}` as Key)], font.label, 28, PixelRatio.getFontScale());
   const pic = (
     <View accessible={false} importantForAccessibility="no-hide-descendants" aria-hidden
       style={{ width: 76, height: 72, borderRadius: 12, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', flexShrink: 0 }}>
@@ -105,7 +108,7 @@ function GroupTile({ g, onPick }: { g: FoodGroup; onPick: (g: FoodGroup) => void
   const name = <Text style={{ fontSize: font.label, fontWeight: '800', color: color.text, flexShrink: 1 }}>{t(`foodgrp.${g}` as Key)}</Text>;
   return (
     <Pressable accessibilityRole="button" onPress={() => onPick(g)} onLayout={(e) => setW(e.nativeEvent.layout.width)}
-      style={{ flexGrow: 1, flexBasis: '45%', minHeight: 84, justifyContent: 'space-between', flexDirection: side ? 'row' : 'column', alignItems: side ? 'center' : 'flex-start', gap: 10, padding: 12, borderRadius: 18, borderWidth: 2, borderColor: color.border, backgroundColor: color.surface }}>
+      style={{ flexGrow: 1, flexBasis: '45%', minWidth: need, maxWidth: '100%', minHeight: 84, justifyContent: 'space-between', flexDirection: side ? 'row' : 'column', alignItems: side ? 'center' : 'flex-start', gap: 10, padding: 12, borderRadius: 18, borderWidth: 2, borderColor: color.border, backgroundColor: color.surface }}>
       {side ? <>{name}{pic}</> : <>{pic}{name}</>}
     </Pressable>
   );

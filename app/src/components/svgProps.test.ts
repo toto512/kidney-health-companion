@@ -47,7 +47,7 @@ describe('segmented toggle', () => {
     expect(seg).toMatch(/paddingVertical: \d+/);
     expect(seg).toMatch(/paddingHorizontal: \d+/);
     expect(seg).toContain("textAlign: 'center'");
-    expect(seg).toMatch(/minWidth: font\.label/); // wraps to a second row before a word is squeezed against the border at Extra large
+    expect(seg).toMatch(/minWidth: Math\.max\(font\.label/); // wraps to a second row before a word is squeezed against the border at Extra large
   });
 });
 

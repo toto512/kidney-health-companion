@@ -1,7 +1,8 @@
 import { Href, Link, router, usePathname } from 'expo-router';
+import { fitMinWidth } from '@/lib/browseLayout';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ReactNode, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, TextInputProps, useWindowDimensions, View } from 'react-native';
+import { PixelRatio, Pressable, ScrollView, StyleSheet, Text, TextInput, TextInputProps, useWindowDimensions, View } from 'react-native';
 import { badgeSize } from '@/lib/contactLayout';
 import { AccentName, font, mix, MIN_TOUCH, Palette, space, useColors } from '@/theme/tokens';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -273,11 +274,13 @@ const makeStyles = (color: Palette) => StyleSheet.create({
 
 export function Segmented<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
   const color = useColors();
+  // A button is never narrower than its longest word, so words do not break in the middle; extra buttons wrap to the next row instead.
+  const need = fitMinWidth(options.map((o) => o.label), font.label, 32, PixelRatio.getFontScale());
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} accessibilityRole="radiogroup" accessibilityLabel={label}>
       {options.map((o) => (
         <Pressable key={String(o.value)} accessibilityRole="radio" accessibilityState={{ selected: value === o.value }} accessibilityLabel={o.label} onPress={() => onChange(o.value)}
-          style={{ flexGrow: 1, flexBasis: options.length > 3 ? '45%' : '28%', minWidth: font.label * 4.2, minHeight: MIN_TOUCH, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 14, borderWidth: 2, borderColor: color.primary, alignItems: 'center', justifyContent: 'center', backgroundColor: value === o.value ? color.primary : color.bg }}>
+          style={{ flexGrow: 1, flexBasis: options.length > 3 ? '45%' : '28%', minWidth: Math.max(font.label * 4.2, need), maxWidth: '100%', minHeight: MIN_TOUCH, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 14, borderWidth: 2, borderColor: color.primary, alignItems: 'center', justifyContent: 'center', backgroundColor: value === o.value ? color.primary : color.bg }}>
           <Text style={{ fontSize: font.label, lineHeight: font.label * 1.3, textAlign: 'center', fontWeight: '700', color: value === o.value ? color.primaryText : color.primary }}>{o.label}</Text>
         </Pressable>
       ))}

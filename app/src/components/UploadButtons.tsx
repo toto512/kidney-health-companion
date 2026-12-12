@@ -1,7 +1,8 @@
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
-import { Platform, Pressable, Text, View } from 'react-native';
+import { PixelRatio, Platform, Pressable, Text, View } from 'react-native';
+import { fitMinWidth } from '@/lib/browseLayout';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { useI18n } from '@/i18n/I18nProvider';
 import { font, MIN_TOUCH, useColors } from '@/theme/tokens';
@@ -41,9 +42,10 @@ export function CameraIcon({ color, size = 32 }: { color: string; size?: number 
 
 function Big({ label, a11y, icon, onPress, disabled }: { label: string; a11y: string; icon: 'folder' | 'camera'; onPress: () => void; disabled?: boolean }) {
   const color = useColors();
+  const need = fitMinWidth([label], font.label, 20, PixelRatio.getFontScale());
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={a11y} disabled={disabled} onPress={onPress}
-      style={{ flexGrow: 1, flexBasis: 140, minHeight: Math.max(MIN_TOUCH, 72), borderRadius: 12, borderWidth: 2, borderColor: color.primary, backgroundColor: color.surface, alignItems: 'center', justifyContent: 'center', gap: 2, paddingVertical: 6, paddingHorizontal: 8, opacity: disabled ? 0.5 : 1 }}>
+      style={{ flexGrow: 1, flexBasis: 140, minWidth: need, maxWidth: '100%', minHeight: Math.max(MIN_TOUCH, 72), borderRadius: 12, borderWidth: 2, borderColor: color.primary, backgroundColor: color.surface, alignItems: 'center', justifyContent: 'center', gap: 2, paddingVertical: 6, paddingHorizontal: 8, opacity: disabled ? 0.5 : 1 }}>
       {icon === 'folder' ? <FolderIcon color={color.primary} /> : <CameraIcon color={color.primary} />}
       <Text style={{ fontSize: font.label, fontWeight: '700', color: color.primary, textAlign: 'center' }}>{label}</Text>
     </Pressable>

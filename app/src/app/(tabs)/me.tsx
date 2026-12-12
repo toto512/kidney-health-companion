@@ -34,7 +34,7 @@ export default function Me() {
           <Tile label={t('me.twoStep')} icon="🔐" onPress={() => router.push('/feature/two-step')} />
           <Tile label={t('me.calendarApp')} icon="📅" onPress={() => router.push('/feature/calendar-app')} />
           <Tile label={t('me.language')} icon="🌐" onPress={() => router.push('/feature/language')} />
-          <Tile label={t('me.settings')} icon="⚙️" onPress={() => router.push({ pathname: '/feature/[id]', params: { id: 'settings' } })} />
+          <Tile label={t('me.settings')} icon="⚙️" onPress={() => router.push('/feature/settings')} />
         </View>
         <BigButton variant="secondary" label={t('me.signOut')} onPress={() => supabase.auth.signOut()} />
         {asking ? (

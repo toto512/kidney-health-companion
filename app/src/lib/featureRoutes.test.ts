@@ -9,7 +9,8 @@ describe('no link to a built section reaches the placeholder', () => {
   it('maps the built sections and ignores everything else', () => {
     expect(builtHref('appointments')).toBe('/feature/calendar');
     expect(builtHref('tasks')).toBe('/feature/my-day');
-    for (const id of ['settings', 'food', '', null, undefined, 'toString', '__proto__']) expect(builtHref(id as never)).toBeNull();
+    expect(builtHref('settings')).toBe('/feature/settings');
+    for (const id of ['food', '', null, undefined, 'toString', '__proto__']) expect(builtHref(id as never)).toBeNull();
   });
   it('every target screen exists', () => {
     for (const href of Object.values(BUILT_SECTIONS)) expect(() => src(`../app${href}.tsx`), href).not.toThrow();

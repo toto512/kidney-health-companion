@@ -1,5 +1,6 @@
 // Colours only (no React Native import), so the contrast test can read them.
 // border: quiet divider for panels. outline: boundary of tappable cards and tiles (3:1 against the page and card colours).
+// The app is always light (older users find the dark theme too dim). There is no dark palette on purpose.
 export const light = {
   bg: '#EEF3FC',
   surface: '#FFFFFF',
@@ -18,23 +19,6 @@ export const light = {
   // Soft header wash behind the top of each screen (pink to lilac to periwinkle), fading into bg.
   gradient: ['#FFD3CC', '#F4D9F0', '#D8D5FF'] as [string, string, string],
 };
-export const dark: Palette = {
-  bg: '#030814',
-  surface: '#101A2E',
-  border: '#2A4272',
-  outline: '#5F82C4',
-  inputBorder: '#7FA2E6',
-  muted: '#BCC8E0',
-  primaryTint: '#1B2B4A',
-  text: '#EEF3FF',
-  primary: '#5AA2FF',
-  primaryText: '#04122B',
-  danger: '#FF8A7A',
-  warn: '#F5B66B',
-  shadow: '#000000',
-  accent: { red: '#FF6B6B', orange: '#FFA040', green: '#4ADE80', teal: '#5CB8FF', blue: '#6CA8FF', indigo: '#9DA8FF', purple: '#C792FF' },
-  gradient: ['#4A2A30', '#3A2A48', '#2A2D56'] as [string, string, string],
-};
 export type Palette = typeof light;
 export type AccentName = keyof typeof light.accent;
 
@@ -44,7 +28,7 @@ export function mix(a: string, b: string, alpha: number): string {
   const out = [0, 1, 2].map((i) => Math.round(ch(a, i) * alpha + ch(b, i) * (1 - alpha)).toString(16).padStart(2, '0'));
   return `#${out.join('')}`;
 }
-export const palettes = { light, dark };
+export const palettes = { light };
 
 // Ordered single-hue ramp for the share chart: lightest to darkest by range, so order carries meaning and every slice also has a text label.
 export function ramp(p: Palette, n: number, accent: 'red' | 'blue' = 'blue'): string[] {

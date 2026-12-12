@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AccentName, dark, light, mix, Palette } from './palette';
+import { AccentName, light, mix, Palette } from './palette';
 
 // WCAG 2.x relative luminance and contrast ratio.
 const lin = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
@@ -28,14 +28,14 @@ const PAIRS: [K, K, number][] = [
   ['border', 'bg', 1.5], ['border', 'surface', 1.5],
 ];
 
-describe.each([['light', light], ['dark', dark]] as const)('%s palette contrast', (_n, p) => {
+describe.each([['light', light]] as const)('%s palette contrast', (_n, p) => {
   it.each(PAIRS)('%s on %s is at least %s:1', (fg, bg, min) => {
     expect(ratio(p[fg], p[bg])).toBeGreaterThanOrEqual(min);
   });
 });
 
 const ACCENTS = Object.keys(light.accent) as AccentName[];
-describe.each([['light', light], ['dark', dark]] as const)('%s accent colours', (_n, p) => {
+describe.each([['light', light]] as const)('%s accent colours', (_n, p) => {
   it.each(ACCENTS)('%s text is at least 4.5:1 on the page and on cards', (a) => {
     expect(ratio(p.accent[a], p.bg)).toBeGreaterThanOrEqual(4.5);
     expect(ratio(p.accent[a], p.surface)).toBeGreaterThanOrEqual(4.5);
@@ -46,20 +46,20 @@ describe.each([['light', light], ['dark', dark]] as const)('%s accent colours', 
 });
 
 import { ramp } from './palette';
-describe.each([['light', light], ['dark', dark]] as const)('%s chart ramp', (_n, p) => {
+describe.each([['light', light]] as const)('%s chart ramp', (_n, p) => {
   it.each([1, 3, 8, 25])('every one of %s slices is at least 3:1 on the card (graphics)', (n) => {
     for (const c of [...ramp(p, n, 'blue'), ...ramp(p, n, 'red')]) expect(ratio(c, p.surface)).toBeGreaterThanOrEqual(3);
   });
 });
 
-describe.each([['light', light], ['dark', dark]] as const)('%s reference toggle', (_n, p) => {
+describe.each([['light', light]] as const)('%s reference toggle', (_n, p) => {
   it.each(ACCENTS)('%s text is at least 4.5:1 on its own 6% tint', (a) => {
     expect(ratio(p.accent[a], mix(p.accent[a], p.surface, 0.06))).toBeGreaterThanOrEqual(4.5);
   });
 });
 
 // Text sits directly on the header wash (screen titles), so both text colours must read on every stop.
-describe.each([['light', light], ['dark', dark]] as const)('%s header gradient', (_n, p) => {
+describe.each([['light', light]] as const)('%s header gradient', (_n, p) => {
   it.each([0, 1, 2])('stop %s carries text and muted text at 4.5:1', (i) => {
     expect(ratio(p.text, p.gradient[i])).toBeGreaterThanOrEqual(4.5);
     expect(ratio(p.muted, p.gradient[i])).toBeGreaterThanOrEqual(4.5);

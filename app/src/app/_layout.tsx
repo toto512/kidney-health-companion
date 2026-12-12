@@ -30,7 +30,7 @@ export default function Root() {
     <AuthProvider>
       <TextSizeProvider>
         <I18nProvider>
-          <StatusBar style="auto" />
+          <StatusBar style="dark" />
           <Guard />
         </I18nProvider>
       </TextSizeProvider>

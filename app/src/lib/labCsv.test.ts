@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { csvCell, labCsv } from './labCsv';
+import { TEST_KEYS } from './labTests';
+import { en } from '../i18n/strings/en';
+import { fr } from '../i18n/strings/fr';
+import { es } from '../i18n/strings/es';
+import { he } from '../i18n/strings/he';
 
 describe('labCsv', () => {
   it('writes a header and one line per value', () => {
@@ -33,5 +38,27 @@ describe('labCsv with hostile lab names', () => {
   });
   it('writes a missing lab name as an empty cell', () => {
     expect(cell(labCsv([row(null)]))).toBe('');
+  });
+});
+
+describe('labCsv test names', () => {
+  const rows = [{ taken_on: '2026-11-01', test: 'uric_acid', value: 310, unit: 'umol/L', lab: null }];
+  it('keeps the code when no name mapper is given', () => {
+    expect(labCsv(rows).split('\r\n')[1]).toBe('2026-11-01,uric_acid,310,umol/L,');
+  });
+  it('writes the readable name from the mapper', () => {
+    expect(labCsv(rows, () => 'Uric acid').split('\r\n')[1]).toBe('2026-11-01,Uric acid,310,umol/L,');
+  });
+  it('quotes names with commas', () => {
+    expect(labCsv(rows, () => 'Glucose, fasting').split('\r\n')[1]).toBe('2026-11-01,"Glucose, fasting",310,umol/L,');
+  });
+  it('defuses a translated name that starts with a formula character', () => {
+    expect(labCsv(rows, () => '=SUM(A1)').split('\r\n')[1]).toBe("2026-11-01,'=SUM(A1),310,umol/L,");
+  });
+  it('has a name in every language for every known test', () => {
+    const langs: Record<string, Record<string, string>> = { en, fr, es, he };
+    for (const [lang, m] of Object.entries(langs)) {
+      for (const k of TEST_KEYS) expect(m[`lab.t.${k}`], `${lang} ${k}`).toBeTruthy();
+    }
   });
 });

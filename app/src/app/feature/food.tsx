@@ -19,6 +19,8 @@ import type { Country } from '@/lib/profile';
 import { supabase } from '@/lib/supabase';
 import { font, useColors } from '@/theme/tokens';
 
+const CC_BY_URL = 'https://creativecommons.org/licenses/by/4.0/';
+
 type Step = { kind: 'groups' } | { kind: 'wheel'; group: FoodGroup } | { kind: 'detail'; group: FoodGroup; food: Food };
 
 // Tiles, then a wheel of the group's foods, then the details. No amount or rating shows without an official source.
@@ -78,7 +80,10 @@ function Groups({ onPick, onOpen }: { onPick: (g: FoodGroup) => void; onOpen: (f
         </>
         )}
         <BigButton variant="secondary" label={t('profile.backHealth')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
-        <Text style={{ fontSize: font.body * 0.8, color: color.muted }}>{t('food.iconCredit')}</Text>
+        <Text style={{ fontSize: font.body * 0.8, color: color.muted }}>
+          {t('food.iconCredit')}{' '}
+          <Text accessibilityRole="link" onPress={() => Linking.openURL(CC_BY_URL)} style={{ textDecorationLine: 'underline' }}>creativecommons.org/licenses/by/4.0</Text>
+        </Text>
         <DisclaimerFooter />
       </Screen>
     </ScrollView>
@@ -169,7 +174,10 @@ function Wheel({ group, selId, setSelId, onBack, onOpen }: { group: FoodGroup; s
         )}
         {list.length > 0 ? <Body>{t('food.hint')}</Body> : null}
         <BigButton variant="secondary" label={t('food.backGroups')} onPress={onBack} />
-        <Text style={{ fontSize: font.body * 0.8, color: color.muted }}>{t('food.iconCredit')}</Text>
+        <Text style={{ fontSize: font.body * 0.8, color: color.muted }}>
+          {t('food.iconCredit')}{' '}
+          <Text accessibilityRole="link" onPress={() => Linking.openURL(CC_BY_URL)} style={{ textDecorationLine: 'underline' }}>creativecommons.org/licenses/by/4.0</Text>
+        </Text>
         <DisclaimerFooter />
       </Screen>
     </ScrollView>

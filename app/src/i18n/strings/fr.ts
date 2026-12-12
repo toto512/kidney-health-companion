@@ -461,7 +461,10 @@ export const fr: Record<Key, string> = {
   "select.noMatch": "Aucun résultat. Vérifiez l’orthographe.",
   "select.choose": "Choisir",
   "select.search": "Tapez pour chercher",
-  "captcha.noPhone": "La vérification humaine n’est pas encore disponible dans l’application mobile.",
+  "captcha.checking": "Vérification en cours…",
+  "captcha.hint": "Cochez la case pour continuer",
+  "captcha.failed": "La vérification n’a pas pu se charger. Vérifiez votre connexion internet, puis réessayez.",
+  "captcha.retry": "Réessayer",
   "auth.pickLanguage": "Langue",
 
   "ts.title": "Connexion en deux étapes",

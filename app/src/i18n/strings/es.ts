@@ -557,6 +557,7 @@ export const es: Record<Key, string> = {
   "lab.export": "Exportar mis resultados (CSV)",
   "lab.exportNone": "Aún no hay resultados para exportar.",
   "lab.exportFailed": "No se pudo crear el archivo. Inténtelo de nuevo.",
+  "lab.exportDone": "Listo. El archivo blood-results.csv se guardó en sus descargas.",
   "lab.deleteAll": "Eliminar todos mis archivos y resultados de análisis",
   "lab.deleteAllAsk": "Esto elimina todos los archivos originales y todos los resultados guardados. No se puede deshacer.",
   "lab.deleteAllYes": "Sí, eliminar todo",

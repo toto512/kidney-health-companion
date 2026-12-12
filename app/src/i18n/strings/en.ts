@@ -556,6 +556,7 @@ export const en = {
   "lab.export": "Export my results (CSV)",
   "lab.exportNone": "There are no results to export yet.",
   "lab.exportFailed": "Could not make the file. Try again.",
+  "lab.exportDone": "Done. The file blood-results.csv was saved to your downloads.",
   "lab.deleteAll": "Delete all my blood test files and results",
   "lab.deleteAllAsk": "This deletes every original file and every saved result. It cannot be undone.",
   "lab.deleteAllYes": "Yes, delete everything",

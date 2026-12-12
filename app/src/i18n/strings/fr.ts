@@ -557,6 +557,7 @@ export const fr: Record<Key, string> = {
   "lab.export": "Exporter mes résultats (CSV)",
   "lab.exportNone": "Il n'y a pas encore de résultats à exporter.",
   "lab.exportFailed": "Impossible de créer le fichier. Réessayez.",
+  "lab.exportDone": "Terminé. Le fichier blood-results.csv a été enregistré dans vos téléchargements.",
   "lab.deleteAll": "Supprimer tous mes fichiers et résultats de prise de sang",
   "lab.deleteAllAsk": "Cela supprime tous les fichiers originaux et tous les résultats enregistrés. Impossible de revenir en arrière.",
   "lab.deleteAllYes": "Oui, tout supprimer",

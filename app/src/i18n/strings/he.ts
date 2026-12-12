@@ -557,6 +557,7 @@ export const he: Record<Key, string> = {
   "lab.export": "ייצוא התוצאות שלי (CSV)",
   "lab.exportNone": "עדיין אין תוצאות לייצוא.",
   "lab.exportFailed": "לא ניתן היה ליצור את הקובץ. נסו שוב.",
+  "lab.exportDone": "בוצע. הקובץ blood-results.csv נשמר בהורדות שלכם.",
   "lab.deleteAll": "מחיקת כל קבצי ותוצאות בדיקות הדם שלי",
   "lab.deleteAllAsk": "הפעולה מוחקת כל קובץ מקור וכל תוצאה שמורה. אי אפשר לבטל אותה.",
   "lab.deleteAllYes": "כן, למחוק הכול",

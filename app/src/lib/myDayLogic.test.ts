@@ -36,9 +36,9 @@ describe('days of the week', () => {
 });
 
 describe('template menu', () => {
-  it('has the 20 menu tasks in time order, each once, then the 6 earlier ones, with a valid time and days', () => {
-    expect(MENU.map((t) => t.key)).toEqual(['bathroom', 'wash-dress', 'breakfast', 'medicines', 'blood-pressure', 'calendar', 'lunch', 'water', 'walk', 'chore', 'mail', 'rest', 'social', 'afternoon-medicines', 'dinner', 'evening-medicines', 'call', 'night-medicines', 'walkways', 'clothes']);
-    expect(TEMPLATES.filter((t) => 'legacy' in t).map((t) => t.key)).toEqual(['meal', 'bed', 'pillbox', 'groceries', 'laundry', 'appointments']);
+  it('has the 17 menu tasks in time order, each once, then the 9 earlier ones, with a valid time and days', () => {
+    expect(MENU.map((t) => t.key)).toEqual(['medicines', 'blood-pressure', 'calendar', 'lunch', 'water', 'walk', 'chore', 'mail', 'rest', 'social', 'afternoon-medicines', 'dinner', 'evening-medicines', 'call', 'night-medicines', 'walkways', 'clothes']);
+    expect(TEMPLATES.filter((t) => 'legacy' in t).map((t) => t.key)).toEqual(['bathroom', 'wash-dress', 'breakfast', 'meal', 'bed', 'pillbox', 'groceries', 'laundry', 'appointments']);
     expect(new Set(TEMPLATES.map((t) => t.key)).size).toBe(TEMPLATES.length);
     for (const t of TEMPLATES) {
       expect(TIMES as readonly string[]).toContain(t.time);
@@ -64,7 +64,7 @@ describe('template menu', () => {
     const more = readFileSync(new URL('../../../supabase/migrations/0014_my_day_more_templates.sql', import.meta.url), 'utf8');
     const limit = readFileSync(new URL('../../../supabase/migrations/0015_my_day_limit_30.sql', import.meta.url), 'utf8');
     const list = (sql: string, re: RegExp) => [...(sql.match(re)?.[1] ?? '').matchAll(/'([a-z-]+)'/g)].map((m) => m[1]);
-    expect(list(more, /template_key in \(([^;]*?)\)\);/)).toEqual(TEMPLATES.map((t) => t.key));
+    expect([...list(more, /template_key in \(([^;]*?)\)\);/)].sort()).toEqual(TEMPLATES.map((t) => t.key).sort());
     expect(list(more, /time_of_day in \(([^)]*)\)/)).toEqual([...TIMES]);
     expect(base).toContain(`days between 1 and ${EVERY_DAY}`);
     expect(base).toContain(`length(title) between 1 and ${MAX_TITLE}`);
@@ -146,6 +146,9 @@ describe('every My day word resolves, on every screen, in every language', () =>
   for (const t of TEMPLATES) used.add(`myday.tpl.${t.key}`);
   for (const x of TIMES) used.add(`myday.time.${x}`);
   for (const k of ['wash-dress', 'chore', 'dinner', 'night-medicines']) used.add(`myday.hint.${k}`);
+  it('keeps the three removed menu tasks valid so saved ones still show', () => {
+    for (const k of ['bathroom', 'wash-dress', 'breakfast']) { expect(MENU.some((t) => t.key === k), k).toBe(false); expect(templateFor(k)?.habit, k).toBe(true); }
+  });
   it('finds the keys the screens use (guards the scan itself)', () => {
     for (const k of ['myday.title', 'myday.cardNone', 'myday.formAdd', 'myday.allDays', 'myday.time.morning', 'myday.tpl.blood-pressure']) expect(used.has(k), k).toBe(true);
   });
@@ -161,7 +164,7 @@ describe('every My day word resolves, on every screen, in every language', () =>
 describe('habits, chores and the menu under each heading', () => {
   it('habits are the daily basics; chores are the rest and keep their day choice', () => {
     const habits = TEMPLATES.filter((t) => isHabit(t.key)).map((t) => t.key);
-    expect(habits).toEqual(['bathroom', 'wash-dress', 'breakfast', 'medicines', 'blood-pressure', 'lunch', 'water', 'rest', 'afternoon-medicines', 'dinner', 'evening-medicines', 'night-medicines', 'walkways', 'clothes', 'meal', 'bed']);
+    expect(habits).toEqual(['medicines', 'blood-pressure', 'lunch', 'water', 'rest', 'afternoon-medicines', 'dinner', 'evening-medicines', 'night-medicines', 'walkways', 'clothes', 'bathroom', 'wash-dress', 'breakfast', 'meal', 'bed']);
     for (const k of ['calendar', 'walk', 'chore', 'mail', 'social', 'call']) expect(isHabit(k), k).toBe(false);
   });
   it('all four medicine rows open the medication list and stay generic ticks', () => {
@@ -171,7 +174,7 @@ describe('habits, chores and the menu under each heading', () => {
     expect(templateFor('water')?.link).toBe('/feature/conditions');
   });
   it('each heading shows only the menu tasks whose usual time it is', () => {
-    expect(menuAt('morning').map((t) => t.key)).toEqual(['bathroom', 'wash-dress', 'breakfast', 'medicines', 'blood-pressure', 'calendar']);
+    expect(menuAt('morning').map((t) => t.key)).toEqual(['medicines', 'blood-pressure', 'calendar']);
     expect(menuAt('midday').map((t) => t.key)).toEqual(['lunch', 'water', 'walk', 'chore', 'mail']);
     expect(menuAt('afternoon').map((t) => t.key)).toEqual(['rest', 'social', 'afternoon-medicines']);
     expect(menuAt('evening').map((t) => t.key)).toEqual(['dinner', 'evening-medicines', 'call']);

@@ -18,12 +18,14 @@ export default function ResetPassword() {
 
   async function send() {
     setBusy(true); setMsg('');
-    await supabase.auth.resetPasswordForEmail(email.trim(), {
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
       captchaToken: currentCaptchaToken(captchaToken),
       // Link flow (works with Supabase's default template): the link returns here and starts a recovery session.
       redirectTo: siteUrl(),
     });
     setCaptchaToken(null); resetCaptcha();
+    // Supabase returns no error for an unknown address, so showing real failures (bot check, too many emails, mail server) does not reveal accounts.
+    if (error) { setMsg(error.status === 429 ? t('reset.errLimit') : t('reset.errSend')); setBusy(false); return; }
     // Same message whether or not the address exists, so the form cannot be used to find accounts.
     setSent(true); setMsg(t('reset.sent'));
     setBusy(false);

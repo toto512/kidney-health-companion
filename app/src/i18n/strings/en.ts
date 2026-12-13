@@ -213,6 +213,8 @@ export const en = {
   "reset.send": "Send code",
   "reset.sent": "If that email has an account, we sent a message. Open the link in it, or type the 6-digit code if it has one.",
   "reset.badCode": "That code did not work. Check the newest email, or ask for a new one.",
+  "reset.errSend": "We could not send the email. Wait a minute and try again.",
+  "reset.errLimit": "Too many emails were requested. Wait an hour, then try again.",
   "reset.back": "Back to sign in",
   "newpw.title": "Choose a new password",
   "newpw.label": "New password (at least 12 characters)",

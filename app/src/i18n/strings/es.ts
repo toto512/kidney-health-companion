@@ -214,6 +214,8 @@ export const es: Record<Key, string> = {
   "reset.send": "Enviar código",
   "reset.sent": "Si ese correo tiene una cuenta, enviamos un mensaje. Abra el enlace que contiene o escriba el código de 6 dígitos si lo tiene.",
   "reset.badCode": "Ese código no funcionó. Revise el correo más reciente o pida uno nuevo.",
+  "reset.errSend": "No pudimos enviar el correo. Espere un minuto e inténtelo de nuevo.",
+  "reset.errLimit": "Se pidieron demasiados correos. Espere una hora e inténtelo de nuevo.",
   "reset.back": "Volver a iniciar sesión",
   "newpw.title": "Elija una contraseña nueva",
   "newpw.label": "Contraseña nueva (al menos 12 caracteres)",

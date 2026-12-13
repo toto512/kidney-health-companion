@@ -51,12 +51,12 @@ function Groups({ onPick, onOpen }: { onPick: (g: FoodGroup) => void; onOpen: (f
           <>
             <Text accessibilityRole="header" style={{ fontSize: font.label, fontWeight: '700', color: color.text }}>{t('food.choose', { n: String(found.length) })}</Text>
             {found.length === 0 ? <Panel><Body>{t('food.noneInGroup')}</Body></Panel> : found.slice(0, 40).map((f) => (
-              <Pressable key={f.id} accessibilityRole="button" accessibilityLabel={`${names.food(f)}, ${t(`foodgrp.${f.group}` as Key)}, ${f.sub}`} onPress={() => onOpen(f)}
+              <Pressable key={f.id} accessibilityRole="button" accessibilityLabel={`${names.food(f)}, ${t(`foodgrp.${f.group}` as Key)}, ${names.sub(f.sub)}`} onPress={() => onOpen(f)}
                 style={{ minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingHorizontal: 14, borderRadius: 14, borderWidth: 2, borderColor: color.border, backgroundColor: color.surface }}>
                 <FoodIcon food={f} />
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={{ fontSize: font.label, fontWeight: '700', color: color.text }}>{names.food(f)}</Text>
-                  <Text style={{ fontSize: font.body * 0.85, color: color.muted }}>{`${t(`foodgrp.${f.group}` as Key)} › ${f.sub}`}</Text>
+                  <Text style={{ fontSize: font.body * 0.85, color: color.muted }}>{`${t(`foodgrp.${f.group}` as Key)} › ${names.sub(f.sub)}`}</Text>
                 </View>
               </Pressable>
             ))}
@@ -155,7 +155,7 @@ function Wheel({ group, selId, setSelId, onBack, onOpen }: { group: FoodGroup; s
               {list.map((f, i) => {
                 const on = i === selIndex;
                 return (
-                  <Pressable key={f.id} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${names.food(f)}, ${f.sub}`}
+                  <Pressable key={f.id} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${names.food(f)}, ${names.sub(f.sub)}`}
                     accessibilityHint={on ? t('food.show') : undefined}
                     onLayout={(e) => { ys.current[f.id] = e.nativeEvent.layout.y; }}
                     onPress={() => { if (on) onOpen(f); else setSelId(f.id); }}
@@ -163,7 +163,7 @@ function Wheel({ group, selId, setSelId, onBack, onOpen }: { group: FoodGroup; s
                     <FoodIcon food={f} />
                     <View style={{ flex: 1, minWidth: 0 }}>
                       <Text style={{ fontSize: font.label, fontWeight: on ? '800' : '600', color: color.text }}>{names.food(f)}</Text>
-                      <Text style={{ fontSize: font.body * 0.85, color: color.muted }}>{f.sub}</Text>
+                      <Text style={{ fontSize: font.body * 0.85, color: color.muted }}>{names.sub(f.sub)}</Text>
                     </View>
                     {on ? (
                       <View accessible={false} importantForAccessibility="no-hide-descendants" style={{ minHeight: 56, paddingVertical: 8, minWidth: 120, paddingHorizontal: 12, borderRadius: 12, backgroundColor: color.primary, alignItems: 'center', justifyContent: 'center' }}>
@@ -209,7 +209,7 @@ function Detail({ group, food, onSwitch, onAnother, onGroups }: { group: FoodGro
   return (
     <ScrollView>
       <Screen>
-        <Text style={{ fontSize: font.body, color: color.muted }}>{`${t(`foodgrp.${group}` as Key)} › ${food.sub}`}</Text>
+        <Text style={{ fontSize: font.body, color: color.muted }}>{`${t(`foodgrp.${group}` as Key)} › ${names.sub(food.sub)}`}</Text>
         {/* Name and a Back button on one row. A long name pushes the button under it; right-to-left languages flip the row. */}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 12, rowGap: 8 }}>
           <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 220, minWidth: 0 }}>
@@ -260,7 +260,7 @@ function Detail({ group, food, onSwitch, onAnother, onGroups }: { group: FoodGro
           ) : (
             <>
               <Text accessibilityRole="header" style={{ fontSize: font.label, fontWeight: '800', color: color.text }}>{t('food.noNumbers')}</Text>
-              <Body>{t('food.about', { name: names.food(food), group: t(`foodgrp.${group}` as Key), sub: food.sub })}</Body>
+              <Body>{t('food.about', { name: names.food(food), group: t(`foodgrp.${group}` as Key), sub: names.sub(food.sub) })}</Body>
               <Body>{t('food.notChecked')}</Body>
               <UsdaLookup initial={food.name} />
               <Text accessibilityRole="header" style={{ fontSize: font.label, fontWeight: '800', color: color.text }}>{t('food.lookup.title')}</Text>
@@ -301,7 +301,7 @@ function Detail({ group, food, onSwitch, onAnother, onGroups }: { group: FoodGro
                 <Pressable key={f.id} accessibilityRole="button" accessibilityState={{ selected: f.id === food.id }} onPress={() => onSwitch(f)}
                   style={{ minHeight: 56, paddingVertical: 8, justifyContent: 'center', paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: color.border }}>
                   <Text style={{ fontSize: font.body, fontWeight: f.id === food.id ? '800' : '500', color: color.text }}>{names.food(f)}</Text>
-                  <Text style={{ fontSize: font.body * 0.85, color: color.muted }}>{f.sub}</Text>
+                  <Text style={{ fontSize: font.body * 0.85, color: color.muted }}>{names.sub(f.sub)}</Text>
                 </Pressable>
               ))}
             </ScrollView>

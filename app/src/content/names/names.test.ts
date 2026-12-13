@@ -3,7 +3,11 @@ import { CONDITION_LIST } from '../conditionList';
 import { FOODS } from '../foods';
 import { MED_LIST } from '../medList';
 import { searchFoodNames } from '../../lib/foodSearch';
-import { localName, NAME_TABLES, OFFICIAL_IDS, withLocalSearch, type NameKind } from './index';
+import { MED_GROUPS } from '../medList';
+import { DOMAIN_NAMES, MED_GROUP_NAMES, SUB_NAMES } from './groupNames';
+import { TRACK_NAMES } from './trackNames';
+import { DOMAINS } from '../conditionList';
+import { localDomain, localSub, localTrack, localName, NAME_TABLES, OFFICIAL_IDS, withLocalSearch, type NameKind } from './index';
 
 const ids: Record<NameKind, string[]> = { food: FOODS.map((f) => f.id), condition: CONDITION_LIST.map((c) => c.id), medicine: MED_LIST.map((m) => m.med_id) };
 
@@ -47,5 +51,26 @@ describe('translated names', () => {
     expect(searchFoodNames(withLocalSearch(FOODS, 'fr') as typeof FOODS, 'roquette').map((f) => f.name)).toContain('Arugula');
     expect(searchFoodNames(withLocalSearch(FOODS, 'es') as typeof FOODS, 'rucula').map((f) => f.name)).toContain('Arugula');
     expect(searchFoodNames(withLocalSearch(FOODS, 'he') as typeof FOODS, 'ארוגולה').map((f) => f.name)).toContain('Arugula');
+  });
+});
+
+describe('tracking prompts, domains and food sub-groups', () => {
+  const prompts = [...new Set(CONDITION_LIST.flatMap((c) => c.track))];
+  const subs = [...new Set(FOODS.map((f) => f.sub))];
+  const domains = [...DOMAINS];
+  for (const lang of ['fr', 'es', 'he'] as const) {
+    const col = { fr: 0, es: 1, he: 2 }[lang];
+    it(`${lang}: every tracking prompt, domain and sub-group has a draft translation`, () => {
+      const blank = (tbl: Record<string, readonly string[]>, keys: string[]) => keys.filter((k) => !tbl[k]?.[col]?.trim());
+      expect(blank(TRACK_NAMES, prompts)).toEqual([]);
+      expect(blank(DOMAIN_NAMES, domains)).toEqual([]);
+      expect(blank(SUB_NAMES, subs)).toEqual([]);
+      expect(blank(MED_GROUP_NAMES, [...MED_GROUPS])).toEqual([]);
+    });
+  }
+  it('English and unknown text stay as they are', () => {
+    expect(localTrack('Salt in your food', 'en')).toBe('Salt in your food');
+    expect(localTrack('Salt in your food', 'he')).toBe('מלח באוכל שלך');
+    expect(localTrack('Not a real prompt', 'he')).toBe('Not a real prompt');
   });
 });

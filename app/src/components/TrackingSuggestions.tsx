@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 import { BigButton, Body, H2, Panel, SectionHeader } from '@/components/ui';
 import { conditionById, isWeightPrompt } from '@/content/conditionList';
 import { useI18n } from '@/i18n/I18nProvider';
+import { useNames } from '@/i18n/useNames';
 import { loadMyConditionIds } from '@/lib/userConditions';
 import { font, useColors } from '@/theme/tokens';
 
@@ -14,6 +15,7 @@ const isBuiltPrompt = (t: string) => /blood pressure/i.test(t) || isWeightPrompt
 export function TrackingSuggestions() {
   const color = useColors();
   const { t } = useI18n();
+  const names = useNames();
   const [ids, setIds] = useState<string[] | null | undefined>(undefined);
   useFocusEffect(useCallback(() => { let alive = true; void loadMyConditionIds().then((v) => { if (alive) setIds(v); }); return () => { alive = false; }; }, []));
 
@@ -31,12 +33,12 @@ export function TrackingSuggestions() {
         <>
           {chosen.map((c) => c && (
             <Panel key={c.id}>
-              <SectionHeader icon="📋" accent="indigo">{c.name}</SectionHeader>
+              <SectionHeader icon="📋" accent="indigo">{names.condition(c.id, c.name)}</SectionHeader>
               <Body>{t('sugg.things')}</Body>
               {c.track.map((item) => (
                 <View key={item} style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
                   <Text accessible={false} style={{ fontSize: font.body, color: color.muted }}>•</Text>
-                  <Text style={{ flex: 1, fontSize: font.body, lineHeight: 26, color: color.text }}>{item}{isBuiltPrompt(item) ? '' : t('sugg.soon')}</Text>
+                  <Text style={{ flex: 1, fontSize: font.body, lineHeight: 26, color: color.text }}>{names.track(item)}{isBuiltPrompt(item) ? '' : t('sugg.soon')}</Text>
                 </View>
               ))}
               {c.bp ? <BigButton variant="secondary" label={t('sugg.openBp')} onPress={() => router.push('/feature/blood-pressure')} /> : null}

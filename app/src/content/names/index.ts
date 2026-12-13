@@ -37,3 +37,20 @@ export function withLocalSearch(foods: readonly Food[], lang: Lang): readonly Fo
     return n === f.name ? f : { ...f, local: n };
   });
 }
+
+import { DOMAIN_NAMES, MED_GROUP_NAMES, SUB_NAMES } from './groupNames';
+import { TRACK_NAMES } from './trackNames';
+
+const byText = (table: Record<string, Tr>, english: string, lang: Lang): string => {
+  if (lang === 'en') return english;
+  const v = table[english]?.[COL[lang]]?.trim();
+  return v ? v : english;
+};
+/** Tracking prompt ("Salt in your food") in the chosen language; English when missing. */
+export const localTrack = (english: string, lang: Lang) => byText(TRACK_NAMES, english, lang);
+/** Condition domain ("Respiratory & Allergic") in the chosen language; English when missing. */
+export const localDomain = (english: string, lang: Lang) => byText(DOMAIN_NAMES, english, lang);
+/** Food sub-group ("Berries") in the chosen language; English when missing. */
+export const localSub = (english: string, lang: Lang) => byText(SUB_NAMES, english, lang);
+/** Medicine group heading in the chosen language; English when missing. */
+export const localMedGroup = (english: string, lang: Lang) => byText(MED_GROUP_NAMES, english, lang);

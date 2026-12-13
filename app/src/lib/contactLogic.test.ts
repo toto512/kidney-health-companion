@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canAddMore, displayPhone, MAX_CONTACTS, normalizePhone, relationshipLabel, telHref, validateContact } from './contactLogic';
+import { canAddMore, displayPhone, MAX_CONTACTS, MAX_NUMBERS, normalizePhone, phoneKindLabel, phonesOf, relationshipLabel, telHref, validateContact } from './contactLogic';
 
 describe('normalizePhone', () => {
   it('CA and US 10 digits and 11 digits with 1', () => {
@@ -31,7 +31,7 @@ describe('normalizePhone', () => {
 describe('validateContact', () => {
   it('accepts and trims', () => {
     const r = validateContact({ name: '  Test   Person ', relationship: 'child', phone: '613-555-0123' }, 'CA');
-    expect(r).toEqual({ ok: true, value: { name: 'Test Person', relationship: 'child', phone: '+16135550123' } });
+    expect(r).toEqual({ ok: true, value: { name: 'Test Person', relationship: 'child', phone: '+16135550123', kind: 'mobile', more: [] } });
   });
   it('rejects empty or long name, unknown relationship, bad phone', () => {
     expect(validateContact({ name: ' ', relationship: 'child', phone: '+16135550123' }, 'CA').ok).toBe(false);
@@ -57,7 +57,51 @@ describe('display and limits', () => {
 describe('11 digit North American number typed with the +1 wheel', () => {
   it('does not double the leading 1', () => {
     expect(validateContact({ name: 'Test', relationship: 'friend', phone: '1 514 555 0123', region: 'CA' }, 'CA'))
-      .toEqual({ ok: true, value: { name: 'Test', relationship: 'friend', phone: '+15145550123' } });
+      .toEqual({ ok: true, value: { name: 'Test', relationship: 'friend', phone: '+15145550123', kind: 'mobile', more: [] } });
     expect(telHref('+15145550123')).toBe('tel:+15145550123');
+  });
+});
+
+describe('several numbers per person', () => {
+  const base = { name: 'Test', relationship: 'child', phone: '613 555 0100', region: 'CA' };
+  it('keeps the first number and kind, and the others in order', () => {
+    const r = validateContact({ ...base, kind: 'home', more: [{ kind: 'business', phone: '613 555 0101', region: 'CA' }, { kind: 'mobile', phone: '7700 900123', region: 'GB' }] }, 'CA');
+    expect(r).toEqual({ ok: true, value: { name: 'Test', relationship: 'child', phone: '+16135550100', kind: 'home', more: [{ kind: 'business', phone: '+16135550101' }, { kind: 'mobile', phone: '+447700900123' }] } });
+  });
+  it('a missing kind on the first number is Mobile', () => {
+    const r = validateContact(base, 'CA');
+    expect(r.ok && r.value.kind).toBe('mobile');
+  });
+  it('rejects an unknown kind, a bad extra number and the same number twice', () => {
+    expect(validateContact({ ...base, kind: 'work' }, 'CA')).toEqual({ ok: false, error: 'Choose Mobile, Home or Business for each number.' });
+    expect(validateContact({ ...base, more: [{ kind: 'home', phone: 'abc', region: 'CA' }] }, 'CA').ok).toBe(false);
+    expect(validateContact({ ...base, more: [{ kind: 'home', phone: '(613) 555-0100', region: 'CA' }] }, 'CA')).toEqual({ ok: false, error: 'The same number is listed twice. Remove one.' });
+  });
+  it('allows 5 numbers and refuses 6', () => {
+    const more = (n: number) => Array.from({ length: n }, (_, i) => ({ kind: 'home', phone: `613 555 010${i + 1}`, region: 'CA' }));
+    expect(MAX_NUMBERS).toBe(5);
+    expect(validateContact({ ...base, more: more(4) }, 'CA').ok).toBe(true);
+    expect(validateContact({ ...base, more: more(5) }, 'CA')).toEqual({ ok: false, error: 'You can save up to 5 numbers for one person.' });
+  });
+  it('labels', () => { expect(phoneKindLabel('home')).toBe('Home'); expect(phoneKindLabel('business')).toBe('Business'); expect(phoneKindLabel('zzz')).toBe('Mobile'); });
+});
+
+describe('phonesOf (reading saved rows)', () => {
+  it('an older single number is Mobile', () => {
+    expect(phonesOf({ phone: '+16135550100' })).toEqual([{ kind: 'mobile', phone: '+16135550100' }]);
+    expect(phonesOf({ phone: '+16135550100', phone_kind: null, more_phones: null })).toEqual([{ kind: 'mobile', phone: '+16135550100' }]);
+  });
+  it('first number then the extras', () => {
+    expect(phonesOf({ phone: '+16135550100', phone_kind: 'home', more_phones: [{ kind: 'business', phone: '+16135550101' }] }))
+      .toEqual([{ kind: 'home', phone: '+16135550100' }, { kind: 'business', phone: '+16135550101' }]);
+  });
+  it('drops bad entries and unknown kinds become Mobile', () => {
+    expect(phonesOf({ phone: '+16135550100', phone_kind: 'work', more_phones: [{ kind: 'home', phone: 'nope' }, 'x', { kind: 'zzz', phone: '+16135550102' }] }))
+      .toEqual([{ kind: 'mobile', phone: '+16135550100' }, { kind: 'mobile', phone: '+16135550102' }]);
+  });
+  it('reads a device copy that already has a phones list, and never more than 5', () => {
+    const copy = { phones: Array.from({ length: 7 }, (_, i) => ({ kind: 'home', phone: `+1613555010${i}` })) };
+    expect(phonesOf(copy)).toHaveLength(5);
+    expect(phonesOf({ phones: [] })).toEqual([]);
   });
 });

@@ -67,6 +67,9 @@ describe('validation messages are all translatable', () => {
       validateContact({ name: 'A', relationship: '', phone: '+16135550123' }, 'CA'),
       validateContact({ name: 'A', relationship: 'doctor', phone: 'x' }, 'CA'),
       validateContact({ name: 'A'.repeat(61), relationship: 'doctor', phone: '+16135550123' }, 'CA'),
+      validateContact({ name: 'A', relationship: 'doctor', phone: '+16135550123', kind: 'work' }, 'CA'),
+      validateContact({ name: 'A', relationship: 'doctor', phone: '+16135550123', more: [{ kind: 'home', phone: '+16135550123' }] }, 'CA'),
+      validateContact({ name: 'A', relationship: 'doctor', phone: '+16135550123', more: Array.from({ length: 5 }, (_, i) => ({ kind: 'home', phone: `+1613555010${i}` })) }, 'CA'),
       parseProfile({ name: '', dob: '', sex: '', height: '', weight: '', country: '' }, new Date()),
       parseProfile({ name: '', dob: 'x', sex: '', height: '', weight: '', country: 'CA' }, new Date()),
       parseProfile({ name: '', dob: '1950-03-27', sex: '', height: '', weight: '', country: 'CA' }, new Date()),
@@ -125,7 +128,7 @@ describe('calendarDate', () => {
 // A string identical to English is either a real match (a name, unit or pattern with no words) or a forgotten translation. New identical strings fail here until a person checks them and adds the key below.
 describe('no forgotten translations', () => {
   const SAME_OK: Record<string, string[]> = {
-    fr: ['emergency.ambulance', 'text.normal', 'rel.parent', 'upload.photo', 'lab.t.potassium', 'lab.t.sodium', 'lab.t.hba1c', 'food.n.sodiumMg', 'food.n.potassiumMg', 'food.unit.mg', 'food.unit.g', 'myday.summary', 'appt.dateLabel', 'appt.minute', 'calapp.google', 'calapp.outlook', 'calapp.apple', 'plate.scan.foodsIn', 'plate.scan.weight', 'food.n.energyKcal', 'food.unit.kcal'],
+    fr: ['emergency.ambulance', 'text.normal', 'rel.parent', 'upload.photo', 'lab.t.potassium', 'lab.t.sodium', 'lab.t.hba1c', 'food.n.sodiumMg', 'food.n.potassiumMg', 'food.unit.mg', 'food.unit.g', 'myday.summary', 'appt.dateLabel', 'appt.minute', 'calapp.google', 'calapp.outlook', 'calapp.apple', 'plate.scan.foodsIn', 'plate.scan.weight', 'food.n.energyKcal', 'food.unit.kcal', 'people.kind.mobile'],
     es: ['text.normal', 'lab.t.urea', 'lab.t.hba1c', 'food.unit.mg', 'food.unit.g', 'myday.summary', 'calapp.google', 'calapp.outlook', 'calapp.apple', 'plate.scan.foodsIn', 'plate.scan.weight', 'food.unit.kcal', 'weight.picked'],
     he: ['lab.t.egfr', 'lab.t.hba1c', 'myday.summary', 'calapp.google', 'calapp.outlook', 'calapp.apple', 'plate.scan.foodsIn', 'weight.picked'],
   };

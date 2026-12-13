@@ -40,3 +40,12 @@ export function codeProblem(e: AuthErr): CodeProblem {
   return 'bad'; // otp_expired, invalid token, unknown email: all read "check the newest email"
 }
 export const codeKey: Record<CodeProblem, Key> = { bad: 'reset.badCode', limit: 'auth.errTooMany', network: 'auth.errNetwork' };
+
+// Sending (or re-sending) an email: rate limit, no network, or anything else the mail server refused.
+export type SendProblem = 'limit' | 'network' | 'send';
+export function sendProblem(e: AuthErr): SendProblem {
+  if (e?.status === 429 || /rate.?limit/i.test(text(e))) return 'limit';
+  if (isNetwork(e)) return 'network';
+  return 'send';
+}
+export const sendKey: Record<SendProblem, Key> = { limit: 'reset.errLimit', network: 'auth.errNetwork', send: 'reset.errSend' };

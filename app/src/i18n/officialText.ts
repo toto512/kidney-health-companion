@@ -8,6 +8,10 @@
 import type { Lang } from './core';
 import { HE_TEXT } from '../content/official/he';
 import { HE_PUBLISHERS } from '../content/official/hePublishers';
+import { FR_TEXT } from '../content/official/fr';
+import { FR_PUBLISHERS } from '../content/official/frPublishers';
+import { ES_TEXT } from '../content/official/es';
+import { ES_PUBLISHERS } from '../content/official/esPublishers';
 
 /** 32-bit FNV-1a of the NFC text, 8 hex digits. Lookup key only, not security. */
 export function textKey(s: string): string {
@@ -20,9 +24,9 @@ export function textKey(s: string): string {
   return h.toString(16).padStart(8, '0');
 }
 
-/** Translated text tables by language. French and Spanish start empty: add `src/content/official/fr.ts` or `es.ts` entries with the same keys. */
-export const TEXT_TABLES: Record<Lang, Record<string, string>> = { en: {}, fr: {}, es: {}, he: HE_TEXT };
-export const PUBLISHER_TABLES: Record<Lang, Record<string, string>> = { en: {}, fr: {}, es: {}, he: HE_PUBLISHERS };
+/** Translated text tables by language (all Claude drafts, no native review yet). Keys are textKey(English). */
+export const TEXT_TABLES: Record<Lang, Record<string, string>> = { en: {}, fr: FR_TEXT, es: ES_TEXT, he: HE_TEXT };
+export const PUBLISHER_TABLES: Record<Lang, Record<string, string>> = { en: {}, fr: FR_PUBLISHERS, es: ES_PUBLISHERS, he: HE_PUBLISHERS };
 
 /** The unofficial translation of an official English text, or null when there is none (or the language is English). */
 export function unofficialTranslation(en: string, lang: Lang): string | null {

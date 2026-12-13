@@ -5,6 +5,10 @@ import * as T from '../content/conditionTiles';
 import { REFERENCE, SOURCES } from '../content/reference';
 import { HE_TEXT } from '../content/official/he';
 import { HE_PUBLISHERS } from '../content/official/hePublishers';
+import { FR_TEXT } from '../content/official/fr';
+import { FR_PUBLISHERS } from '../content/official/frPublishers';
+import { ES_TEXT } from '../content/official/es';
+import { ES_PUBLISHERS } from '../content/official/esPublishers';
 import { isoDateText, pageDateText, publisherName, textKey, titleText, unofficialTranslation } from './officialText';
 
 // Every official English text the app can show: quotes (with the ':' a list adds), row titles, food names on lists.
@@ -69,12 +73,47 @@ describe('English is never changed', () => {
   it('a translation never equals an official English quote by accident (it is a different text)', () => {
     for (const q of C.quotes) { const tr = unofficialTranslation(q, 'he'); if (tr) expect(tr).not.toBe(q); }
   });
-  it('French and Spanish have no entries yet and fall back to English without error', () => {
-    for (const s of everyText.slice(0, 50)) {
-      expect(unofficialTranslation(s, 'fr')).toBeNull();
-      expect(titleText(s, 'es')).toBe(s);
+});
+
+describe.each([
+  ['fr', FR_TEXT, FR_PUBLISHERS],
+  ['es', ES_TEXT, ES_PUBLISHERS],
+] as const)('%s official text translation tables', (lang, TEXT, PUBS) => {
+  it('every official quote, title and listed food has a draft translation', () => {
+    expect(everyText.filter((s) => !unofficialTranslation(s, lang))).toEqual([]);
+  });
+  it('no entry is orphaned (its English text no longer exists)', () => {
+    const live = new Set(everyText.map(textKey));
+    expect(Object.keys(TEXT).filter((k) => !live.has(k))).toEqual([]);
+  });
+  it('entries are trimmed, non-empty and contain no Hebrew letters', () => {
+    for (const v of Object.values(TEXT)) { expect(v.trim()).toBe(v); expect(v.length).toBeGreaterThan(0); expect(/[֐-׿]/.test(v)).toBe(false); }
+  });
+  it('a translated quote is never identical to its English quote, except short lab terms', () => {
+    for (const q of C.quotes) { const tr = unofficialTranslation(q, lang); if (tr && tr === q) expect(q.length, q).toBeLessThan(40); }
+  });
+  it('numbers in each quote are kept exactly (no number added, dropped or changed)', () => {
+    const nums = (s: string) => (s.match(/\d+(?:[.,]\d+)?/g) ?? []).map((n) => n.replace(',', '.')).sort();
+    const bad: string[] = [];
+    for (const q of [...C.quotes, ...C.titles]) {
+      const tr = unofficialTranslation(q, lang);
+      if (tr && nums(tr).join() !== nums(q).join()) bad.push(q);
     }
-    for (const p of C.publishers) expect(publisherName(p, 'fr')).toBe(p);
+    expect(bad).toEqual([]);
+  });
+  it('every source name has a translated name that keeps the English acronym or name', () => {
+    for (const p of C.publishers) {
+      const t = PUBS[p];
+      expect(t, p).toBeTruthy();
+      expect(t.includes(p.split(' ')[0].replace(/[(),]/g, '')) || /Canada|Israel/.test(p), p).toBe(true);
+      expect(publisherName(p, lang), p).toBe(t);
+    }
+    expect(Object.keys(PUBS).filter((k) => !C.publishers.has(k))).toEqual([]);
+  });
+  it('the English quote is untouched: lookup never changes the English text, and titles fall back to English', () => {
+    expect(titleText('This text has no translation at all 12345', lang)).toBe('This text has no translation at all 12345');
+    expect(unofficialTranslation('This text has no translation at all 12345', lang)).toBeNull();
+    expect(publisherName('Unknown publisher', lang)).toBe('Unknown publisher');
   });
 });
 

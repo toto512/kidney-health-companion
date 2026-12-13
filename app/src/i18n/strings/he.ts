@@ -502,6 +502,10 @@ export const he: Record<Key, string> = {
   "captcha.hint": "סמנו את התיבה כדי להמשיך",
   "captcha.failed": "הבדיקה לא נטענה. בדקו את החיבור לאינטרנט ונסו שוב.",
   "captcha.retry": "נסו שוב",
+  "gate.connecting": "מתחבר…",
+  "gate.offlineTitle": "אין חיבור לאינטרנט.",
+  "gate.offline": "אין אפשרות להגיע לשרת. בדקו את חיבור האינטרנט. הדף מנסה שוב מעצמו.",
+  "gate.retry": "נסו שוב",
   "auth.pickLanguage": "שפה",
 
   "ts.title": "התחברות בשני שלבים",

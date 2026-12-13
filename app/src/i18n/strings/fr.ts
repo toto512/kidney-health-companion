@@ -502,6 +502,10 @@ export const fr: Record<Key, string> = {
   "captcha.hint": "Cochez la case pour continuer",
   "captcha.failed": "La vérification n’a pas pu se charger. Vérifiez votre connexion internet, puis réessayez.",
   "captcha.retry": "Réessayer",
+  "gate.connecting": "Connexion…",
+  "gate.offlineTitle": "Pas de connexion internet.",
+  "gate.offline": "Impossible de joindre le serveur. Vérifiez votre connexion internet. Cette page réessaie toute seule.",
+  "gate.retry": "Réessayer",
   "auth.pickLanguage": "Langue",
 
   "ts.title": "Connexion en deux étapes",

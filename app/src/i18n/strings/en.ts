@@ -501,6 +501,10 @@ export const en = {
   "captcha.hint": "Tick the box to continue",
   "captcha.failed": "The check did not load. Check your internet, then try again.",
   "captcha.retry": "Try again",
+  "gate.connecting": "Connecting…",
+  "gate.offlineTitle": "No internet connection.",
+  "gate.offline": "Cannot reach the server. Check your internet connection. This page tries again by itself.",
+  "gate.retry": "Try again",
   "auth.pickLanguage": "Language",
 
   "ts.title": "Two-step sign-in",

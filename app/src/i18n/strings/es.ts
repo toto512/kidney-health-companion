@@ -502,6 +502,10 @@ export const es: Record<Key, string> = {
   "captcha.hint": "Marque la casilla para continuar",
   "captcha.failed": "No se pudo cargar la comprobación. Revise su conexión a internet y vuelva a intentarlo.",
   "captcha.retry": "Intentar de nuevo",
+  "gate.connecting": "Conectando…",
+  "gate.offlineTitle": "Sin conexión a internet.",
+  "gate.offline": "No se puede conectar con el servidor. Revise su conexión a internet. Esta página lo intenta de nuevo sola.",
+  "gate.retry": "Intentar de nuevo",
   "auth.pickLanguage": "Idioma",
 
   "ts.title": "Inicio de sesión en dos pasos",

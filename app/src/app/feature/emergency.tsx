@@ -6,6 +6,7 @@ import { EMERGENCY, emergencyView, LISTED_EMERGENCY } from '@/content/emergency'
 import { emergencyDialFor } from '@/content/emergencyDial';
 import { dialText } from '@/i18n/dialText';
 import { useI18n } from '@/i18n/I18nProvider';
+import { countryLabel } from '@/i18n/labels';
 import { COUNTRIES, Country, countryName } from '@/lib/profile';
 import { supabase } from '@/lib/supabase';
 import { font, useColors } from '@/theme/tokens';
@@ -55,7 +56,7 @@ function Entry({ calls, note, place, number, quote, lang, source, url, reviewed,
 
 // Sources for the emergency number: verbatim official quote, link, review date and our check date.
 export default function Emergency() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [country, setCountry] = useState<string | null | undefined>(undefined);
   // Reads the saved country every time the screen comes into view, so a country changed in the profile shows at once.
   useFocusEffect(useCallback(() => {
@@ -71,15 +72,15 @@ export default function Emergency() {
         <H1>{t('emergency.title')}</H1>
         {country === undefined ? <Body>{t('emergency.loading')}</Body> : null}
         {view.kind === 'none' ? (
-          <Panel><Body>{t('emergency.none', { country: countryName(country) })}</Body></Panel>
+          <Panel><Body>{t('emergency.none', { country: countryLabel(country ?? '', lang, countryName(country)) })}</Body></Panel>
         ) : null}
         {view.kind === 'listed' && country !== undefined ? (() => {
           const e = LISTED_EMERGENCY[view.code];
-          return <Entry calls={view.code} note={e.coverage === 'main-towns' ? t('emergency.mainTownsOnly') : undefined} place={countryName(view.code)} number={e.number} quote={e.quote} lang={e.lang} source={e.source} url={e.url} reviewed={e.pageReviewed ?? t('emergency.noReviewDate')} checked={e.checkedOn} />;
+          return <Entry calls={view.code} note={e.coverage === 'main-towns' ? t('emergency.mainTownsOnly') : undefined} place={countryLabel(view.code, lang, countryName(view.code))} number={e.number} quote={e.quote} lang={e.lang} source={e.source} url={e.url} reviewed={e.pageReviewed ?? t('emergency.noReviewDate')} checked={e.checkedOn} />;
         })() : null}
         {shown.map((c) => {
           const e = EMERGENCY[c];
-          return <Entry key={c} calls={view.kind === 'supported' ? c : undefined} place={COUNTRIES.find((x) => x.code === c)?.label ?? c} number={e.number} quote={e.quote} source={e.source} url={e.url} reviewed={e.pageReviewed ? t('emergency.reviewed', { date: e.pageReviewed }) : t('emergency.noReviewDate')} checked={e.checkedOn} />;
+          return <Entry key={c} calls={view.kind === 'supported' ? c : undefined} place={countryLabel(c, lang, COUNTRIES.find((x) => x.code === c)?.label ?? c)} number={e.number} quote={e.quote} source={e.source} url={e.url} reviewed={e.pageReviewed ? t('emergency.reviewed', { date: e.pageReviewed }) : t('emergency.noReviewDate')} checked={e.checkedOn} />;
         })}
         <BigButton variant="secondary" label={t('emergency.back')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
         <DisclaimerFooter />

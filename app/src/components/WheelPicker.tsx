@@ -13,6 +13,7 @@ export function WheelPicker({ label, items, value, onChange, flex = 1 }: { label
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const index = indexOfValue(items, value);
   const lastIndex = useRef(index);
+  const placed = useRef(false); // long lists are not laid out when the first scroll runs, so place the wheel again once they are
 
   // Put the wheel on the current value at the start, and again when the value changes from outside (for example the day is pulled back when the month is shorter).
   useEffect(() => {
@@ -50,6 +51,7 @@ export function WheelPicker({ label, items, value, onChange, flex = 1 }: { label
         onAccessibilityAction={(e) => { if (e.nativeEvent.actionName === 'increment') go(1); else if (e.nativeEvent.actionName === 'decrement') go(-1); }}
         style={{ height: h * 3, overflow: 'hidden' }} {...webKeys}>
         <ScrollView ref={ref} showsVerticalScrollIndicator={false} snapToInterval={h} decelerationRate="fast" scrollEventThrottle={16} onScroll={onScroll} nestedScrollEnabled
+          contentOffset={{ x: 0, y: offsetForIndex(index, h) }} onContentSizeChange={() => { if (!placed.current) { placed.current = true; ref.current?.scrollTo({ y: offsetForIndex(index, h), animated: false }); } }}
           contentContainerStyle={{ paddingVertical: h }}>
           {items.map((it, i) => (
             <Pressable key={it.value} accessible={false} importantForAccessibility="no" onPress={() => go(i - index)} style={{ height: h, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}>

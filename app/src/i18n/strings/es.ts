@@ -163,6 +163,8 @@ export const es: Record<Key, string> = {
   "people.nameOf": "{role}: nombre",
   "people.phone": "Número de teléfono",
   "people.code": "Código de país",
+  "people.codeScroll": "O desplácese para elegir el país",
+  "people.errCode": "Ese código de país no existe. Escriba un código como 1 o 33, o desplácese para elegir.",
   "people.willCall": "Este número se guardará como {phone}",
   "people.phoneEx": "Por ejemplo 613 555 0123",
   "people.save": "Guardar",

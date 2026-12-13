@@ -50,3 +50,13 @@ export function splitPhone(e164: string, profileCountry?: string | null): { regi
   }
   return null;
 }
+
+// What the wheel should show when a person types a code. null means no country uses it.
+// Keeps the current region when it already has that code, then the profile country, then the code's main region.
+export function regionForCode(code: string, current: string, profileCountry?: string | null): string | null {
+  const c = code.replace(/\D/g, '');
+  if (!c || !MAIN_REGION[c]) return null;
+  if (CALLING_CODES[current] === c) return current;
+  if (profileCountry && CALLING_CODES[profileCountry] === c) return profileCountry;
+  return CALLING_CODES[MAIN_REGION[c]] === c ? MAIN_REGION[c] : null;
+}

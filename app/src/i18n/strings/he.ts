@@ -163,6 +163,8 @@ export const he: Record<Key, string> = {
   "people.nameOf": "{role}: שם",
   "people.phone": "מספר טלפון",
   "people.code": "קידומת מדינה",
+  "people.codeScroll": "או גללו כדי לבחור מדינה",
+  "people.errCode": "קידומת המדינה הזו אינה קיימת. הקלידו קידומת כמו 1 או 33, או גללו כדי לבחור.",
   "people.willCall": "המספר יישמר כך: {phone}",
   "people.phoneEx": "למשל 613 555 0123",
   "people.save": "שמירה",

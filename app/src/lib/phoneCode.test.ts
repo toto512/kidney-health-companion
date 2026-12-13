@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CALLING_CODES } from '../content/callingCodes';
 import { WORLD_COUNTRIES } from '../content/countries';
 import { validateContact } from './contactLogic';
-import { buildPhone, codeEntries, defaultRegion, splitPhone } from './phoneCode';
+import { buildPhone, codeEntries, defaultRegion, regionForCode, splitPhone } from './phoneCode';
 
 describe('calling code data', () => {
   it('US and Canada are +1, other regions have their own code', () => {
@@ -82,5 +82,23 @@ describe('validateContact with a wheel region', () => {
   it('without a region keeps the old rule', () => {
     const r = validateContact({ name: 'Ann', relationship: 'friend', phone: '613 555 0123' }, 'CA');
     expect(r.ok && r.value.phone).toBe('+16135550123');
+  });
+});
+
+describe('regionForCode', () => {
+  it('finds the region for a typed code', () => {
+    expect(regionForCode('33', 'CA')).toBe('FR');
+    expect(regionForCode('972', 'CA')).toBe('IL');
+    expect(regionForCode('+44', 'CA')).toBe('GB');
+  });
+  it('keeps the current region or the profile country when they share the code', () => {
+    expect(regionForCode('1', 'US')).toBe('US');
+    expect(regionForCode('1', 'FR', 'CA')).toBe('CA');
+    expect(regionForCode('1', 'FR')).toBe('US');
+  });
+  it('null for a code nobody uses or nothing typed', () => {
+    expect(regionForCode('999', 'CA')).toBeNull();
+    expect(regionForCode('', 'CA')).toBeNull();
+    expect(regionForCode('0', 'CA')).toBeNull();
   });
 });

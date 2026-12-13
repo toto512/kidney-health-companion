@@ -29,3 +29,12 @@ describe('codeProblem', () => {
     expect(codeProblem({ status: 0 })).toBe('network');
   });
 });
+
+describe('sendProblem', () => {
+  it('maps limit, network and other', async () => {
+    const { sendProblem } = await import('./authErrors');
+    expect(sendProblem({ status: 429 })).toBe('limit');
+    expect(sendProblem({ status: 0 })).toBe('network');
+    expect(sendProblem({ status: 500, message: 'smtp' })).toBe('send');
+  });
+});

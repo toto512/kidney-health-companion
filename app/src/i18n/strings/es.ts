@@ -162,6 +162,8 @@ export const es: Record<Key, string> = {
   "people.chooseList": "Elija de la lista",
   "people.nameOf": "{role}: nombre",
   "people.phone": "Número de teléfono",
+  "people.code": "Código de país",
+  "people.willCall": "Este número se guardará como {phone}",
   "people.phoneEx": "Por ejemplo 613 555 0123",
   "people.save": "Guardar",
   "people.saving": "Guardando.",

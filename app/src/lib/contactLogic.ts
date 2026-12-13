@@ -1,4 +1,5 @@
 // Pure rules for "My people" emergency contacts. No react-native imports so vitest can run it.
+import { buildPhone } from './phoneCode';
 export const MAX_CONTACTS = 5;
 
 export const RELATIONSHIPS = [
@@ -39,7 +40,8 @@ export function normalizePhone(raw: string, countryCode: string | null | undefin
   return null;
 }
 
-export type ContactInput = { name: string; relationship: string; phone: string };
+// `region` is the country on the code wheel. When set, the phone is read as a national number for that code.
+export type ContactInput = { name: string; relationship: string; phone: string; region?: string };
 export type ContactValid = { name: string; relationship: Relationship; phone: string };
 export function validateContact(i: ContactInput, countryCode: string | null | undefined): { ok: true; value: ContactValid } | { ok: false; error: string } {
   const name = i.name.trim().replace(/\s+/g, ' ');
@@ -47,7 +49,7 @@ export function validateContact(i: ContactInput, countryCode: string | null | un
   if (name.length > 60) return { ok: false, error: 'Use 60 letters or fewer for the name.' };
   const rel = RELATIONSHIPS.find((r) => r.value === i.relationship);
   if (!rel) return { ok: false, error: 'Choose who they are to you.' };
-  const phone = normalizePhone(i.phone, countryCode);
+  const phone = i.region ? buildPhone(i.phone, i.region) : normalizePhone(i.phone, countryCode);
   if (!phone) return { ok: false, error: 'Check the phone number. Include the area code, or start with + and the country code.' };
   return { ok: true, value: { name, relationship: rel.value, phone } };
 }

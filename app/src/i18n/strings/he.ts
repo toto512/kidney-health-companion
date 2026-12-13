@@ -162,6 +162,8 @@ export const he: Record<Key, string> = {
   "people.chooseList": "בחרו מהרשימה",
   "people.nameOf": "{role}: שם",
   "people.phone": "מספר טלפון",
+  "people.code": "קידומת מדינה",
+  "people.willCall": "המספר יישמר כך: {phone}",
   "people.phoneEx": "למשל 613 555 0123",
   "people.save": "שמירה",
   "people.saving": "שומר.",

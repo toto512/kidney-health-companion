@@ -161,6 +161,8 @@ export const en = {
   "people.chooseList": "Choose from the list",
   "people.nameOf": "{role}: name",
   "people.phone": "Phone number",
+  "people.code": "Country code",
+  "people.willCall": "This number will be saved as {phone}",
   "people.phoneEx": "For example 613 555 0123",
   "people.save": "Save",
   "people.saving": "Saving.",

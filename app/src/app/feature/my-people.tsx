@@ -1,23 +1,27 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import { useCallback, useMemo, useState } from 'react';
+import { ScrollView, Switch, Text, View } from 'react-native';
 import { ContactRow } from '@/components/ContactRow';
 import { Select } from '@/components/Select';
+import { WheelPicker } from '@/components/WheelPicker';
 import { BigButton, Body, DisclaimerFooter, Field, H1, H2, Panel, Screen } from '@/components/ui';
 import { canAddMore, displayPhone, MAX_CONTACTS, RELATIONSHIPS, Relationship, relationshipLabel, validateContact } from '@/lib/contactLogic';
 import { addContact, Contact, deleteContact, deviceCopyOn, loadContacts, setDeviceCopy, updateContact } from '@/lib/emergencyContacts';
 import { useAuth } from '@/lib/auth';
-import { relLabel, trError } from '@/i18n/labels';
+import { codeEntries, buildPhone, defaultRegion, splitPhone } from '@/lib/phoneCode';
+import { CALLING_CODES } from '@/content/callingCodes';
+import { countryName } from '@/lib/profile';
+import { countryLabel, relLabel, trError } from '@/i18n/labels';
 import { useI18n } from '@/i18n/I18nProvider';
 import { supabase } from '@/lib/supabase';
 import { font, useColors } from '@/theme/tokens';
 
-type Form = { id: string | null; name: string; relationship: string; phone: string };
-const blank: Form = { id: null, name: '', relationship: '', phone: '' };
+type Form = { id: string | null; name: string; relationship: string; phone: string; region: string };
+const blank: Form = { id: null, name: '', relationship: '', phone: '', region: 'CA' };
 
 // Personal emergency contacts: up to 5, edit or replace any time. `first=1` is the step after the first profile save, with Skip.
 export default function MyPeople() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const rel = (v: string) => relLabel(t, v, relationshipLabel(v));
   const { first } = useLocalSearchParams<{ first?: string }>();
   const wizard = first === '1';
@@ -31,6 +35,11 @@ export default function MyPeople() {
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [copyOn, setCopyOn] = useState(false);
+  // Country code wheel: A to Z by country name in the app language. Wheel value is the row number.
+  const codes = useMemo(() => codeEntries((r) => countryLabel(r, lang, countryName(r)), lang), [lang]);
+  const codeItems = useMemo(() => codes.map((c, i) => ({ value: i, label: `+${c.code} ${c.name}` })), [codes]);
+  const codeIndex = form ? Math.max(0, codes.findIndex((c) => c.region === form.region)) : 0;
+  const shownPhone = form && form.phone.trim() ? buildPhone(form.phone, form.region) : null;
 
   const reload = useCallback(async () => {
     const l = await loadContacts();
@@ -101,7 +110,7 @@ export default function MyPeople() {
               </>
             ) : (
               <>
-                <BigButton variant="secondary" label={t('people.change', { name: c.name })} onPress={() => { setErr(''); setForm({ id: c.id, name: c.name, relationship: c.relationship, phone: c.phone }); }} />
+                <BigButton variant="secondary" label={t('people.change', { name: c.name })} onPress={() => { setErr(''); { const sp = splitPhone(c.phone, country); setForm({ id: c.id, name: c.name, relationship: c.relationship, phone: sp ? sp.national : c.phone, region: sp ? sp.region : defaultRegion(country) }); } }} />
                 <BigButton variant="secondary" label={t('people.remove', { name: c.name })} onPress={() => setConfirmDel(c.id)} />
               </>
             )}
@@ -116,7 +125,14 @@ export default function MyPeople() {
             {form.relationship ? (
               <>
                 <Field label={t('people.nameOf', { role: rel(form.relationship) })} value={form.name} onChangeText={(v) => { setForm({ ...form, name: v }); setErr(''); }} maxLength={60} autoCapitalize="words" />
-              <Field label={t('people.phone')} value={form.phone} onChangeText={(v) => { setForm({ ...form, phone: v }); setErr(''); }} keyboardType="phone-pad" autoComplete="off" maxLength={24} placeholder={t('people.phoneEx')} />
+                <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
+                  <WheelPicker label={t('people.code')} items={codeItems} value={codeIndex} flex={1.3}
+                    onChange={(v) => { setForm({ ...form, region: codes[v].region }); setErr(''); }} />
+                  <View style={{ flex: 1.5, minWidth: 0 }}>
+                    <Field label={t('people.phone')} value={form.phone} onChangeText={(v) => { setForm({ ...form, phone: v }); setErr(''); }} keyboardType="phone-pad" autoComplete="off" maxLength={24} placeholder={t('people.phoneEx')} />
+                  </View>
+                </View>
+                {shownPhone ? <Body>{t('people.willCall', { phone: displayPhone(shownPhone) })}</Body> : null}
                 <BigButton label={busy ? t('people.saving') : t('people.save')} disabled={busy} onPress={save} />
               </>
             ) : null}
@@ -124,7 +140,7 @@ export default function MyPeople() {
           </Panel>
         ) : null}
 
-        {!form && list && canAddMore(list.length) ? <BigButton label={list.length ? t('people.addAnother') : t('people.addPerson')} onPress={() => { setErr(''); setForm({ ...blank }); }} /> : null}
+        {!form && list && canAddMore(list.length) ? <BigButton label={list.length ? t('people.addAnother') : t('people.addPerson')} onPress={() => { setErr(''); setForm({ ...blank, region: defaultRegion(country) }); }} /> : null}
         {list && !canAddMore(list.length) && !form ? <Body>{t('people.full', { max: MAX_CONTACTS })}</Body> : null}
 
         <Panel>

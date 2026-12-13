@@ -5,6 +5,7 @@ import { mfaReady as isMfaReady, needsMfaCode } from './mfa';
 import { isProfileComplete } from './profile';
 import { isUnverifiedSocialUser } from './social';
 import { wasOffered } from './twoStepOffer';
+import { isRecoveryActive, setRecoveryActive } from './recoveryFlag';
 import { openedFromRecoveryLink, supabase } from './supabase';
 
 type Aal = 'aal1' | 'aal2' | null;
@@ -19,7 +20,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [aal, setAal] = useState<{ current: Aal; next: Aal }>({ current: null, next: null });
   const last = useRef(Date.now());
-  const [recovery, setRecovery] = useState(openedFromRecoveryLink);
+  // Backed by a module-level flag so a remount of this provider keeps the reset in progress (see recoveryFlag.ts).
+  const [recovery, setRecoveryState] = useState(() => openedFromRecoveryLink || isRecoveryActive());
+  const setRecovery = (v: boolean) => { setRecoveryActive(v); setRecoveryState(v); };
   const [profileComplete, setProfileComplete] = useState<boolean | null>(null);
 
   const refreshAal = async () => {
@@ -77,7 +80,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (sess && isUnverifiedSocialUser(sess.user)) { void supabase.auth.signOut({ scope: 'local' }); return; }
       setSession(sess);
       if (sess) void refreshAal();
-      else setAal({ current: null, next: null });
+      else { setAal({ current: null, next: null }); if (event === 'SIGNED_OUT') setRecovery(false); }
     });
     return () => sub.subscription.unsubscribe();
   }, []);

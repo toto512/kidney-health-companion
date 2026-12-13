@@ -9,7 +9,7 @@ import { displayPhone, relationshipLabel, telHref } from '@/lib/contactLogic';
 import type { Contact } from '@/lib/emergencyContacts';
 import { font, useColors } from '@/theme/tokens';
 
-// Press and hold this long to dial. A quick tap only shows a hint, so a bump or a shaky hand never starts a call.
+// Press and hold this long to dial. A quick tap opens the confirm screen instead, so a bump or a shaky hand never starts a call.
 export const HOLD_MS = 1500;
 
 // Name, role and number on the left (tap opens the confirm screen). A large blue Call button on the right (press and hold).
@@ -20,8 +20,9 @@ export function ContactRow({ c }: { c: Contact }) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const done = useRef(false);
   const [rowW, setRowW] = useState(0);
-  const [state, setState] = useState<'idle' | 'holding' | 'hint' | 'failed'>('idle');
+  const [state, setState] = useState<'idle' | 'holding' | 'failed'>('idle');
   const href = telHref(c.phone);
+  const confirmHref = { pathname: '/feature/call-contact', params: { id: c.id } } as const;
 
   const clear = () => { if (timer.current) { clearTimeout(timer.current); timer.current = null; } };
   useEffect(() => clear, []);
@@ -43,15 +44,11 @@ export function ContactRow({ c }: { c: Contact }) {
     if (done.current) return;
     fill.stopAnimation();
     fill.setValue(0);
-    setState('hint');
+    setState('idle');
   };
-  useEffect(() => {
-    if (state !== 'hint') return;
-    const h = setTimeout(() => setState('idle'), 3000);
-    return () => clearTimeout(h);
-  }, [state]);
+  // A quick tap never dials. It opens the confirm screen, which has the big Call now button, so a tap always does something.
+  const tap = () => { if (!done.current) router.push(confirmHref); };
 
-  const confirmHref = { pathname: '/feature/call-contact', params: { id: c.id } } as const;
   const callBg = color.primary;
   const phone = displayPhone(c.phone);
   const stacked = contactLayout(rowW, phone.length, font.body) === 'stacked';
@@ -65,13 +62,12 @@ export function ContactRow({ c }: { c: Contact }) {
           <Text numberOfLines={1} style={{ fontSize: font.body, fontWeight: '700', color: color.text }}>{ltrIsolate(phone.replace(/ /g, '\u00a0').replace(/-/g, '\u2011'))}</Text>
         </Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel={`${t('contact.call')} ${c.name}`} accessibilityHint={t('contact.holdA11y')}
-          onPressIn={start} onPressOut={stop} onAccessibilityTap={() => router.push(confirmHref)}
+          onPressIn={start} onPressOut={stop} onPress={tap} onAccessibilityTap={() => router.push(confirmHref)}
           style={{ width: stacked ? '100%' : CALL_BTN_W, minHeight: stacked ? 64 : 72, borderRadius: 16, overflow: 'hidden', backgroundColor: callBg, alignItems: 'center', justifyContent: 'center' }}>
           <Animated.View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: fill.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }), backgroundColor: color.text, opacity: 0.3 }} />
           <Text style={{ fontSize: font.label, fontWeight: '800', color: color.primaryText }}>{state === 'holding' ? t('contact.keepHolding') : t('contact.call')}</Text>
         </Pressable>
       </View>
-      {state === 'hint' ? <Text accessibilityLiveRegion="polite" style={{ fontSize: font.body, fontWeight: '700', color: color.text, marginTop: 6, textAlign: 'right' }}>{t('contact.holdHint')}</Text> : null}
       {state === 'failed' ? <Text accessibilityRole="alert" style={{ fontSize: font.body, fontWeight: '700', color: color.danger, marginTop: 6 }}>{t('contact.failed', { phone: displayPhone(c.phone) })}</Text> : null}
       {Platform.OS === 'web' && state === 'holding' ? <Text style={{ fontSize: font.body, color: color.muted, marginTop: 6 }}>{t('contact.webNote')}</Text> : null}
     </View>

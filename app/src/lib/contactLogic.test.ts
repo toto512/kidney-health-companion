@@ -53,3 +53,11 @@ describe('display and limits', () => {
   it('limit is 5', () => { expect(MAX_CONTACTS).toBe(5); expect(canAddMore(4)).toBe(true); expect(canAddMore(5)).toBe(false); });
   it('labels', () => { expect(relationshipLabel('nurse')).toBe('Nurse'); expect(relationshipLabel('zzz')).toBe('Someone else'); });
 });
+
+describe('11 digit North American number typed with the +1 wheel', () => {
+  it('does not double the leading 1', () => {
+    expect(validateContact({ name: 'Test', relationship: 'friend', phone: '1 514 555 0123', region: 'CA' }, 'CA'))
+      .toEqual({ ok: true, value: { name: 'Test', relationship: 'friend', phone: '+15145550123' } });
+    expect(telHref('+15145550123')).toBe('tel:+15145550123');
+  });
+});

@@ -44,7 +44,7 @@ export const en = {
   "contact.call": "Call",
   "contact.keepHolding": "Keep holding",
   "contact.holdHint": "Hold to call",
-  "contact.holdA11y": "Press and hold for one and a half seconds to call. Or open the person to confirm first.",
+  "contact.holdA11y": "Press and hold for one and a half seconds to call. Or tap to open a screen where you confirm first.",
   "contact.failed": "The call did not start. Dial {phone}.",
   "contact.webNote": "On a computer, this needs a calling app.",
 

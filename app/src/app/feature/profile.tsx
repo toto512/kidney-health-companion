@@ -10,6 +10,7 @@ import { useAuth } from '@/lib/auth';
 import { countryLabel } from '@/i18n/labels';
 import { sexLabel, stepLabel, trError } from '@/i18n/labels';
 import { useI18n } from '@/i18n/I18nProvider';
+import { LANGUAGES } from '@/i18n/core';
 import { cmToFeetInches, countryName, HeightUnit, isSupported, kgToLb, parseHeightCm, parseProfile, parseWeightKg, SEX_OPTIONS, WeightUnit } from '@/lib/profile';
 import { font, useColors } from '@/theme/tokens';
 import { supabase } from '@/lib/supabase';
@@ -20,7 +21,7 @@ const UNITS_KEY = 'profile.units';
 
 // Country decides which approved medicine list and official sources the app will use later.
 export default function Profile() {
-  const { t, lang } = useI18n();
+  const { t, lang, setLang } = useI18n();
   const [name, setName] = useState('');
   const [dob, setDob] = useState('');
   const [height, setHeight] = useState('');
@@ -108,6 +109,12 @@ export default function Profile() {
         <Field label={t('profile.nameOpt')} value={name} onChangeText={edit(setName)} maxLength={80} />
         <Select label={t('profile.sex')} value={sex} options={SEX_OPTIONS.map((o) => ({ value: o.value, label: sexLabel(t, o.value, o.label) }))} onChange={edit(setSex)} placeholder={t('profile.choose')} searchable={false} />
         <Field label={t('profile.dob')} value={dob} onChangeText={edit(setDob)} placeholder="1950-03-27" maxLength={10} />
+        </Panel>
+        <Panel>
+          <SectionHeader icon="🌐" accent="blue">{t('language.title')}</SectionHeader>
+          <Body>{t('language.intro')}</Body>
+          <UnitToggle label={t('language.title')} value={lang} options={LANGUAGES.map((l) => ({ value: l.code, label: l.native }))} onChange={(l) => { void setLang(l).catch(() => {}); }} />
+          {lang !== 'en' ? <Body>{t('language.review')}</Body> : null}
         </Panel>
         <Panel>
           <SectionHeader icon="📏" accent="teal">{t('profile.body')}</SectionHeader>

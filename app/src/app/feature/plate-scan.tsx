@@ -231,7 +231,7 @@ export default function PlateScanScreen() {
       <FoodIcon food={f} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={{ fontSize: font.label, fontWeight: '700', color: color.text }}>{names.food(f)}</Text>
-        <Text style={{ fontSize: font.body * 0.85, color: color.muted }}>{f.sub}</Text>
+        <Text style={{ fontSize: font.body * 0.85, color: color.muted }}>{names.sub(f.sub)}</Text>
       </View>
     </Pressable>
   );

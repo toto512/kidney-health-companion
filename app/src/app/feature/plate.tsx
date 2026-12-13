@@ -113,7 +113,7 @@ export default function PlateScreen() {
             onPress={() => { setItems(addItem(items, f.name)); setQ(''); }}
             style={{ minHeight: 64, justifyContent: 'center', paddingVertical: 8, paddingHorizontal: 14, borderRadius: 14, borderWidth: 2, borderColor: color.border, backgroundColor: color.surface }}>
             <Text style={{ fontSize: font.label, fontWeight: '700', color: color.text }}>{names.food(f)}</Text>
-            <Text style={{ fontSize: font.body * 0.85, color: color.muted }}>{f.sub}</Text>
+            <Text style={{ fontSize: font.body * 0.85, color: color.muted }}>{names.sub(f.sub)}</Text>
           </Pressable>
         ))}
         {items.length >= MAX_PLATE_ITEMS ? <Body>{t('plate.limit', { n: String(MAX_PLATE_ITEMS) })}</Body> : null}

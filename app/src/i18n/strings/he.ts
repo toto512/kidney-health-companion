@@ -977,4 +977,8 @@ export const he: Record<Key, string> = {
   "weight.needTwo": "הוסיפו לפחות 2 מדידות בטווח הזמן הזה כדי לראות את התרשים.",
   "weight.disclaimer": "התרשים מציג רק את המספרים שלכם. הרופא שלכם יגיד לכם מה מתאים לכם.",
   "sugg.openWeight": "פתיחת יומן המשקל",
+  "pw.short": "הוסיפו עוד {more} תווים ({have} מתוך {min})",
+  "pw.shortOne": "הוסיפו עוד תו אחד ({have} מתוך {min})",
+  "pw.ok": "הסיסמה ארוכה מספיק. אפשר להמשיך.",
+  "auth.emailHint": "הזינו אימייל כמו name@example.com",
 };

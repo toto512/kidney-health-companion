@@ -977,4 +977,8 @@ export const fr: Record<Key, string> = {
   "weight.needTwo": "Ajoutez au moins 2 poids dans cette période pour voir votre graphique.",
   "weight.disclaimer": "Ce graphique montre seulement vos nombres. Votre médecin vous dit ce qui vous convient.",
   "sugg.openWeight": "Ouvrir le suivi du poids",
+  "pw.short": "Ajoutez encore {more} caractères ({have} sur {min})",
+  "pw.shortOne": "Ajoutez encore 1 caractère ({have} sur {min})",
+  "pw.ok": "Le mot de passe est assez long. Vous pouvez continuer.",
+  "auth.emailHint": "Entrez un courriel comme nom@exemple.com",
 };

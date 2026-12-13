@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { SocialButtons } from '@/components/SocialButtons';
 import { Captcha, captchaEnabled, currentCaptchaToken, resetCaptcha } from '@/components/Captcha';
-import { AuthScreen, BigButton, Body, Field, TextLink } from '@/components/ui';
+import { AuthScreen, Body, Field, TextLink } from '@/components/ui';
+import { GuardedButton, HintLine, PasswordHint } from '@/components/FormHint';
+import { checkPassword, emailLooksValid } from '@/lib/passwordRules';
 import { useI18n } from '@/i18n/I18nProvider';
 import { siteUrl } from '@/lib/siteUrl';
 import { supabase } from '@/lib/supabase';
@@ -14,6 +16,11 @@ export default function SignUp() {
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [emailLeft, setEmailLeft] = useState(false);
+  const [tapped, setTapped] = useState(false);
+  const emailOk = emailLooksValid(email);
+  const pwOk = checkPassword(password).ok;
+  const needCaptcha = captchaEnabled && !captchaToken;
 
   async function submit() {
     setBusy(true); setMsg('');
@@ -25,11 +32,14 @@ export default function SignUp() {
 
   return (
     <AuthScreen title={t('auth.createTitle')} disclaimer>
-        <Field label={t('auth.email')} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
+        <Field label={t('auth.email')} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" onBlur={() => setEmailLeft(true)} />
+        {!emailOk && ((emailLeft && email.length > 0) || tapped) ? <HintLine kind="problem">{t('auth.emailHint')}</HintLine> : null}
         <Field label={t('auth.passwordMin')} value={password} onChangeText={setPassword} secureTextEntry autoComplete="new-password" />
+        <PasswordHint password={password} forceShow={tapped} />
         <Captcha onToken={setCaptchaToken} />
         {msg ? <Body>{msg}</Body> : null}
-        <BigButton label={busy ? t('auth.creating') : t('auth.createAccount')} onPress={submit} disabled={busy || !email || password.length < 12 || (captchaEnabled && !captchaToken)} />
+        {tapped && emailOk && pwOk && needCaptcha ? <HintLine kind="problem">{t('captcha.hint')}</HintLine> : null}
+        <GuardedButton label={busy ? t('auth.creating') : t('auth.createAccount')} onPress={submit} busy={busy} blocked={!emailOk || !pwOk || needCaptcha} onBlocked={() => setTapped(true)} />
         <SocialButtons verb="Sign up" />
         <TextLink href="/sign-in" label={t('auth.haveAccount')} />
     </AuthScreen>

@@ -9,8 +9,8 @@ import { isRecoveryActive, setRecoveryActive } from './recoveryFlag';
 import { openedFromRecoveryLink, supabase } from './supabase';
 
 type Aal = 'aal1' | 'aal2' | null;
-type Ctx = { session: Session | null; loading: boolean; aal: Aal; needsMfa: boolean; profileComplete: boolean | null; refreshProfile: () => Promise<boolean | null>; offered: boolean | null; setOffered: (v: boolean) => void; recovery: boolean; clearRecovery: () => void; refreshAal: () => Promise<void>; touch: () => void };
-const AuthCtx = createContext<Ctx>({ session: null, loading: true, aal: null, needsMfa: false, profileComplete: null, refreshProfile: async () => null, offered: null, setOffered: () => {}, recovery: false, clearRecovery: () => {}, refreshAal: async () => {}, touch: () => {} });
+type Ctx = { session: Session | null; loading: boolean; aal: Aal; needsMfa: boolean; profileComplete: boolean | null; refreshProfile: () => Promise<boolean | null>; offered: boolean | null; setOffered: (v: boolean) => void; recovery: boolean; clearRecovery: () => void; refreshAal: () => Promise<void>; retryBoot: () => Promise<void>; touch: () => void };
+const AuthCtx = createContext<Ctx>({ session: null, loading: true, aal: null, needsMfa: false, profileComplete: null, refreshProfile: async () => null, offered: null, setOffered: () => {}, recovery: false, clearRecovery: () => {}, refreshAal: async () => {}, retryBoot: async () => {}, touch: () => {} });
 export const useAuth = () => useContext(AuthCtx);
 
 const INACTIVITY_MINUTES = 15;
@@ -25,9 +25,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const setRecovery = (v: boolean) => { setRecoveryActive(v); setRecoveryState(v); };
   const [profileComplete, setProfileComplete] = useState<boolean | null>(null);
 
+  // Offline this returns no data (or throws); aal then stays null and the gate screen retries, instead of the app staying blank.
   const refreshAal = async () => {
-    const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-    setAal({ current: (data?.currentLevel as Aal) ?? null, next: (data?.nextLevel as Aal) ?? null });
+    try {
+      const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      setAal({ current: (data?.currentLevel as Aal) ?? null, next: (data?.nextLevel as Aal) ?? null });
+    } catch { /* offline: keep waiting, the gate retries */ }
   };
 
   // null means unknown (not signed in yet, or the profile could not be read), which never forces a redirect.
@@ -52,29 +55,46 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (mfaReady) void refreshProfile(); else setProfileComplete(null);
   }, [session?.user.id, aal.current, aal.next]);
 
-  useEffect(() => {
-    supabase.auth.getSession().then(async ({ data }) => {
+  // First check of the saved session. Always ends with loading=false, even if storage or the network throws,
+  // so the Sign in screen can never stay hidden behind a white page.
+  const booting = useRef(false);
+  const boot = async () => {
+    if (booting.current) return;
+    booting.current = true;
+    try {
+      const { data } = await supabase.auth.getSession();
       if (data.session) {
         // Server check: a deleted user or revoked session must not stay signed in locally.
-        const { error } = await supabase.auth.getUser();
+        let error: Awaited<ReturnType<typeof supabase.auth.getUser>>['error'] = null;
+        try { error = (await supabase.auth.getUser()).error; } catch { /* offline */ }
         if (error && (error.status === 401 || error.status === 403 || error.status === 404 || /user_not_found|jwt|session/i.test(`${(error as { code?: string }).code ?? ''} ${error.message}`))) {
           await supabase.auth.signOut({ scope: 'local' });
           setSession(null);
-          setLoading(false);
           return;
         }
       }
       if (data.session && isUnverifiedSocialUser(data.session.user)) {
         await supabase.auth.signOut({ scope: 'local' });
         setSession(null);
-        setLoading(false);
         return;
       }
       setSession(data.session);
       if (data.session) await refreshAal();
       else setRecovery(false); // an expired or already-used reset link gives no session, so do not keep waiting on the new-password step
+    } catch {
+      setSession(null); // storage unreadable: show Sign in rather than a blank page
+    } finally {
+      booting.current = false;
       setLoading(false);
-    });
+    }
+  };
+  // Called by the gate screen while it waits: finishes the first check, or reads the two-step level again.
+  const retryBoot = async () => {
+    if (loading) await boot(); else await refreshAal();
+  };
+
+  useEffect(() => {
+    void boot();
     const { data: sub } = supabase.auth.onAuthStateChange((event, sess) => {
       if (event === 'PASSWORD_RECOVERY') setRecovery(true);
       if (sess && isUnverifiedSocialUser(sess.user)) { void supabase.auth.signOut({ scope: 'local' }); return; }
@@ -97,7 +117,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // and this session has not passed it yet. Until the level is known the user waits on the loading state.
   const needsMfa = needsMfaCode(!!session, aal.current, aal.next);
   return (
-    <AuthCtx.Provider value={{ session, loading, aal: aal.current, needsMfa, profileComplete, refreshProfile, offered, setOffered, recovery, clearRecovery: () => setRecovery(false), refreshAal, touch: () => { last.current = Date.now(); } }}>
+    <AuthCtx.Provider value={{ session, loading, aal: aal.current, needsMfa, profileComplete, refreshProfile, offered, setOffered, recovery, clearRecovery: () => setRecovery(false), refreshAal, retryBoot, touch: () => { last.current = Date.now(); } }}>
       {children}
     </AuthCtx.Provider>
   );

@@ -973,4 +973,8 @@ export const es: Record<Key, string> = {
   "weight.needTwo": "Añada al menos 2 pesos en este período para ver su gráfico.",
   "weight.disclaimer": "Este gráfico muestra solo sus números. Su médico le dice qué es lo adecuado para usted.",
   "sugg.openWeight": "Abrir el registro de peso",
+  "pw.short": "Añada {more} caracteres más ({have} de {min})",
+  "pw.shortOne": "Añada 1 carácter más ({have} de {min})",
+  "pw.ok": "La contraseña es suficientemente larga. Puede continuar.",
+  "auth.emailHint": "Escriba un correo como nombre@ejemplo.com",
 };

@@ -972,5 +972,9 @@ export const en = {
   "weight.needTwo": "Add at least 2 weights in this time range to see your chart.",
   "weight.disclaimer": "This chart shows your numbers only. Your doctor tells you what is right for you.",
   "sugg.openWeight": "Open weight log",
+  "pw.short": "Add {more} more characters ({have} of {min})",
+  "pw.shortOne": "Add 1 more character ({have} of {min})",
+  "pw.ok": "Password is long enough. You can continue.",
+  "auth.emailHint": "Enter an email like name@example.com",
 } as const;
 export type Key = keyof typeof en;

@@ -1,5 +1,5 @@
 import { Href, Link, router, usePathname } from 'expo-router';
-import { fitMinWidth } from '@/lib/browseLayout';
+import { fitMinWidth, SCREEN_MAX, SCREEN_PAD, segmentRows } from '@/lib/browseLayout';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ReactNode, useMemo, useState } from 'react';
 import { PixelRatio, Pressable, ScrollView, StyleSheet, Text, TextInput, TextInputProps, useWindowDimensions, View } from 'react-native';
@@ -274,16 +274,28 @@ const makeStyles = (color: Palette) => StyleSheet.create({
 
 export function Segmented<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
   const color = useColors();
-  // A button is never narrower than its longest word, so words do not break in the middle; extra buttons wrap to the next row instead.
+  const win = useWindowDimensions().width;
+  const [w, setW] = useState(Math.min(win, SCREEN_MAX) - 2 * SCREEN_PAD);
+  // A button is never narrower than its longest word, so words do not break in the middle.
   const need = fitMinWidth(options.map((o) => o.label), font.label, 32, PixelRatio.getFontScale());
+  // Rows are laid out explicitly (no automatic wrapping): a wrapped row drew its second line over the text below on iPhone.
+  const rows = segmentRows(options.length, w, Math.max(font.label * 4.2, need));
+  let at = 0;
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} accessibilityRole="radiogroup" accessibilityLabel={label}>
-      {options.map((o) => (
-        <Pressable key={String(o.value)} accessibilityRole="radio" accessibilityState={{ selected: value === o.value }} accessibilityLabel={o.label} onPress={() => onChange(o.value)}
-          style={{ flexGrow: 1, flexBasis: options.length > 3 ? '45%' : '28%', minWidth: Math.max(font.label * 4.2, need), maxWidth: '100%', minHeight: MIN_TOUCH, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 14, borderWidth: 2, borderColor: color.primary, alignItems: 'center', justifyContent: 'center', backgroundColor: value === o.value ? color.primary : color.bg }}>
-          <Text style={{ fontSize: font.label, lineHeight: font.label * 1.3, textAlign: 'center', fontWeight: '700', color: value === o.value ? color.primaryText : color.primary }}>{o.label}</Text>
-        </Pressable>
-      ))}
+    <View style={{ gap: 8 }} accessibilityRole="radiogroup" accessibilityLabel={label} onLayout={(e) => { const nw = Math.round(e.nativeEvent.layout.width); if (nw > 0 && nw !== w) setW(nw); }}>
+      {rows.map((count, r) => {
+        const row = options.slice(at, at + count); at += count;
+        return (
+          <View key={r} style={{ flexDirection: 'row', gap: 8 }}>
+            {row.map((o) => (
+              <Pressable key={String(o.value)} accessibilityRole="radio" accessibilityState={{ selected: value === o.value }} accessibilityLabel={o.label} onPress={() => onChange(o.value)}
+                style={{ flex: 1, minWidth: 0, minHeight: MIN_TOUCH, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 14, borderWidth: 2, borderColor: color.primary, alignItems: 'center', justifyContent: 'center', backgroundColor: value === o.value ? color.primary : color.bg }}>
+                <Text style={{ fontSize: font.label, lineHeight: font.label * 1.3, textAlign: 'center', fontWeight: '700', color: value === o.value ? color.primaryText : color.primary }}>{o.label}</Text>
+              </Pressable>
+            ))}
+          </View>
+        );
+      })}
     </View>
   );
 }

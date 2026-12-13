@@ -43,3 +43,15 @@ describe('fitMinWidth and fitFontSize', () => {
   });
   it('keeps the full size when it fits', () => expect(fitFontSize(['Today', 'Browse', 'Profile'], 108, 16, 12)).toBe(16));
 });
+
+describe('segmentRows', () => {
+  it('keeps one row when all fit, splits evenly otherwise, never zero columns', async () => {
+    const { segmentRows } = await import('./browseLayout');
+    expect(segmentRows(3, 400, 100)).toEqual([3]);
+    expect(segmentRows(3, 300, 120)).toEqual([2, 1]);
+    expect(segmentRows(3, 100, 300)).toEqual([1, 1, 1]);
+    expect(segmentRows(4, 250, 100)).toEqual([2, 2]);
+    expect(segmentRows(5, 250, 100)).toEqual([2, 2, 1]);
+    expect(segmentRows(0, 250, 100)).toEqual([]);
+  });
+});

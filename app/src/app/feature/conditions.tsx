@@ -10,6 +10,7 @@ import { IL_FACTS } from '@/content/conditionsIL';
 import { useI18n } from '@/i18n/I18nProvider';
 import { useNames } from '@/i18n/useNames';
 import { DraftNamesNote } from '@/components/DraftNamesNote';
+import { OfficialQuote, useOfficial } from '@/components/OfficialText';
 import { countryLabel } from '@/i18n/labels';
 import { cardsFor } from '@/lib/conditionIds';
 import { countryName, isSupported } from '@/lib/profile';
@@ -25,6 +26,7 @@ export default function Conditions() {
   const color = useColors();
   const { t, lang } = useI18n();
   const names = useNames();
+  const off = useOfficial();
   const [country, setCountry] = useState<string | null | undefined>(undefined);
   useEffect(() => {
     supabase.from('profiles').select('country_code').maybeSingle().then(({ data }) => setCountry(data?.country_code ?? null));
@@ -59,9 +61,9 @@ export default function Conditions() {
                 <SectionHeader icon={ICON[card.officialId] ?? '🩺'} accent={ACCENT[card.officialId] ?? 'blue'}>{card.label}</SectionHeader>
                 {(IL_FACTS[card.officialId] ?? []).length === 0 ? <Body>{t('cond.noneYetIL')}</Body> : (IL_FACTS[card.officialId] ?? []).map((f) => (
                   <View key={f.url}>
-                    <Body rtl={f.lang === 'he'}>{'“'}{f.quote}{'”'}</Body>
-                    <Body>{t('cond.source', { source: f.source })}</Body>
-                    <Body>{t('cond.reviewed', { page: f.pageReviewed, checked: f.checkedOn })}</Body>
+                    {f.lang === 'he' ? <Body rtl>{'“'}{f.quote}{'”'}</Body> : <OfficialQuote en={f.quote} />}
+                    <Body>{off.sourceLine(f.source)}</Body>
+                    <Body>{off.reviewedLine(f.pageReviewed, f.checkedOn)}</Body>
                     <Pressable accessibilityRole="link" onPress={() => Linking.openURL(f.url)} style={{ minHeight: 56, paddingVertical: 8, justifyContent: 'center' }}>
                       <Text style={{ fontSize: font.label, fontWeight: '700', color: color.primary, textDecorationLine: 'underline' }}>{t('cond.openPage')}</Text>
                     </Pressable>
@@ -92,18 +94,18 @@ export default function Conditions() {
               const f = c.facts[country];
               return (
                 <Panel key={c.id}>
-                  <SectionHeader icon={ICON[c.id] ?? '🩺'} accent={ACCENT[c.id] ?? 'blue'}>{names.condition(c.id, c.label)}</SectionHeader>
-                  <Body>{'“'}{f.quote}{'”'}</Body>
-                  {EXTRAS[`${c.id}.${country}`]?.symptoms ? <Body>{t('cond.symptoms', { q: EXTRAS[`${c.id}.${country}`].symptoms ?? '' })}</Body> : null}
-                  {EXTRAS[`${c.id}.${country}`]?.getHelp ? <Body>{t('cond.getHelp', { q: EXTRAS[`${c.id}.${country}`].getHelp ?? '' })}</Body> : null}
-                  <Body>{t('cond.source', { source: f.source })}{f.sourceType === 'charity' ? t('cond.charity') : ''}</Body>
-                  <Body>{t('cond.reviewed', { page: f.pageReviewed ?? t('cond.noDate'), checked: f.checkedOn })}</Body>
+                  <SectionHeader icon={ICON[c.id] ?? '🩺'} accent={ACCENT[c.id] ?? 'blue'}>{card.label}</SectionHeader>
+                  <OfficialQuote en={f.quote} />
+                  {EXTRAS[`${c.id}.${country}`]?.symptoms ? (lang === 'en' ? <Body>{t('cond.symptoms', { q: EXTRAS[`${c.id}.${country}`].symptoms ?? '' })}</Body> : <><Body>{t('cond.symptomsLead')}</Body><OfficialQuote en={EXTRAS[`${c.id}.${country}`].symptoms ?? ''} /></>) : null}
+                  {EXTRAS[`${c.id}.${country}`]?.getHelp ? (lang === 'en' ? <Body>{t('cond.getHelp', { q: EXTRAS[`${c.id}.${country}`].getHelp ?? '' })}</Body> : <><Body>{t('cond.getHelpLead')}</Body><OfficialQuote en={EXTRAS[`${c.id}.${country}`].getHelp ?? ''} /></>) : null}
+                  <Body>{off.sourceLine(f.source, f.sourceType === 'charity' ? t('cond.charity') : '')}</Body>
+                  <Body>{off.reviewedLine(f.pageReviewed, f.checkedOn)}</Body>
                   {sourceReviewOverdue(f, today) ? <Body tone="danger">{t('cond.overdue')}</Body> : null}
                   <Pressable accessibilityRole="link" onPress={() => Linking.openURL(f.url)} style={{ minHeight: 56, paddingVertical: 8, justifyContent: 'center' }}>
                     <Text style={{ fontSize: font.label, fontWeight: '700', color: color.primary, textDecorationLine: 'underline' }}>{t('cond.openPage')}</Text>
                   </Pressable>
                   <ReferenceBlock country={country} condition={c.id} accent={ACCENT[c.id] ?? 'blue'} />
-                  {hasTiles(c.id, country) ? <ConditionTiles country={country} condition={c.id} conditionLabel={names.condition(c.id, c.label)} accent={ACCENT[c.id] ?? 'blue'} others={cards.map((x) => ({ id: x.officialId, label: x.label }))} /> : null}
+                  {hasTiles(c.id, country) ? <ConditionTiles country={country} condition={c.id} conditionLabel={card.label} accent={ACCENT[c.id] ?? 'blue'} others={cards.map((x) => ({ id: x.officialId, label: x.label }))} /> : null}
                 </Panel>
               );
             })}

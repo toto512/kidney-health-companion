@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';
 import { Body } from '@/components/ui';
+import { OfficialQuote, useOfficial } from '@/components/OfficialText';
 import { useI18n } from '@/i18n/I18nProvider';
+import { isoDateText, pageDateText } from '@/i18n/officialText';
 import { isGap, overdue, RefEntry, referenceFor, SOURCES, sourceLabel } from '@/content/reference';
 import { Country } from '@/lib/profile';
 import { AccentName, font, mix, useColors } from '@/theme/tokens';
@@ -11,7 +13,8 @@ const NOTE_LAB = 'These are typical ranges from the page, not your result. Your 
 
 function Group({ title, note, entries, accent }: { title: string; note: string; entries: RefEntry[]; accent: AccentName }) {
   const color = useColors();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const off = useOfficial();
   const [open, setOpen] = useState(false);
   if (entries.length === 0) return null;
   const today = new Date();
@@ -35,13 +38,13 @@ function Group({ title, note, entries, accent }: { title: string; note: string; 
               <View key={id} style={{ gap: 8, borderStartWidth: 4, borderStartColor: color.accent[accent], paddingStart: 12 }}>
                 {entries.filter((e) => !isGap(e) && e.src === id).map((e) => !isGap(e) && (
                   <View key={e.id} style={{ gap: 4 }}>
-                    <Text style={{ fontSize: font.label, fontWeight: '700', color: color.text }}>{e.title}</Text>
-                    {e.quotes.map((q, i) => <Text key={i} style={{ fontSize: font.body, lineHeight: 26, color: color.text }}>{'“'}{q}{'”'}</Text>)}
+                    <Text style={{ fontSize: font.label, fontWeight: '700', color: color.text }}>{off.title(e.title)}</Text>
+                    {e.quotes.map((q, i) => <OfficialQuote key={i} en={q} />)}
                     {e.names ? <Text style={{ fontSize: font.body, lineHeight: 26, color: color.muted }}>{t('ref.named', { names: e.names.join(', ') })}</Text> : null}
                   </View>
                 ))}
-                <Text style={{ fontSize: font.body, color: color.muted }}>{t('ref.source', { label: sourceLabel(s, t) })}</Text>
-                <Text style={{ fontSize: font.body, color: color.muted }}>{s.dateText ? t('ref.pageSays', { date: s.dateText }) : t('ref.noReviewDate')} {t('ref.checkedOn', { date: s.checkedOn })}</Text>
+                <Text style={{ fontSize: font.body, color: color.muted }}>{t('ref.source', { label: sourceLabel({ ...s, publisher: off.publisher(s.publisher) }, t) })}</Text>
+                <Text style={{ fontSize: font.body, color: color.muted }}>{s.dateText ? t('ref.pageSays', { date: pageDateText(s.dateText, lang) }) : t('ref.noReviewDate')} {t('ref.checkedOn', { date: isoDateText(s.checkedOn, lang) })}</Text>
                 {overdue(s, today) ? <Text style={{ fontSize: font.body, fontWeight: '700', color: color.danger }}>{t('ref.overdue')}</Text> : null}
                 <Pressable accessibilityRole="link" onPress={() => Linking.openURL(s.url)} style={{ minHeight: 48, justifyContent: 'center' }}>
                   <Text style={{ fontSize: font.body, fontWeight: '700', color: color.primary, textDecorationLine: 'underline' }}>{t('ref.openPage')}</Text>
@@ -50,7 +53,7 @@ function Group({ title, note, entries, accent }: { title: string; note: string; 
             );
           })}
           {gaps.map((g) => (
-            <Text key={g.id} style={{ fontSize: font.body, lineHeight: 26, color: color.text }}>{t('ref.gap', { title: g.title })}</Text>
+            <Text key={g.id} style={{ fontSize: font.body, lineHeight: 26, color: color.text }}>{t('ref.gap', { title: off.title(g.title) })}</Text>
           ))}
         </View>
       ) : null}

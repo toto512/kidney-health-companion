@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Image, Linking, PixelRatio, Platform, Pressable, ScrollView, type ScrollViewInstance, Text, View } from 'react-native';
 import { BigButton, Body, DisclaimerFooter, Field, H1, Panel, Screen } from '@/components/ui';
 import { FoodIcon } from '@/components/FoodIcon';
+import { OfficialQuote, useOfficial } from '@/components/OfficialText';
 import { TILE_IMAGE } from '@/content/foodTileImages';
 import { UsdaLookup } from '@/components/UsdaLookup';
 import { Food, FOODS, FOOD_GROUPS, FoodGroup } from '@/content/foods';
@@ -190,6 +191,7 @@ function Wheel({ group, selId, setSelId, onBack, onOpen }: { group: FoodGroup; s
 function Detail({ group, food, onSwitch, onAnother, onGroups }: { group: FoodGroup; food: Food; onSwitch: (f: Food) => void; onAnother: () => void; onGroups: () => void }) {
   const color = useColors();
   const { t, lang } = useI18n();
+  const off = useOfficial();
   const names = useNames();
   const [open, setOpen] = useState(false);
   const [country, setCountry] = useState<string | null | undefined>(undefined);
@@ -276,10 +278,10 @@ function Detail({ group, food, onSwitch, onAnother, onGroups }: { group: FoodGro
           {myConds === undefined || country === undefined ? null : !myConds || myConds.length === 0 ? <Body>{t('food.check.noConds')}</Body> : checks.length === 0 ? <Body>{t('food.check.none')}</Body> : checks.map((l) => (
             <View key={`${l.condition}|${l.src}|${l.quote}`} style={{ gap: 6 }}>
               <Text style={{ fontSize: font.body, fontWeight: '700', color: color.text }}>{t('food.check.for', { condition: l.conditionLabel })}</Text>
-              <Text style={{ fontSize: font.body, lineHeight: 26, color: color.text }}>{'“'}{l.quote}{l.list ? ':' : ''}{'”'}</Text>
+              <OfficialQuote en={`${l.quote}${l.list ? ':' : ''}`} />
               {l.list ? <Text style={{ fontSize: font.body, color: color.muted }}>{t('food.check.listed', { food: l.foodEntry })}</Text> : null}
-              <Text style={{ fontSize: font.body, color: color.muted }}>{t('cond.source', { source: l.source.publisher })}</Text>
-              <Text style={{ fontSize: font.body, color: color.muted }}>{t('cond.reviewed', { page: l.source.dateText ?? t('cond.noDate'), checked: l.source.checkedOn })}</Text>
+              <Text style={{ fontSize: font.body, color: color.muted }}>{off.sourceLine(l.source.publisher)}</Text>
+              <Text style={{ fontSize: font.body, color: color.muted }}>{off.reviewedLine(l.source.dateText, l.source.checkedOn)}</Text>
               <Pressable accessibilityRole="link" onPress={() => Linking.openURL(l.source.url)} style={{ minHeight: 48, justifyContent: 'center' }}>
                 <Text style={{ fontSize: font.body, fontWeight: '700', color: color.primary, textDecorationLine: 'underline' }}>{t('cond.openPage')}</Text>
               </Pressable>

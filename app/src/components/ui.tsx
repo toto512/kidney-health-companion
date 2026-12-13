@@ -49,9 +49,9 @@ export function H1({ children }: { children: ReactNode }) {
   return <Text accessibilityRole="header" style={s.h1}>{children}</Text>;
 }
 
-export function Body({ children, tone, rtl }: { children: ReactNode; tone?: 'danger'; rtl?: boolean }) {
+export function Body({ children, tone, rtl, ltr }: { children: ReactNode; tone?: 'danger'; rtl?: boolean; ltr?: boolean }) {
   const s = useStyles(); const color = useColors();
-  return <Text style={[s.body, tone === 'danger' && { color: color.danger }, rtl && { writingDirection: 'rtl', textAlign: 'right' }]}>{children}</Text>;
+  return <Text style={[s.body, tone === 'danger' && { color: color.danger }, rtl && { writingDirection: 'rtl', textAlign: 'right' }, ltr && { writingDirection: 'ltr', textAlign: 'left' }]}>{children}</Text>;
 }
 
 export function BigButton({ label, onPress, disabled, variant }: { label: string; onPress: () => void; disabled?: boolean; variant?: 'secondary' }) {

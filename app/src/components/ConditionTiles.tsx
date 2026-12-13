@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { OfficialQuote, useOfficial } from '@/components/OfficialText';
 import { BigButton, Body } from '@/components/ui';
 import { TILE_KEYS, TILE_SOURCES, tileItems, visibleGroups, type FoodGroup, type TileItem, type TileKey } from '@/content/conditionTiles';
 import { useI18n } from '@/i18n/I18nProvider';
+import { unofficialTranslation } from '@/i18n/officialText';
 import type { Key } from '@/i18n/strings/en';
 import { stricterElsewhere } from '@/lib/foodConflicts';
 import { loadMyMeds } from '@/lib/userMedications';
@@ -69,6 +71,7 @@ const LIST_MAX = 380;
 function Row({ items, index, onIndex, onOpen, accent, mine, title }: { items: TileItem[]; index: number; onIndex: (n: number) => void; onOpen: (i: number) => void; accent: string; mine: string[]; title: string }) {
   const color = useColors();
   const { t } = useI18n();
+  const off = useOfficial();
   const sel = Math.max(0, Math.min(items.length - 1, index));
   const scroller = useRef<{ scrollTo: (o: { x?: number; y?: number; animated?: boolean }) => void } | null>(null);
   const tall = items.length * ROW_H + 8 > LIST_MAX;
@@ -85,11 +88,11 @@ function Row({ items, index, onIndex, onOpen, accent, mine, title }: { items: Ti
           const on = i === sel;
           const inMeds = item.medIds?.some((m) => mine.includes(m));
           return (
-            <Pressable key={item.id} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={item.title} accessibilityHint={on ? t('tiles.tapSee') : undefined}
+            <Pressable key={item.id} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={off.title(item.title)} accessibilityHint={on ? t('tiles.tapSee') : undefined}
               onPress={() => { if (on) onOpen(i); else choose(i); }}
               style={{ minHeight: ROW_H - 8, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6, paddingStart: 14, paddingEnd: 8, margin: 4, borderRadius: 12, borderWidth: on ? 2 : 0, borderColor: accent, backgroundColor: on ? mix(accent, color.surface, 0.1) : 'transparent' }}>
               <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={{ fontSize: font.label, fontWeight: on ? '800' : '600', color: color.text }}>{item.title}</Text>
+                <Text style={{ fontSize: font.label, fontWeight: on ? '800' : '600', color: color.text }}>{off.title(item.title)}</Text>
                 {inMeds ? <Text style={{ fontSize: font.body * 0.85, fontWeight: '700', color: accent }}>{t('tiles.inMeds')}</Text> : null}
               </View>
               {on ? (
@@ -108,6 +111,7 @@ function Row({ items, index, onIndex, onOpen, accent, mine, title }: { items: Ti
 function Detail({ item, tile, condition, country, others, conditionLabel, accent, mine, onBack }: { item: TileItem; tile: TileKey; condition: string; country: Country; others: { id: string; label: string }[]; conditionLabel: string; accent: string; mine: string[]; onBack: () => void }) {
   const color = useColors();
   const { t } = useI18n();
+  const off = useOfficial();
   const s = TILE_SOURCES[item.src];
   return (
     <View style={{ gap: 10 }}>
@@ -115,12 +119,12 @@ function Detail({ item, tile, condition, country, others, conditionLabel, accent
         <Text accessibilityRole="header" style={{ flex: 1, fontSize: font.label, fontWeight: '800', color: accent }}>{t(TITLE[tile])}</Text>
         <SmallBtn label={t('tiles.back')} accent={accent} onPress={onBack} />
       </View>
-      <Text style={{ fontSize: font.label, fontWeight: '800', color: color.text }}>{item.title}</Text>
+      <Text style={{ fontSize: font.label, fontWeight: '800', color: color.text }}>{off.title(item.title)}</Text>
       {item.medIds?.some((m) => mine.includes(m)) ? <Text style={{ fontSize: font.body, fontWeight: '700', color: accent }}>{t('tiles.inMeds')}</Text> : null}
       <Body>{t('tiles.why', { cond: conditionLabel })}</Body>
-      {item.quotes.map((q, i) => <Text key={i} style={{ fontSize: font.body, lineHeight: 26, color: color.text }}>{'“'}{q}{'”'}</Text>)}
-      <Text style={{ fontSize: font.body, color: color.muted }}>{t('cond.source', { source: s.publisher })}</Text>
-      <Text style={{ fontSize: font.body, color: color.muted }}>{t('cond.reviewed', { page: s.dateText ?? t('cond.noDate'), checked: s.checkedOn })}</Text>
+      {item.quotes.map((q, i) => <OfficialQuote key={i} en={q} />)}
+      <Text style={{ fontSize: font.body, color: color.muted }}>{off.sourceLine(s.publisher)}</Text>
+      <Text style={{ fontSize: font.body, color: color.muted }}>{off.reviewedLine(s.dateText, s.checkedOn)}</Text>
       {s.nextReviewDue && new Date(s.nextReviewDue).getTime() < Date.now() ? <Text style={{ fontSize: font.body, fontWeight: '700', color: color.danger }}>{t('cond.overdue')}</Text> : null}
       <Pressable accessibilityRole="link" onPress={() => Linking.openURL(s.url)} style={{ minHeight: 56, paddingVertical: 8, justifyContent: 'center' }}>
         <Text style={{ fontSize: font.label, fontWeight: '700', color: color.primary, textDecorationLine: 'underline' }}>{t('cond.openPage')}</Text>
@@ -135,6 +139,7 @@ function Detail({ item, tile, condition, country, others, conditionLabel, accent
 function FoodGroups({ groups, accent, tile, condition, country, others }: { groups: FoodGroup[]; accent: string; tile: TileKey; condition: string; country: Country; others: { id: string; label: string }[] }) {
   const color = useColors();
   const { t } = useI18n();
+  const off = useOfficial();
   return (
     <View style={{ gap: 12 }}>
       <Text accessibilityRole="header" style={{ fontSize: font.label, fontWeight: '800', color: accent }}>{t('tiles.foodsNamed')}</Text>
@@ -143,7 +148,7 @@ function FoodGroups({ groups, accent, tile, condition, country, others }: { grou
         const stricter = stricterElsewhere(g.foods, tile, condition, others, country);
         return (
           <View key={i} style={{ gap: 6, borderStartWidth: 4, borderStartColor: accent, paddingStart: 10 }}>
-            <Text style={{ fontSize: font.body, lineHeight: 26, color: color.text }}>{'“'}{g.quote}{g.list && !/[?:]$/.test(g.quote) ? ':' : ''}{'”'}</Text>
+            <OfficialQuote en={`${g.quote}${g.list && !/[?:]$/.test(g.quote) ? ':' : ''}`} lookup={`${g.quote}${g.list ? ':' : ''}`} />
             {g.list ? <Text style={{ fontSize: font.body, color: color.muted }}>{t('tiles.listOnPage')}</Text> : null}
             {g.list ? <FoodList foods={g.foods} /> : null}
             {stricter.length ? (
@@ -152,8 +157,8 @@ function FoodGroups({ groups, accent, tile, condition, country, others }: { grou
                 <Text style={{ fontSize: font.body, fontWeight: '700', color: color.text }}>{t('tiles.askCare')}</Text>
               </View>
             ) : null}
-            <Text style={{ fontSize: font.body, color: color.muted }}>{t('tiles.foodFrom', { source: gs.publisher })}</Text>
-            <Text style={{ fontSize: font.body, color: color.muted }}>{t('cond.reviewed', { page: gs.dateText ?? t('cond.noDate'), checked: gs.checkedOn })}</Text>
+            <Text style={{ fontSize: font.body, color: color.muted }}>{t('tiles.foodFrom', { source: off.publisher(gs.publisher) })}</Text>
+            <Text style={{ fontSize: font.body, color: color.muted }}>{off.reviewedLine(gs.dateText, gs.checkedOn)}</Text>
             <Pressable accessibilityRole="link" onPress={() => Linking.openURL(gs.url)} style={{ minHeight: 48, justifyContent: 'center' }}>
               <Text style={{ fontSize: font.body, fontWeight: '700', color: color.primary, textDecorationLine: 'underline' }}>{t('cond.openPage')}</Text>
             </Pressable>
@@ -170,11 +175,19 @@ export const TOP_FOODS = 5;
 function FoodList({ foods }: { foods: string[] }) {
   const color = useColors();
   const { t } = useI18n();
+  const { lang, rtl, t: tt } = useI18n();
   const [all, setAll] = useState(false);
   const shown = all || foods.length <= TOP_FOODS ? foods : foods.slice(0, TOP_FOODS);
+  const anyTr = shown.some((f) => unofficialTranslation(f, lang));
   return (
     <View style={{ gap: 6 }}>
-      {shown.map((f) => <Text key={f} style={{ fontSize: font.body, lineHeight: 26, color: color.text }}>{'• '}{f}</Text>)}
+      {anyTr ? <Text style={{ fontSize: font.body * 0.85, fontWeight: '800', color: color.muted }}>{tt('quote.unofficial')}</Text> : null}
+      {shown.map((f) => { const tr = unofficialTranslation(f, lang); return (
+        <View key={f}>
+          <Text style={{ fontSize: font.body, lineHeight: 26, color: color.text }}>{'• '}{f}</Text>
+          {tr ? <Text style={{ fontSize: font.body, lineHeight: 26, color: color.muted, paddingStart: 14, ...(rtl ? { writingDirection: 'rtl', textAlign: 'right' } : {}) }}>{tr}</Text> : null}
+        </View>
+      ); })}
       {foods.length > TOP_FOODS ? (
         <BigButton variant="secondary" label={all ? t('tiles.showFewer') : t('tiles.showAll', { n: foods.length })} onPress={() => setAll(!all)} />
       ) : null}

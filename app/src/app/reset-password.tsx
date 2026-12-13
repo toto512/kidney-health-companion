@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AuthScreen, BigButton, Body, Field, TextLink } from '@/components/ui';
 import { Captcha, captchaEnabled, currentCaptchaToken, resetCaptcha } from '@/components/Captcha';
 import { useI18n } from '@/i18n/I18nProvider';
+import { RESEND_SECONDS, secondsLeft } from '@/lib/resendCooldown';
 import { siteUrl } from '@/lib/siteUrl';
 import { supabase } from '@/lib/supabase';
 
@@ -15,6 +16,17 @@ export default function ResetPassword() {
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [readyAt, setReadyAt] = useState(0);
+  const [left, setLeft] = useState(0);
+
+  // Ticks once a second after a send so the button can show a plain countdown.
+  useEffect(() => {
+    if (!readyAt) return;
+    const tick = () => setLeft(secondsLeft(Date.now(), readyAt));
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [readyAt]);
 
   async function send() {
     setBusy(true); setMsg('');
@@ -28,6 +40,7 @@ export default function ResetPassword() {
     if (error) { setMsg(error.status === 429 ? t('reset.errLimit') : t('reset.errSend')); setBusy(false); return; }
     // Same message whether or not the address exists, so the form cannot be used to find accounts.
     setSent(true); setMsg(t('reset.sent'));
+    setReadyAt(Date.now() + RESEND_SECONDS * 1000);
     setBusy(false);
   }
 
@@ -42,12 +55,13 @@ export default function ResetPassword() {
   return (
     <AuthScreen title={t('reset.title')}>
         <Field label={t('auth.email')} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" editable={!sent} />
-        {!sent && <Captcha onToken={setCaptchaToken} />}
+        <Captcha onToken={setCaptchaToken} />
         {sent && <Field label={t('reset.code')} value={code} onChangeText={setCode} keyboardType="number-pad" maxLength={6} />}
         {msg ? <Body>{msg}</Body> : null}
         {!sent
           ? <BigButton label={busy ? t('reset.sending') : t('reset.send')} onPress={send} disabled={busy || !email || (captchaEnabled && !captchaToken)} />
           : <BigButton label={t('people.continue')} onPress={verify} disabled={busy || code.length !== 6} />}
+        {sent && <BigButton label={left > 0 ? t('reset.again.wait').replace('{n}', String(left)) : t('reset.again')} onPress={send} disabled={busy || left > 0 || (captchaEnabled && !captchaToken)} />}
         <TextLink href="/sign-in" label={t('reset.back')} />
     </AuthScreen>
   );

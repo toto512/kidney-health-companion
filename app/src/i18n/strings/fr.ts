@@ -216,6 +216,8 @@ export const fr: Record<Key, string> = {
   "reset.badCode": "Ce code n’a pas fonctionné. Vérifiez le courriel le plus récent, ou demandez-en un nouveau.",
   "reset.errSend": "Nous n’avons pas pu envoyer le courriel. Attendez une minute et réessayez.",
   "reset.errLimit": "Trop de courriels ont été demandés. Attendez une heure, puis réessayez.",
+  "reset.again": "Renvoyer le code",
+  "reset.again.wait": "Attendez {n} secondes pour renvoyer",
   "reset.back": "Retour à la connexion",
   "newpw.title": "Choisir un nouveau mot de passe",
   "newpw.label": "Nouveau mot de passe (au moins 12 caractères)",

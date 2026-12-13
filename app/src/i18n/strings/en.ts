@@ -215,6 +215,8 @@ export const en = {
   "reset.badCode": "That code did not work. Check the newest email, or ask for a new one.",
   "reset.errSend": "We could not send the email. Wait a minute and try again.",
   "reset.errLimit": "Too many emails were requested. Wait an hour, then try again.",
+  "reset.again": "Send the code again",
+  "reset.again.wait": "Wait {n} seconds to send again",
   "reset.back": "Back to sign in",
   "newpw.title": "Choose a new password",
   "newpw.label": "New password (at least 12 characters)",

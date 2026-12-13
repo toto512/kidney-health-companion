@@ -3,6 +3,7 @@ import { SocialButtons } from '@/components/SocialButtons';
 import { Captcha, captchaEnabled, currentCaptchaToken, resetCaptcha } from '@/components/Captcha';
 import { AuthScreen, Body, Field, TextLink } from '@/components/ui';
 import { GuardedButton, HintLine, PasswordHint } from '@/components/FormHint';
+import { passwordProblem, signUpKey } from '@/lib/authErrors';
 import { checkPassword, emailLooksValid } from '@/lib/passwordRules';
 import { useI18n } from '@/i18n/I18nProvider';
 import { siteUrl } from '@/lib/siteUrl';
@@ -26,15 +27,15 @@ export default function SignUp() {
     setBusy(true); setMsg('');
     const { error } = await supabase.auth.signUp({ email: email.trim(), password, options: { captchaToken: currentCaptchaToken(captchaToken), emailRedirectTo: siteUrl() } });
     setCaptchaToken(null); resetCaptcha();
-    setMsg(error ? t('auth.errCreate') : t('auth.checkEmail'));
+    setMsg(error ? t(signUpKey[passwordProblem(error)]) : t('auth.checkEmail'));
     setBusy(false);
   }
 
   return (
     <AuthScreen title={t('auth.createTitle')} disclaimer>
-        <Field label={t('auth.email')} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" onBlur={() => setEmailLeft(true)} />
+        <Field label={t('auth.email')} value={email} onChangeText={(v) => { setEmail(v); setMsg(''); }} autoCapitalize="none" keyboardType="email-address" autoComplete="email" onBlur={() => setEmailLeft(true)} />
         {!emailOk && ((emailLeft && email.length > 0) || tapped) ? <HintLine kind="problem">{t('auth.emailHint')}</HintLine> : null}
-        <Field label={t('auth.passwordMin')} value={password} onChangeText={setPassword} secureTextEntry autoComplete="new-password" />
+        <Field label={t('auth.passwordMin')} value={password} onChangeText={(v) => { setPassword(v); setMsg(''); }} secureTextEntry autoComplete="new-password" />
         <PasswordHint password={password} forceShow={tapped} />
         <Captcha onToken={setCaptchaToken} />
         {msg ? <Body>{msg}</Body> : null}

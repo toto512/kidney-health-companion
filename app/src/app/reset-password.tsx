@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AuthScreen, BigButton, Body, Field, TextLink } from '@/components/ui';
 import { Captcha, captchaEnabled, currentCaptchaToken, resetCaptcha } from '@/components/Captcha';
 import { useI18n } from '@/i18n/I18nProvider';
+import { codeKey, codeProblem } from '@/lib/authErrors';
 import { isResetCodeShape, normalizeResetCode, RESET_CODE_MAX } from '@/lib/resetCode';
 import { RESEND_SECONDS, secondsLeft } from '@/lib/resendCooldown';
 import { siteUrl } from '@/lib/siteUrl';
@@ -15,6 +16,7 @@ export default function ResetPassword() {
   const [code, setCode] = useState('');
   const [sent, setSent] = useState(false);
   const [msg, setMsg] = useState('');
+  const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [readyAt, setReadyAt] = useState(0);
@@ -30,7 +32,7 @@ export default function ResetPassword() {
   }, [readyAt]);
 
   async function send() {
-    setBusy(true); setMsg('');
+    setBusy(true); setMsg(''); setErr('');
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
       captchaToken: currentCaptchaToken(captchaToken),
       // Link flow (works with Supabase's default template): the link returns here and starts a recovery session.
@@ -38,7 +40,7 @@ export default function ResetPassword() {
     });
     setCaptchaToken(null); resetCaptcha();
     // Supabase returns no error for an unknown address, so showing real failures (bot check, too many emails, mail server) does not reveal accounts.
-    if (error) { setMsg(error.status === 429 ? t('reset.errLimit') : t('reset.errSend')); setBusy(false); return; }
+    if (error) { setErr(error.status === 429 ? t('reset.errLimit') : t('reset.errSend')); setBusy(false); return; }
     // Same message whether or not the address exists, so the form cannot be used to find accounts.
     setSent(true); setMsg(t('reset.sent'));
     setReadyAt(Date.now() + RESEND_SECONDS * 1000);
@@ -46,19 +48,20 @@ export default function ResetPassword() {
   }
 
   async function verify() {
-    setBusy(true); setMsg('');
+    setBusy(true); setErr('');
     // On success a PASSWORD_RECOVERY session starts; the route guard then moves on to MFA and the new-password screen.
     const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: normalizeResetCode(code), type: 'recovery' });
-    if (error) setMsg(t('reset.badCode'));
+    if (error) setErr(t(codeKey[codeProblem(error)]));
     setBusy(false);
   }
 
   return (
     <AuthScreen title={t('reset.title')}>
-        <Field label={t('auth.email')} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" editable={!sent} />
+        <Field label={t('auth.email')} value={email} onChangeText={(v) => { setEmail(v); setErr(''); }} autoCapitalize="none" keyboardType="email-address" autoComplete="email" editable={!sent} />
         <Captcha onToken={setCaptchaToken} />
-        {sent && <Field label={t('reset.code')} value={code} onChangeText={(v) => setCode(normalizeResetCode(v))} keyboardType="number-pad" maxLength={RESET_CODE_MAX + 2} />}
+        {sent && <Field label={t('reset.code')} value={code} onChangeText={(v) => { setCode(normalizeResetCode(v)); setErr(''); }} keyboardType="number-pad" maxLength={RESET_CODE_MAX + 2} />}
         {msg ? <Body>{msg}</Body> : null}
+        {err ? <Body tone="danger">{err}</Body> : null}
         {!sent
           ? <BigButton label={busy ? t('reset.sending') : t('reset.send')} onPress={send} disabled={busy || !email || (captchaEnabled && !captchaToken)} />
           : <BigButton label={t('people.continue')} onPress={verify} disabled={busy || !isResetCodeShape(code)} />}

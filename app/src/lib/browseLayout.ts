@@ -33,3 +33,16 @@ export const fitMinWidth = (labels: string[], fontSize: number, extra: number, f
 // Largest font size (not above max, not below min) at which the longest word fits in `width`.
 export const fitFontSize = (labels: string[], width: number, max: number, min: number, fontScale = 1) =>
   Math.max(min, Math.min(max, Math.floor(width / (Math.max(...labels.map(longestWord)) * EM_PER_CHAR * Math.max(fontScale, 1)))));
+
+// Splits n toggle buttons into rows of equal-ish length that each fit `width` (buttons at least minW wide, gap between).
+// Explicit rows instead of flexWrap: on iOS a wrapped row with percentage widths reported the height of one row only,
+// so the second row drew over the text below (Appointment screen, Reminder buttons).
+export function segmentRows(n: number, width: number, minW: number, gap = 8): number[] {
+  if (n <= 0) return [];
+  const cols = Math.max(1, Math.min(n, Math.floor((width + gap) / (minW + gap))));
+  const rows = Math.ceil(n / cols);
+  const per = Math.ceil(n / rows);
+  const out: number[] = [];
+  for (let left = n; left > 0; left -= per) out.push(Math.min(per, left));
+  return out;
+}

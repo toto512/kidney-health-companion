@@ -94,7 +94,7 @@ export default function Conditions() {
               const f = c.facts[country];
               return (
                 <Panel key={c.id}>
-                  <SectionHeader icon={ICON[c.id] ?? '🩺'} accent={ACCENT[c.id] ?? 'blue'}>{names.condition(c.id, c.label)}</SectionHeader>
+                  <SectionHeader icon={ICON[c.id] ?? '🩺'} accent={ACCENT[c.id] ?? 'blue'}>{card.label}</SectionHeader>
                   <OfficialQuote en={f.quote} />
                   {EXTRAS[`${c.id}.${country}`]?.symptoms ? (lang === 'en' ? <Body>{t('cond.symptoms', { q: EXTRAS[`${c.id}.${country}`].symptoms ?? '' })}</Body> : <><Body>{t('cond.symptomsLead')}</Body><OfficialQuote en={EXTRAS[`${c.id}.${country}`].symptoms ?? ''} /></>) : null}
                   {EXTRAS[`${c.id}.${country}`]?.getHelp ? (lang === 'en' ? <Body>{t('cond.getHelp', { q: EXTRAS[`${c.id}.${country}`].getHelp ?? '' })}</Body> : <><Body>{t('cond.getHelpLead')}</Body><OfficialQuote en={EXTRAS[`${c.id}.${country}`].getHelp ?? ''} /></>) : null}
@@ -105,7 +105,7 @@ export default function Conditions() {
                     <Text style={{ fontSize: font.label, fontWeight: '700', color: color.primary, textDecorationLine: 'underline' }}>{t('cond.openPage')}</Text>
                   </Pressable>
                   <ReferenceBlock country={country} condition={c.id} accent={ACCENT[c.id] ?? 'blue'} />
-                  {hasTiles(c.id, country) ? <ConditionTiles country={country} condition={c.id} conditionLabel={names.condition(c.id, c.label)} accent={ACCENT[c.id] ?? 'blue'} others={cards.map((x) => ({ id: x.officialId, label: x.label }))} /> : null}
+                  {hasTiles(c.id, country) ? <ConditionTiles country={country} condition={c.id} conditionLabel={card.label} accent={ACCENT[c.id] ?? 'blue'} others={cards.map((x) => ({ id: x.officialId, label: x.label }))} /> : null}
                 </Panel>
               );
             })}

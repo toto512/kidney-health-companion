@@ -32,6 +32,20 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "url": "https://commons.wikimedia.org/wiki/File:Fava_beans_1.jpg"
  },
  {
+  "id": "beans-nuts-seeds/dry-canned-beans-garbanzo-beans",
+  "file": "garbanzo-beans",
+  "license": "CC BY-SA 4.0",
+  "author": "AlixSaz",
+  "url": "https://commons.wikimedia.org/wiki/File:Ordinary_chickpeas_in_a_ceramic_bowl.jpg"
+ },
+ {
+  "id": "beans-nuts-seeds/dry-canned-beans-kidney-beans",
+  "file": "kidney-beans",
+  "license": "CC0",
+  "author": "Bean appreciator",
+  "url": "https://commons.wikimedia.org/wiki/File:Red_kidney_beans_2024-11-27.jpg"
+ },
+ {
   "id": "beans-nuts-seeds/dry-canned-beans-lima-beans",
   "file": "lima-beans",
   "license": "CC BY 3.0",
@@ -88,6 +102,13 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "url": "https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Assorted_Legumes.jpg"
  },
  {
+  "id": "beans-nuts-seeds/lentils-split-peas-green-lentils",
+  "file": "green-lentils",
+  "license": "CC0",
+  "author": "Judgefloro",
+  "url": "https://commons.wikimedia.org/wiki/File:1034Lentils_in_the_Philippines_27.jpg"
+ },
+ {
   "id": "beans-nuts-seeds/lentils-split-peas-green-split-peas",
   "file": "green-split-peas",
   "license": "CC0",
@@ -100,6 +121,13 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "license": "CC0",
   "author": "David E Mead",
   "url": "https://commons.wikimedia.org/wiki/File:Pigeon_peas_dried_(cropped).jpg"
+ },
+ {
+  "id": "beans-nuts-seeds/lentils-split-peas-puy-lentils",
+  "file": "puy-lentils",
+  "license": "CC BY 2.0",
+  "author": "jules / stone soup",
+  "url": "https://commons.wikimedia.org/wiki/File:Puy_lentils_-_Stone_soup_(cropped).jpg"
  },
  {
   "id": "beans-nuts-seeds/lentils-split-peas-red-lentils",
@@ -191,6 +219,13 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "license": "CC0",
   "author": "Chandapiwa Malema",
   "url": "https://commons.wikimedia.org/wiki/File:Roasted_peanuts_in_a_bowl.jpg"
+ },
+ {
+  "id": "beans-nuts-seeds/seeds-chia-seeds",
+  "file": "chia-seeds",
+  "license": "CC0",
+  "author": "Fumikas Sagisavas",
+  "url": "https://commons.wikimedia.org/wiki/File:Mexican_chia_seeds_(2).jpg"
  },
  {
   "id": "beans-nuts-seeds/seeds-flaxseeds",
@@ -340,6 +375,13 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "url": "https://commons.wikimedia.org/wiki/File:Cashew_apples.jpg"
  },
  {
+  "id": "beans-nuts-seeds/tree-nuts-chestnuts",
+  "file": "chestnuts",
+  "license": "CC0",
+  "author": "Fumikas Sagisavas",
+  "url": "https://commons.wikimedia.org/wiki/File:Roasted_chestnuts.jpg"
+ },
+ {
   "id": "beans-nuts-seeds/tree-nuts-hazelnuts",
   "file": "hazelnuts",
   "license": "CC BY-SA 4.0",
@@ -347,11 +389,25 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "url": "https://commons.wikimedia.org/wiki/File:Hazelnuts_(Corylus_avellana)_-_whole_with_kernels_(cropped2).jpg"
  },
  {
+  "id": "beans-nuts-seeds/tree-nuts-kola-nuts",
+  "file": "kola-nuts",
+  "license": "CC BY-SA 4.0",
+  "author": "Azekhoria benjamin",
+  "url": "https://commons.wikimedia.org/wiki/File:Kolanuts.jpeg"
+ },
+ {
   "id": "beans-nuts-seeds/tree-nuts-macadamia-nuts",
   "file": "macadamia-nuts",
   "license": "Public domain",
   "author": "Kahuroa",
   "url": "https://commons.wikimedia.org/wiki/File:MacadamiaShellsNZ.jpg"
+ },
+ {
+  "id": "beans-nuts-seeds/tree-nuts-pecans",
+  "file": "pecans",
+  "license": "Public domain",
+  "author": "Scott Bauer",
+  "url": "https://commons.wikimedia.org/wiki/File:Pecans.jpg"
  },
  {
   "id": "beans-nuts-seeds/tree-nuts-pili-nuts",
@@ -429,6 +485,13 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "license": "CC BY 2.0",
   "author": "Bex Walton",
   "url": "https://commons.wikimedia.org/wiki/File:Latte_and_dark_coffee.jpg"
+ },
+ {
+  "id": "drinks/coffee-tea-cold-brew",
+  "file": "cold-brew",
+  "license": "CC0",
+  "author": "Roland Tanglao",
+  "url": "https://commons.wikimedia.org/wiki/File:Iced_cold_brew_coffee.jpg"
  },
  {
   "id": "drinks/coffee-tea-decaf-coffee",
@@ -802,6 +865,13 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "url": "https://commons.wikimedia.org/wiki/File:Salmo_trutta.jpg"
  },
  {
+  "id": "fish-seafood/finfish-walleye",
+  "file": "walleye",
+  "license": "Public domain",
+  "author": "USFWS Mountain Prairie",
+  "url": "https://commons.wikimedia.org/wiki/File:Walleye_(Sander_vitreus)_(1).jpg"
+ },
+ {
   "id": "fish-seafood/finfish-whiting",
   "file": "whiting",
   "license": "CC0",
@@ -928,6 +998,13 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "url": "https://commons.wikimedia.org/wiki/File:Caracoles-del-restaurante-granero.jpg"
  },
  {
+  "id": "fruit/berries-acai-berries",
+  "file": "acai-berries",
+  "license": "Public domain",
+  "author": "MTur Destinos",
+  "url": "https://commons.wikimedia.org/wiki/File:MarciaDoCarmo_Gastronomia_caroco_de_acai_Macapa_AP_(40970761081).jpg"
+ },
+ {
   "id": "fruit/berries-blackberries",
   "file": "blackberries",
   "license": "CC BY-SA 4.0",
@@ -947,6 +1024,20 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "license": "Public domain",
   "author": "The original Uploader was Oven Fresh at English Wikipedia",
   "url": "https://commons.wikimedia.org/wiki/File:Blueberries.jpg"
+ },
+ {
+  "id": "fruit/berries-cloudberries",
+  "file": "cloudberries",
+  "license": "CC BY-SA 2.0",
+  "author": "Randi Hausken from Bærum, Norway",
+  "url": "https://commons.wikimedia.org/wiki/File:Cloudberries_(3804524774).jpg"
+ },
+ {
+  "id": "fruit/berries-cranberries",
+  "file": "cranberries",
+  "license": "CC BY-SA 4.0",
+  "author": "Corn cheese",
+  "url": "https://commons.wikimedia.org/wiki/File:Cranberries_in_bowl.jpg"
  },
  {
   "id": "fruit/berries-elderberries",
@@ -970,11 +1061,25 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "url": "https://commons.wikimedia.org/wiki/File:Stachelbeeren.jpg"
  },
  {
+  "id": "fruit/berries-mulberries",
+  "file": "mulberries",
+  "license": "CC BY-SA 4.0",
+  "author": "Elmer Centeno Guevarra",
+  "url": "https://commons.wikimedia.org/wiki/File:Mulberry_fruits_as_Appetizer.jpg"
+ },
+ {
   "id": "fruit/berries-raspberries",
   "file": "raspberries",
   "license": "CC BY-SA 4.0",
   "author": "Ivar Leidus",
   "url": "https://commons.wikimedia.org/wiki/File:Raspberries_(Rubus_idaeus).jpg"
+ },
+ {
+  "id": "fruit/berries-redcurrants",
+  "file": "redcurrants",
+  "license": "CC BY-SA 4.0",
+  "author": "Ivar Leidus",
+  "url": "https://commons.wikimedia.org/wiki/File:Redcurrant_(Ribes_rubrum)_fruits.jpg"
  },
  {
   "id": "fruit/berries-strawberries",
@@ -1215,6 +1320,20 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "url": "https://commons.wikimedia.org/wiki/File:Canary_melon_2010.jpg"
  },
  {
+  "id": "fruit/melons-cantaloupe",
+  "file": "cantaloupe",
+  "license": "Public domain",
+  "author": "Renee Comet (Photographer)",
+  "url": "https://commons.wikimedia.org/wiki/File:Cantaloupe.jpg"
+ },
+ {
+  "id": "fruit/melons-casaba",
+  "file": "casaba",
+  "license": "Public domain",
+  "author": "Yotoen",
+  "url": "https://commons.wikimedia.org/wiki/File:Honeydew.jpg"
+ },
+ {
   "id": "fruit/melons-crenshaw-melon",
   "file": "crenshaw-melon",
   "license": "CC BY-SA 2.0",
@@ -1271,6 +1390,13 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "url": "https://commons.wikimedia.org/wiki/File:Quince_(10895s).jpg"
  },
  {
+  "id": "fruit/stone-fruits-apricots",
+  "file": "apricots",
+  "license": "CC BY-SA 3.0",
+  "author": "Benjamint444",
+  "url": "https://commons.wikimedia.org/wiki/File:Apricot_whole444.jpg"
+ },
+ {
   "id": "fruit/stone-fruits-cherries",
   "file": "cherries",
   "license": "CC BY 2.0",
@@ -1285,6 +1411,13 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "url": "https://commons.wikimedia.org/wiki/File:Date_Fruits-Duo.jpg"
  },
  {
+  "id": "fruit/stone-fruits-longan",
+  "file": "longan",
+  "license": "Public domain",
+  "author": "Surukuku (Nelson Ramos-Lopes)",
+  "url": "https://commons.wikimedia.org/wiki/File:Frutos_Exóticos-LonganFruit-002.JPG"
+ },
+ {
   "id": "fruit/stone-fruits-lychees",
   "file": "lychees",
   "license": "CC BY-SA 3.0",
@@ -1297,6 +1430,13 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "license": "CC BY-SA 4.0",
   "author": "Ivar Leidus",
   "url": "https://commons.wikimedia.org/wiki/File:Mangos_-_single_and_halved.jpg"
+ },
+ {
+  "id": "fruit/stone-fruits-nectarines",
+  "file": "nectarines",
+  "license": "CC BY-SA 4.0",
+  "author": "Rhododendrites",
+  "url": "https://commons.wikimedia.org/wiki/File:Nectarine_on_white.jpg"
  },
  {
   "id": "fruit/stone-fruits-olives",
@@ -1341,6 +1481,13 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "url": "https://commons.wikimedia.org/wiki/File:Bananavarieties.jpg"
  },
  {
+  "id": "fruit/tropical-exotic-frui-cherimoya",
+  "file": "cherimoya",
+  "license": "CC BY-SA 2.5",
+  "author": "Hannes Grobe",
+  "url": "https://commons.wikimedia.org/wiki/File:Cherimoya_fruit_hg.jpg"
+ },
+ {
   "id": "fruit/tropical-exotic-frui-coconut",
   "file": "coconut",
   "license": "CC BY-SA 4.0",
@@ -1383,11 +1530,25 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "url": "https://commons.wikimedia.org/wiki/File:The_jackfruit_is_holding_on_to_the_tree.jpg"
  },
  {
+  "id": "fruit/tropical-exotic-frui-kiwi",
+  "file": "kiwi",
+  "license": "CC BY 4.0",
+  "author": "Prosperosity",
+  "url": "https://commons.wikimedia.org/wiki/File:Kiwifruit_varieties_20250621_205608.jpg"
+ },
+ {
   "id": "fruit/tropical-exotic-frui-mangosteen",
   "file": "mangosteen",
   "license": "CC BY-SA 4.0",
   "author": "Basile Morin",
   "url": "https://commons.wikimedia.org/wiki/File:Sweet_mangosteen.jpg"
+ },
+ {
+  "id": "fruit/tropical-exotic-frui-papayas",
+  "file": "papayas",
+  "license": "CC0",
+  "author": "Joe deSousa",
+  "url": "https://stocksnap.io/photo/fruit-papaya-3SWC1TTVYS"
  },
  {
   "id": "fruit/tropical-exotic-frui-passion-fruit",
@@ -1474,6 +1635,13 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "url": "https://commons.wikimedia.org/wiki/File:Croissant-Petr_Kratochvil.jpg"
  },
  {
+  "id": "grains-bread/breads-rolls-dinner-rolls",
+  "file": "dinner-rolls",
+  "license": "CC BY 2.0",
+  "author": "jeffreyw",
+  "url": "https://commons.wikimedia.org/wiki/File:Fresh_hot_dinner_rolls_(8214213532).jpg"
+ },
+ {
   "id": "grains-bread/breads-rolls-english-muffin",
   "file": "english-muffin",
   "license": "CC BY-SA 2.0",
@@ -1514,6 +1682,13 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "license": "CC BY-SA 3.0",
   "author": "Azure Dragon of the East",
   "url": "https://commons.wikimedia.org/wiki/File:Pita_Bread.jpg"
+ },
+ {
+  "id": "grains-bread/breads-rolls-pumpernickel",
+  "file": "pumpernickel",
+  "license": "CC BY-SA 3.0",
+  "author": "Matt314",
+  "url": "https://commons.wikimedia.org/wiki/File:Pumpernickel.jpg"
  },
  {
   "id": "grains-bread/breads-rolls-rye-bread",
@@ -1586,6 +1761,13 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "url": "https://commons.wikimedia.org/wiki/File:Dorset_Cereals_muesli.jpg"
  },
  {
+  "id": "grains-bread/breakfast-cereals-oatmeal",
+  "file": "oatmeal",
+  "license": "Public domain",
+  "author": "Renee Comet (Photographer)",
+  "url": "https://commons.wikimedia.org/wiki/File:Oatmeal_(1).jpg"
+ },
+ {
   "id": "grains-bread/breakfast-cereals-puffed-rice",
   "file": "puffed-rice",
   "license": "CC BY-SA 3.0",
@@ -1598,6 +1780,13 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "license": "CC BY 2.0",
   "author": "Nick Saltmarsh from London, UK",
   "url": "https://commons.wikimedia.org/wiki/File:Two_shredded_wheat.jpg"
+ },
+ {
+  "id": "grains-bread/crackers-savory-bake-breadsticks",
+  "file": "breadsticks",
+  "license": "CC0",
+  "author": "Shisma",
+  "url": "https://commons.wikimedia.org/wiki/File:Grissini_in_Krug.jpg"
  },
  {
   "id": "grains-bread/crackers-savory-bake-corn-bread",
@@ -1815,6 +2004,13 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "license": "CC BY-SA 3.0",
   "author": "Myself",
   "url": "https://commons.wikimedia.org/wiki/File:Bulgur.jpg"
+ },
+ {
+  "id": "grains-bread/pasta-noodles-couscous",
+  "file": "couscous",
+  "license": "CC0",
+  "author": "DHBW Mosbach",
+  "url": "https://www.flickr.com/photos/201808337@N04/55028632261"
  },
  {
   "id": "grains-bread/pasta-noodles-fettuccine",
@@ -2041,11 +2237,60 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "url": "https://commons.wikimedia.org/wiki/File:Boiled_buckwheat_groats.jpg"
  },
  {
+  "id": "grains-bread/pseudocereals-chia",
+  "file": "chia",
+  "license": "CC0",
+  "author": "Fumikas Sagisavas",
+  "url": "https://commons.wikimedia.org/wiki/File:Mexican_chia_seeds_(2).jpg"
+ },
+ {
+  "id": "grains-bread/pseudocereals-quinoa",
+  "file": "quinoa",
+  "license": "CC0",
+  "author": "Fumikas Sagisavas",
+  "url": "https://commons.wikimedia.org/wiki/File:Bolivian_tricolor_quinoa_(2).jpg"
+ },
+ {
+  "id": "grains-bread/true-cereal-grains-barley",
+  "file": "barley",
+  "license": "CC BY-SA 4.0",
+  "author": "Sanjay Acharya",
+  "url": "https://commons.wikimedia.org/wiki/File:Barley_Seeds.jpg"
+ },
+ {
   "id": "grains-bread/true-cereal-grains-corn-maize",
   "file": "corn-maize",
   "license": "CC BY-SA 3.0",
   "author": "Andrey Butko",
   "url": "https://commons.wikimedia.org/wiki/File:Ab_food_07.jpg"
+ },
+ {
+  "id": "grains-bread/true-cereal-grains-millet",
+  "file": "millet",
+  "license": "CC BY-SA 3.0",
+  "author": "Sengai Podhuvan",
+  "url": "https://commons.wikimedia.org/wiki/File:Food_grain_pearl_millet_1.jpg"
+ },
+ {
+  "id": "grains-bread/true-cereal-grains-oats",
+  "file": "oats",
+  "license": "Public domain",
+  "author": "en:user:Hankwang",
+  "url": "https://commons.wikimedia.org/wiki/File:Rolled_oats.jpg"
+ },
+ {
+  "id": "grains-bread/true-cereal-grains-rice",
+  "file": "rice",
+  "license": "CC0",
+  "author": "Douglas Perkins",
+  "url": "https://commons.wikimedia.org/wiki/File:A_bowl_of_rice.jpg"
+ },
+ {
+  "id": "grains-bread/true-cereal-grains-sorghum",
+  "file": "sorghum",
+  "license": "CC BY-SA 4.0",
+  "author": "Salil Kumar Mukherjee",
+  "url": "https://commons.wikimedia.org/wiki/File:A_plate_of_sorghum_grain.jpg"
  },
  {
   "id": "meat-poultry/beef-offal-beef-liver",
@@ -2116,6 +2361,13 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "license": "CC BY 4.0",
   "author": "Poupou l'quourouce",
   "url": "https://commons.wikimedia.org/wiki/File:Preparing_Chicken_Liver_02.JPG"
+ },
+ {
+  "id": "meat-poultry/chicken-drumstick",
+  "file": "drumstick",
+  "license": "Public domain",
+  "author": "chooyutshing",
+  "url": "https://www.flickr.com/photos/25802865@N08/55590361844"
  },
  {
   "id": "meat-poultry/chicken-ground-chicken",
@@ -2291,6 +2543,13 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "license": "CC BY-SA 3.0",
   "author": "Gunawan Kartapranata",
   "url": "https://commons.wikimedia.org/wiki/File:Balinese_Roasted_Pork_Ribs_-_Iga_Babi_Panggang_Bali.JPG"
+ },
+ {
+  "id": "meat-poultry/fresh-pork-cuts-center-cut-chop",
+  "file": "center-cut-chop",
+  "license": "CC BY 2.0",
+  "author": "penny from Oakland, California, USA",
+  "url": "https://commons.wikimedia.org/wiki/File:Pork_chops_167541218.jpg"
  },
  {
   "id": "meat-poultry/fresh-pork-cuts-ground-pork",
@@ -2531,6 +2790,20 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "url": "https://commons.wikimedia.org/wiki/File:Oreja_de_Cerdo_roal.jpg"
  },
  {
+  "id": "meat-poultry/pork-offal-heart",
+  "file": "heart",
+  "license": "CC0",
+  "author": "Fumikas Sagisavas",
+  "url": "https://commons.wikimedia.org/wiki/File:Pig_hearts.jpg"
+ },
+ {
+  "id": "meat-poultry/pork-offal-kidney",
+  "file": "kidney",
+  "license": "CC0",
+  "author": "Fumikas Sagisavas",
+  "url": "https://commons.wikimedia.org/wiki/File:Pork_kidneys.jpg"
+ },
+ {
   "id": "meat-poultry/pork-offal-trotters",
   "file": "trotters",
   "license": "CC BY-SA 2.0",
@@ -2699,6 +2972,13 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "url": "https://commons.wikimedia.org/wiki/File:Porterhouse_steaks_grilling_barbecue_grills_meat.jpg"
  },
  {
+  "id": "meat-poultry/steaks-roasts-tenderloin",
+  "file": "tenderloin",
+  "license": "CC BY-SA 2.0",
+  "author": "stu_spivack",
+  "url": "https://commons.wikimedia.org/wiki/File:Beef_tenderloin_picture.jpg"
+ },
+ {
   "id": "meat-poultry/steaks-roasts-tri-tip",
   "file": "tri-tip",
   "license": "CC BY 2.0",
@@ -2725,6 +3005,13 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "license": "CC BY 2.0",
   "author": "HarshLight",
   "url": "https://commons.wikimedia.org/wiki/File:Slow-roasted_Turkey_Clubhouse.jpg"
+ },
+ {
+  "id": "meat-poultry/turkey-whole-turkey",
+  "file": "whole-turkey",
+  "license": "CC BY 2.0",
+  "author": "Jim, the Photographer",
+  "url": "https://commons.wikimedia.org/wiki/File:Roast_turkey_from_fall_season.jpg"
  },
  {
   "id": "meat-poultry/veal-ground-veal",
@@ -3021,6 +3308,13 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "url": "https://commons.wikimedia.org/wiki/File:Yogurtland_Yogurt_High_Res_blue_gradient_bg_2.webp"
  },
  {
+  "id": "milk-cheese/cream-butter-frozen--gelato",
+  "file": "gelato",
+  "license": "CC BY-SA 4.0",
+  "author": "Famartin",
+  "url": "https://commons.wikimedia.org/wiki/File:2021-12-23_19_48_48_Chocolate_gelato_in_Ashburn,_Loudoun_County,_Virginia.jpg"
+ },
+ {
   "id": "milk-cheese/cream-butter-frozen--heavy-whipping-cream",
   "file": "heavy-whipping-cream",
   "license": "CC BY-SA 2.0",
@@ -3040,6 +3334,13 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "license": "CC BY 2.0",
   "author": "Kyle May",
   "url": "https://commons.wikimedia.org/wiki/File:Cream_Drop.jpg"
+ },
+ {
+  "id": "milk-cheese/cream-butter-frozen--sherbet",
+  "file": "sherbet",
+  "license": "Public domain",
+  "author": "Renee Comet (photographer)",
+  "url": "https://commons.wikimedia.org/wiki/File:RaspberrySherbet.jpg"
  },
  {
   "id": "milk-cheese/fluid-cultured-milks-acidophilus-milk",
@@ -3082,6 +3383,13 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "license": "CC BY-SA 4.0",
   "author": "Superbass",
   "url": "https://commons.wikimedia.org/wiki/File:2016-03-26-Gezuckerte_Kondensmilch-4699.jpg"
+ },
+ {
+  "id": "milk-cheese/fluid-cultured-milks-whole-milk",
+  "file": "whole-milk",
+  "license": "CC BY 2.0",
+  "author": "NIAID",
+  "url": "https://commons.wikimedia.org/wiki/File:Glass_of_Milk_(33657535532).jpg"
  },
  {
   "id": "milk-cheese/plant-based-dairy-al-almond-milk",
@@ -3180,6 +3488,13 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "license": "CC BY-SA 2.0",
   "author": "Andy Melton from Lancing, TN, USA",
   "url": "https://commons.wikimedia.org/wiki/File:Bowl_of_chili_with_sour_cream_and_cheese.jpg"
+ },
+ {
+  "id": "soups-sauces-meals/animal-fats-butter",
+  "file": "butter",
+  "license": "Public domain",
+  "author": "Meanos",
+  "url": "https://commons.wikimedia.org/wiki/File:Butter_block.JPG"
  },
  {
   "id": "soups-sauces-meals/animal-fats-cod-liver-oil",
@@ -3306,6 +3621,13 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "license": "CC BY-SA 3.0",
   "author": "Ivar Leidus",
   "url": "https://commons.wikimedia.org/wiki/File:Origanum_vulgare_-_harilik_pune.jpg"
+ },
+ {
+  "id": "soups-sauces-meals/culinary-herbs-parsley",
+  "file": "parsley",
+  "license": "Public domain",
+  "author": "Andrikkos",
+  "url": "https://commons.wikimedia.org/wiki/File:Petroselinum_crispum_leaves.png"
  },
  {
   "id": "soups-sauces-meals/culinary-herbs-rosemary",
@@ -3616,6 +3938,13 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "url": "https://commons.wikimedia.org/wiki/File:Worcester_Sauce_001.jpg"
  },
  {
+  "id": "soups-sauces-meals/seasoning-blends-sal-five-spice-powder",
+  "file": "five-spice-powder",
+  "license": "CC BY-SA 2.0",
+  "author": "Tim Sackton",
+  "url": "https://commons.wikimedia.org/wiki/File:Five_spices_detailed.jpg"
+ },
+ {
   "id": "soups-sauces-meals/seasoning-blends-sal-garam-masala",
   "file": "garam-masala",
   "license": "CC BY 3.0",
@@ -3656,6 +3985,13 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "license": "CC BY-SA 3.0",
   "author": "JJ Harrison ( jjharrison89@facebook.com ) (tilt correction).",
   "url": "https://commons.wikimedia.org/wiki/File:Salt_Farmers_-_Pak_Thale-edit1.jpg"
+ },
+ {
+  "id": "soups-sauces-meals/seasoning-blends-sal-table-salt",
+  "file": "table-salt",
+  "license": "CC BY-SA 4.0",
+  "author": "Poyraz 72",
+  "url": "https://commons.wikimedia.org/wiki/File:Table_salt_with_salt_shaker_V1.jpg"
  },
  {
   "id": "soups-sauces-meals/seasoning-blends-sal-za-atar",
@@ -3845,6 +4181,13 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "license": "Public domain",
   "author": "Miansari66",
   "url": "https://commons.wikimedia.org/wiki/File:Fenugreek_seed.JPG"
+ },
+ {
+  "id": "soups-sauces-meals/spices-ginger",
+  "file": "ginger",
+  "license": "CC BY-SA 4.0",
+  "author": "Sanjay Acharya",
+  "url": "https://commons.wikimedia.org/wiki/File:Ginger_Root.jpg"
  },
  {
   "id": "soups-sauces-meals/spices-juniper-berries",
@@ -4083,6 +4426,13 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "license": "CC BY-SA 3.0",
   "author": "No machine-readable author provided. Interiot~commonswiki assumed (based on copyright claims).",
   "url": "https://commons.wikimedia.org/wiki/File:Custard.jpg"
+ },
+ {
+  "id": "sweets-snacks/jams-jellies-sweet-d-fruit-jam",
+  "file": "fruit-jam",
+  "license": "CC0",
+  "author": "Alabama Extension",
+  "url": "https://commons.wikimedia.org/wiki/File:Comparison_of_Strawberry_Jam_and_Jelly.jpg"
  },
  {
   "id": "sweets-snacks/jams-jellies-sweet-d-gelatin-desserts",
@@ -4421,6 +4771,13 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "url": "https://commons.wikimedia.org/wiki/File:Mmm..._sliders_and_deep_fried_hash_browns_(7958927842).jpg"
  },
  {
+  "id": "takeout-fast/quick-service-items-hot-dogs",
+  "file": "hot-dogs",
+  "license": "Public domain",
+  "author": "Renee Comet (photographer)",
+  "url": "https://commons.wikimedia.org/wiki/File:NCI_Visuals_Food_Hot_Dog.jpg"
+ },
+ {
   "id": "takeout-fast/quick-service-items-milkshakes",
   "file": "milkshakes",
   "license": "Public domain",
@@ -4484,11 +4841,25 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "url": "https://commons.wikimedia.org/wiki/File:Sea_lettuce_in_Brofjorden_1_-_cropped.jpg"
  },
  {
+  "id": "vegetables/algae-sea-vegetables-spirulina",
+  "file": "spirulina",
+  "license": "Public domain",
+  "author": "Perdita",
+  "url": "https://commons.wikimedia.org/wiki/File:Spirulina_tablets.jpg"
+ },
+ {
   "id": "vegetables/algae-sea-vegetables-wakame",
   "file": "wakame",
   "license": "CC0",
   "author": "Fumikas Sagisavas",
   "url": "https://commons.wikimedia.org/wiki/File:Salted_wakame_leaves.jpg"
+ },
+ {
+  "id": "vegetables/alliums-chives",
+  "file": "chives",
+  "license": "CC0",
+  "author": "Lydia Jacobs",
+  "url": "https://commons.wikimedia.org/wiki/File:Chives1.jpg"
  },
  {
   "id": "vegetables/alliums-garlic",
@@ -4608,6 +4979,13 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "license": "CC BY-SA 3.0",
   "author": "Evelyn Gunn",
   "url": "https://commons.wikimedia.org/wiki/File:Savoy_Cabbage.jpg"
+ },
+ {
+  "id": "vegetables/cruciferous-vegetabl-turnips",
+  "file": "turnips",
+  "license": "Public domain",
+  "author": "Evan-Amos",
+  "url": "https://commons.wikimedia.org/wiki/File:CSA-Tokyo-Turnips.jpg"
  },
  {
   "id": "vegetables/dark-green-leafy-veg-bok-choy",
@@ -4769,6 +5147,20 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "license": "CC BY-SA 4.0",
   "author": "Susan Slater",
   "url": "https://commons.wikimedia.org/wiki/File:1_-_button_mushrooms.jpg"
+ },
+ {
+  "id": "vegetables/gourds-squashes-frui-bitter-melon",
+  "file": "bitter-melon",
+  "license": "CC0",
+  "author": "Downtowngal",
+  "url": "https://commons.wikimedia.org/wiki/File:Bangladeshi_bitter_melon.jpg"
+ },
+ {
+  "id": "vegetables/gourds-squashes-frui-chayote",
+  "file": "chayote",
+  "license": "CC0",
+  "author": "စာကလေး",
+  "url": "https://commons.wikimedia.org/wiki/File:Chayote_Tee.jpg"
  },
  {
   "id": "vegetables/gourds-squashes-frui-cucumber",

@@ -773,6 +773,7 @@ export const fr: Record<Key, string> = {
   "myday.saving": "Enregistrement.",
   "myday.save": "Enregistrer",
   "myday.cancel": "Annuler",
+  "myday.done": "Terminé",
   "myday.addOwn": "Ajouter ma propre tâche",
   "myday.addShort": "Ajouter",
   "myday.pickTitle": "Ajouter : {time}",

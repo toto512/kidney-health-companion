@@ -170,6 +170,8 @@ export default function MyDayTasks() {
           </Panel>
         ) : null}
 
+        {!form && !pick && list && list.length > 0 ? <BigButton label={t('myday.done')} onPress={goBack} /> : null}
+
         {!form && !pick && list && canAddMore(list.length) ? (
           <>
             <BigButton label={t('myday.addOwn')} onPress={() => { setErr(''); setForm({ id: null, template: null, title: '', time: 'morning', days: EVERY_DAY }); }} />
@@ -181,7 +183,7 @@ export default function MyDayTasks() {
         ) : null}
         {list && !canAddMore(list.length) && !form && !pick ? <Body>{t('myday.full', { max: MAX_TASKS })}</Body> : null}
 
-        <BigButton variant="secondary" label={t('myday.back')} onPress={goBack} />
+        {!form && !pick ? <BigButton label={t('myday.done')} onPress={goBack} /> : <BigButton variant="secondary" label={t('myday.back')} onPress={goBack} />}
         <DisclaimerFooter />
       </Screen>
     </ScrollView>

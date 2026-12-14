@@ -19,7 +19,8 @@ describe('food photos', () => {
       expect(seen.has(p.id)).toBe(false);
       seen.add(p.id);
       expect(existsSync(join(__dirname, '../../assets/food-photos', `${p.file}.webp`))).toBe(true);
-      expect(p.url).toMatch(/^https:\/\/commons\.wikimedia\.org\//);
+      // Commons for almost all photos; three CC0/public domain photos come from Openverse sources (Flickr, StockSnap).
+      expect(p.url).toMatch(/^https:\/\/(commons\.wikimedia\.org|www\.flickr\.com|stocksnap\.io)\//);
     }
   });
   it('never uses one photo for two foods', () => {

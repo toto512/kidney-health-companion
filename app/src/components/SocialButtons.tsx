@@ -34,6 +34,7 @@ export function SocialButtons({ verb }: { verb: 'Sign in' | 'Sign up' }) {
       {PROVIDERS.map((p) => (
         <BigButton key={p} variant="secondary" label={t(verb === 'Sign in' ? 'auth.signInWith' : 'auth.signUpWith', { provider: SOCIAL_LABELS[p] })} disabled={busy} onPress={() => go(p)} />
       ))}
+      <Body>{t('auth.socialHint')}</Body>
       {err ? <Body tone="danger">{err}</Body> : null}
     </View>
   );

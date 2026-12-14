@@ -57,6 +57,7 @@ export const en = {
   "auth.errNetwork": "Cannot reach the server. Check your internet connection.",
   "auth.errFailed": "Sign-in failed. Check your email and password, then try again.",
   "auth.or": "or",
+  "auth.socialHint": "On the next screen, scroll down and tap Continue.",
   "auth.signInWith": "Sign in with {provider}",
   "auth.signUpWith": "Sign up with {provider}",
   "auth.newHere": "New here? Create an account",

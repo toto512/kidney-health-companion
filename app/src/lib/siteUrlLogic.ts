@@ -21,12 +21,16 @@ const clean = (raw: string): URL | null => {
 // EXPO_PUBLIC_SITE_URL wins when it is a real https address (production). When it is unset or only a local address, a page opened
 // from a local or network address (for example http://192.168.148.118:8081 on a phone) returns to that same address. Otherwise
 // Supabase falls back to its Site URL (localhost) and the phone cannot reach it. The address must also be in the Supabase redirect list.
-export function resolveSiteUrl(env: string | undefined, origin: string | undefined): string | undefined {
+// basePath (EXPO_PUBLIC_BASE_PATH, for example /beta) is the sub-path the web app is published under; it is appended to the result.
+// Only a single plain segment is accepted, anything else is ignored.
+export function resolveSiteUrl(env: string | undefined, origin: string | undefined, basePath?: string): string | undefined {
+  const sub = /^\/[A-Za-z0-9_-]+$/.test((basePath ?? '').trim()) ? (basePath ?? '').trim() : '';
+  const out = (o: string | undefined) => (o ? o + sub : undefined);
   const configured = clean((env ?? '').trim());
-  if (configured && !isLocalHost(configured.hostname)) return configured.origin;
+  if (configured && !isLocalHost(configured.hostname)) return out(configured.origin);
   const page = clean((origin ?? '').trim());
-  if (page && isLocalHost(page.hostname)) return page.origin;
-  return configured?.origin ?? page?.origin;
+  if (page && isLocalHost(page.hostname)) return out(page.origin);
+  return out(configured?.origin ?? page?.origin);
 }
 
 // True when this page was opened from a password-reset email link (the link puts type=recovery in the URL hash).

@@ -21,6 +21,13 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
+      # Public build-time values for the /beta web app (repository Variables, not Secrets). If any of the first three is empty, /beta is skipped.
+      EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+      EXPO_PUBLIC_TURNSTILE_SITEKEY: ${{ vars.EXPO_PUBLIC_TURNSTILE_SITEKEY }}
+      EXPO_PUBLIC_SOCIAL_PROVIDERS: ${{ vars.EXPO_PUBLIC_SOCIAL_PROVIDERS }}
+      EXPO_PUBLIC_SITE_URL: https://health.carciente.ca
+      EXPO_PUBLIC_BASE_PATH: /beta
       FILES: privacy.html terms.html captcha-native.html captcha-native.js index.html manifest.webmanifest icon.svg apple-touch-icon.png .nojekyll CNAME
     steps:
       - name: Publish allow-listed files to gh-pages
@@ -37,6 +44,20 @@ jobs:
             d=$(git -C src log -1 --format=%cd --date=format:'%B %-d, %Y' -- "$f")
             sed -i "s/@@EFFECTIVE_DATE@@/$d/" "site/$f"
           done
+          # Test copy of the new app under /beta. The old pages above stay exactly as they are; a failure here never blocks them.
+          if [ -n "$EXPO_PUBLIC_SUPABASE_URL" ] && [ -n "$EXPO_PUBLIC_SUPABASE_ANON_KEY" ] && [ -n "$EXPO_PUBLIC_TURNSTILE_SITEKEY" ]; then
+            if (cd src/app && npm ci --no-audit --no-fund && npm run export:web && node scripts/spa-routes.mjs && sed -i 's#<head>#<head><meta name="robots" content="noindex">#' dist/index.html); then
+              mkdir site/beta
+              cp -r src/app/dist/. site/beta/
+              for r in $(cd src/app/dist && find . -mindepth 2 -name index.html -printf '%h\n'); do
+                sed -i 's#<head>#<head><meta name="robots" content="noindex">#' "site/beta/$r/index.html"
+              done
+            else
+              echo "::warning::Beta build failed; publishing the old site only"
+            fi
+          else
+            echo "::warning::EXPO_PUBLIC_SUPABASE_URL, EXPO_PUBLIC_SUPABASE_ANON_KEY or EXPO_PUBLIC_TURNSTILE_SITEKEY is not set as a repository variable; /beta skipped"
+          fi
           cd site
           git init -q -b gh-pages
           git config user.name "github-actions[bot]"

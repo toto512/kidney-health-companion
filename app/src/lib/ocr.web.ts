@@ -8,7 +8,7 @@ const MAX_PAGES = 5;
 
 async function ocrImage(source: string | HTMLCanvasElement, onProgress?: (p: number) => void): Promise<string> {
   const { createWorker } = await import('tesseract.js');
-  const base = `${globalThis.location.origin}/ocr`;
+  const base = `${globalThis.location.origin}${process.env.EXPO_PUBLIC_BASE_PATH ?? ''}/ocr`;
   const worker = await createWorker(['eng', 'fra'], 1, { workerPath: `${base}/worker.min.js`, workerBlobURL: false, corePath: `${base}/core`, langPath: `${base}/lang`, logger: (m: { status: string; progress: number }) => { if (m.status === 'recognizing text') onProgress?.(m.progress); } });
   try {
     const { data } = await worker.recognize(source as never);

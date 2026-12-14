@@ -35,3 +35,12 @@ jobs:
       - name: Web export
         working-directory: src/app
         run: npm run export:web
+      - name: Web export under /beta (test publish path)
+        working-directory: src/app
+        env:
+          EXPO_PUBLIC_BASE_PATH: /beta
+        run: |
+          npm run export:web
+          node scripts/spa-routes.mjs
+          grep -q '/beta/_expo/static/js/web/' dist/index.html
+          test -f dist/sign-in/index.html

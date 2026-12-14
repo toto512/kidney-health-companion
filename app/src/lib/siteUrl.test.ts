@@ -31,6 +31,20 @@ describe('resolveSiteUrl', () => {
   });
 });
 
+describe('resolveSiteUrl with a sub-path (test publish under /beta)', () => {
+  it('appends the sub-path to the configured address and to the page origin', () => {
+    expect(resolveSiteUrl('https://health.carciente.ca', 'https://health.carciente.ca', '/beta')).toBe('https://health.carciente.ca/beta');
+    expect(resolveSiteUrl(undefined, 'https://health.carciente.ca', '/beta')).toBe('https://health.carciente.ca/beta');
+    expect(resolveSiteUrl(undefined, 'http://localhost:8081', '/beta')).toBe('http://localhost:8081/beta');
+  });
+  it('ignores empty or unsafe sub-paths', () => {
+    for (const b of [undefined, '', '/', '/a/b', 'beta', '//evil.example', '/b?x=1', '/b#h', '/ b']) expect(resolveSiteUrl('https://health.carciente.ca', undefined, b), String(b)).toBe('https://health.carciente.ca');
+  });
+  it('still refuses public http addresses', () => {
+    expect(resolveSiteUrl('http://example.com', undefined, '/beta')).toBeUndefined();
+  });
+});
+
 describe('hashIsRecovery', () => {
   it('detects a reset link and ignores other links', () => {
     expect(hashIsRecovery('#access_token=abc&refresh_token=x&type=recovery')).toBe(true);

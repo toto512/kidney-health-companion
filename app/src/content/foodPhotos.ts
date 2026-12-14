@@ -191,7 +191,6 @@ export const FOOD_PHOTO: Record<string, ImageSourcePropType> = {
   'fruit/grapes-dried-fruits-sultanas': require('../../assets/food-photos/sultanas.webp'),
   'fruit/melons-canary-melon': require('../../assets/food-photos/canary-melon.webp'),
   'fruit/melons-cantaloupe': require('../../assets/food-photos/cantaloupe.webp'),
-  'fruit/melons-casaba': require('../../assets/food-photos/casaba.webp'),
   'fruit/melons-crenshaw-melon': require('../../assets/food-photos/crenshaw-melon.webp'),
   'fruit/melons-galia-melon': require('../../assets/food-photos/galia-melon.webp'),
   'fruit/melons-honeydew': require('../../assets/food-photos/honeydew.webp'),

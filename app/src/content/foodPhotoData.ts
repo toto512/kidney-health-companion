@@ -1327,13 +1327,6 @@ export const FOOD_PHOTO_INFO: FoodPhotoInfo[] = [
   "url": "https://commons.wikimedia.org/wiki/File:Cantaloupe.jpg"
  },
  {
-  "id": "fruit/melons-casaba",
-  "file": "casaba",
-  "license": "Public domain",
-  "author": "Yotoen",
-  "url": "https://commons.wikimedia.org/wiki/File:Honeydew.jpg"
- },
- {
   "id": "fruit/melons-crenshaw-melon",
   "file": "crenshaw-melon",
   "license": "CC BY-SA 2.0",

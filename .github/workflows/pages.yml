@@ -28,7 +28,7 @@ jobs:
       EXPO_PUBLIC_SOCIAL_PROVIDERS: ${{ vars.EXPO_PUBLIC_SOCIAL_PROVIDERS }}
       EXPO_PUBLIC_SITE_URL: https://health.carciente.ca
       EXPO_PUBLIC_BASE_PATH: /beta
-      FILES: privacy.html terms.html captcha-native.html captcha-native.js index.html manifest.webmanifest icon.svg apple-touch-icon.png .nojekyll CNAME
+      FILES: privacy.html terms.html google5d6d14a1683a7e60.html captcha-native.html captcha-native.js index.html manifest.webmanifest icon.svg apple-touch-icon.png .nojekyll CNAME
     steps:
       - name: Publish allow-listed files to gh-pages
         run: |

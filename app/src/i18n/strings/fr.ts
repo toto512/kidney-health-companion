@@ -58,6 +58,7 @@ export const fr: Record<Key, string> = {
   "auth.errNetwork": "Impossible de joindre le serveur. Vérifiez votre connexion Internet.",
   "auth.errFailed": "La connexion a échoué. Vérifiez votre courriel et votre mot de passe, puis réessayez.",
   "auth.or": "ou",
+  "auth.socialHint": "Sur l’écran suivant, faites défiler vers le bas et touchez Continuer.",
   "auth.signInWith": "Se connecter avec {provider}",
   "auth.signUpWith": "S’inscrire avec {provider}",
   "auth.newHere": "Nouveau ici ? Créer un compte",

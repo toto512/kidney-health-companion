@@ -58,6 +58,7 @@ export const es: Record<Key, string> = {
   "auth.errNetwork": "No se puede conectar con el servidor. Revise su conexión a internet.",
   "auth.errFailed": "No se pudo iniciar sesión. Revise su correo y su contraseña e inténtelo de nuevo.",
   "auth.or": "o",
+  "auth.socialHint": "En la pantalla siguiente, desplácese hacia abajo y toque Continuar.",
   "auth.signInWith": "Iniciar sesión con {provider}",
   "auth.signUpWith": "Registrarse con {provider}",
   "auth.newHere": "¿Es nuevo aquí? Cree una cuenta",

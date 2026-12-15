@@ -58,6 +58,7 @@ export const he: Record<Key, string> = {
   "auth.errNetwork": "לא ניתן להגיע לשרת. בדקו את חיבור האינטרנט.",
   "auth.errFailed": "ההתחברות נכשלה. בדקו את האימייל והסיסמה ונסו שוב.",
   "auth.or": "או",
+  "auth.socialHint": "במסך הבא, גללו למטה ולחצו על המשך.",
   "auth.signInWith": "התחברות עם {provider}",
   "auth.signUpWith": "הרשמה עם {provider}",
   "auth.newHere": "חדשים כאן? פתחו חשבון",

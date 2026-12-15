@@ -98,6 +98,7 @@ export default function MyDay() {
           </View>
         )) : null}
         {tasks ? <BigButton variant={tasks.length === 0 ? undefined : 'secondary'} label={tasks.length === 0 ? t('myday.start') : t('myday.change')} onPress={() => router.push('/feature/my-day-tasks')} /> : null}
+        {tasks && tasks.length > 0 ? <BigButton label={t('myday.done')} onPress={() => router.replace('/')} /> : null}
         <Body>{t('myday.note')}</Body>
         <BigButton variant="secondary" label={t('myday.back')} onPress={goBack} />
         <DisclaimerFooter />

@@ -145,11 +145,16 @@ export default function MyDayTasks() {
               <Body>{t('myday.pickSlots', { n: room })}</Body>
               {room > 0 ? <BigButton variant="secondary" label={t('myday.addOwn')} onPress={() => { setErr(''); setForm({ id: null, template: null, title: '', time: pick.time, days: pick.days }); setPick(null); }} /> : <Body tone="danger">{t('myday.pickFull')}</Body>}
               {available.length === 0 ? <Body>{t('myday.pickAllAdded')}</Body> : null}
-              {habits.length > 0 ? <H2>{t('myday.pickHabits')}</H2> : null}
-              {habits.length > 0 ? <Body>{t('myday.pickHabitsNote')}</Body> : null}
-              {habits.map(row)}
-              {chores.length > 0 ? <H2>{t('myday.pickChores')}</H2> : null}
-              {chores.map(row)}
+              {available.length > 0 ? (
+                // Fixed-height scrolling box: the list can grow, the buttons below stay in view.
+                <ScrollView nestedScrollEnabled persistentScrollbar style={{ maxHeight: 320, borderWidth: 2, borderColor: color.border, borderRadius: 16 }} contentContainerStyle={{ padding: 8 }}>
+                  {habits.length > 0 ? <H2>{t('myday.pickHabits')}</H2> : null}
+                  {habits.length > 0 ? <Body>{t('myday.pickHabitsNote')}</Body> : null}
+                  {habits.map(row)}
+                  {chores.length > 0 ? <H2>{t('myday.pickChores')}</H2> : null}
+                  {chores.map(row)}
+                </ScrollView>
+              ) : null}
               {pick.keys.some((k) => !isHabit(k)) ? <DayPicker label={t('myday.daysLabel')} value={pick.days} onChange={(v) => { setPick({ ...pick, days: v }); setErr(''); }} /> : null}
               <BigButton label={busy ? t('myday.saving') : t('myday.pickSave')} disabled={busy} onPress={() => void savePick()} />
               <BigButton variant="secondary" label={t('myday.cancel')} onPress={() => { setPick(null); setErr(''); }} />

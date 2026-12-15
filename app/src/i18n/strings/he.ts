@@ -773,6 +773,7 @@ export const he: Record<Key, string> = {
   "myday.saving": "שומר.",
   "myday.save": "שמירה",
   "myday.cancel": "ביטול",
+  "myday.done": "סיום",
   "myday.addOwn": "הוספת משימה משלי",
   "myday.addShort": "הוספה",
   "myday.pickTitle": "הוספה: {time}",

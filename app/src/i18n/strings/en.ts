@@ -772,6 +772,7 @@ export const en = {
   "myday.saving": "Saving.",
   "myday.save": "Save",
   "myday.cancel": "Cancel",
+  "myday.done": "Done",
   "myday.addOwn": "Add my own task",
   "myday.addShort": "Add",
   "myday.pickTitle": "Add to {time}",

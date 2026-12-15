@@ -176,9 +176,14 @@ export default function MyDayTasks() {
           <>
             <BigButton label={t('myday.addOwn')} onPress={() => { setErr(''); setForm({ id: null, template: null, title: '', time: 'morning', days: EVERY_DAY }); }} />
             {menu.length ? <H2>{t('myday.menuTitle')}</H2> : <Body>{t('myday.menuAllAdded')}</Body>}
-            {menu.map((tp) => (
-              <BigButton key={tp.key} variant="secondary" label={templateName(t, tp.key)} onPress={() => { setErr(''); setForm({ id: null, template: tp.key, title: '', time: tp.time, days: tp.days }); }} />
-            ))}
+            {menu.length ? (
+              // Fixed-height scrolling box: the long menu scrolls inside, so Add my own and Done stay in view.
+              <ScrollView nestedScrollEnabled persistentScrollbar style={{ maxHeight: 340, borderWidth: 2, borderColor: color.border, borderRadius: 16 }} contentContainerStyle={{ padding: 8, gap: 8 }}>
+                {menu.map((tp) => (
+                  <BigButton key={tp.key} variant="secondary" label={templateName(t, tp.key)} onPress={() => { setErr(''); setForm({ id: null, template: tp.key, title: '', time: tp.time, days: tp.days }); }} />
+                ))}
+              </ScrollView>
+            ) : null}
           </>
         ) : null}
         {list && !canAddMore(list.length) && !form && !pick ? <Body>{t('myday.full', { max: MAX_TASKS })}</Body> : null}

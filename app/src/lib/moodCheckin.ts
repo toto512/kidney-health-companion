@@ -87,6 +87,9 @@ export const MOOD_ACTIONS: Record<Mood, MoodAction[]> = {
   off: ['emergency', 'callSomeone', 'addRest'],
   low: ['needTalk', 'callSomeone', 'breathe'],
 };
+/** Music offered after a mood tap. Good gets the livelier list. Every other mood gets the gentle list, except "off" (unwell), which gets none so its shortcuts stay first. */
+export type MoodMusic = 'gentle' | 'lively' | null;
+export const MOOD_MUSIC: Record<Mood, MoodMusic> = { good: 'lively', neutral: 'gentle', mixed: 'gentle', drained: 'gentle', low: 'gentle', off: null };
 /** Breathing screen steps, in order. Moved through by tapping Next; no timer. */
 export const BREATH_STEPS = ['in', 'hold', 'out'] as const;
 export type MoodHref = string | { pathname: string; params: Record<string, string> };

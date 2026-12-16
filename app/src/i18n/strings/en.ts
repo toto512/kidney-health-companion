@@ -1056,6 +1056,18 @@ export const en = {
   "breathe.intro": "Sit comfortably. Tap Next when you are ready.",
   "breathe.start": "Start",
   "breathe.saved": "Nothing is saved on this screen.",
+  "mood.act.music": "Listen to music",
+  "music.gentle": "Gentle piano",
+  "music.lively": "Livelier piano",
+  "music.track": "Piece {n} of {total}",
+  "music.play": "Play",
+  "music.stop": "Stop",
+  "music.next": "Next piece",
+  "music.error": "This piece did not load. Check your internet, then tap Play.",
+  "music.note": "Music plays only when you tap Play. Stop any time. Nothing is saved.",
+  "music.free": "Free to share recordings ({licence}). Hosted by the Internet Archive.",
+  "music.more": "More stations",
+  "music.moreNote": "These open another website. They are not played in this app.",
   "mood.changeHint": "Tap your answer again to clear it, or tap another to change it.",
 } as const;
 export type Key = keyof typeof en;

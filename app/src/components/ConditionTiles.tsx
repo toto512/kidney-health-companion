@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Linking, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ReadText';
 import { OfficialQuote, useOfficial } from '@/components/OfficialText';
 import { BigButton, Body } from '@/components/ui';
 import { TILE_KEYS, TILE_SOURCES, tileItems, visibleGroups, type FoodGroup, type TileItem, type TileKey } from '@/content/conditionTiles';

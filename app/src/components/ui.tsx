@@ -1,8 +1,11 @@
 import { Href, Link, router, usePathname } from 'expo-router';
 import { fitMinWidth, SCREEN_MAX, SCREEN_PAD, segmentRows } from '@/lib/browseLayout';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ReactNode, useMemo, useState } from 'react';
-import { PixelRatio, Pressable, ScrollView, StyleSheet, Text, TextInput, TextInputProps, useWindowDimensions, View } from 'react-native';
+import { ReactNode, useMemo, useRef, useState } from 'react';
+import { ReadBar } from '@/components/ReadBar';
+import { ReadScope, type ReadEntry } from '@/lib/readScope';
+import { PixelRatio, Pressable, ScrollView, StyleSheet, TextInput, TextInputProps, useWindowDimensions, View } from 'react-native';
+import { Text } from '@/components/ReadText';
 import { badgeSize } from '@/lib/contactLayout';
 import { AccentName, font, mix, MIN_TOUCH, Palette, space, useColors } from '@/theme/tokens';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -22,14 +25,22 @@ function Backdrop() {
 export function Screen({ children }: { children: ReactNode }) {
   const s = useStyles(); const color = useColors();
   const detail = usePathname().startsWith('/feature/'); // tool screens get a round back button; the three tabs do not
+  // Every Text on this screen signs up here, so Read aloud can speak the whole screen (see ReadText and ReadBar).
+  const entries = useRef(new Map<number, ReadEntry>());
+  const scope = useMemo(() => ({ add: (id: number, e: ReadEntry) => { entries.current.set(id, e); }, remove: (id: number) => { entries.current.delete(id); } }), []);
   return (
-    <View style={{ flex: 1, backgroundColor: color.bg }}>
-      <Backdrop />
-      <View style={s.screen}>
-        {detail ? <View style={{ alignItems: 'flex-start' }}><BackButton /></View> : null}
-        {children}
+    <ReadScope.Provider value={scope}>
+      <View style={{ flex: 1, backgroundColor: color.bg }}>
+        <Backdrop />
+        <View style={s.screen}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+            {detail ? <BackButton /> : null}
+            <ReadBar entries={entries} />
+          </View>
+          {children}
+        </View>
       </View>
-    </View>
+    </ReadScope.Provider>
   );
 }
 

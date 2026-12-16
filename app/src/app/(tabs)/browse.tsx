@@ -1,7 +1,8 @@
 import { builtHref } from '@/lib/featureRoutes';
 import { router } from 'expo-router';
 import { useMemo } from 'react';
-import { PixelRatio, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { PixelRatio, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Text } from '@/components/ReadText';
 import { browseLayout, GRID_GAP, TILE_PAD } from '@/lib/browseLayout';
 import { CategoryBadge, DisclaimerFooter, H1, H2, Screen } from '@/components/ui';
 import { useI18n } from '@/i18n/I18nProvider';

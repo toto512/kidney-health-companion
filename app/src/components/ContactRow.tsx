@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Linking, Platform, Pressable, Text, View } from 'react-native';
+import { Animated, Linking, Platform, Pressable, View } from 'react-native';
+import { Text } from '@/components/ReadText';
 import { useI18n } from '@/i18n/I18nProvider';
 import { relLabel } from '@/i18n/labels';
 import { ltrIsolate } from '@/i18n/core';

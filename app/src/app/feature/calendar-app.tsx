@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ScrollView, Text } from 'react-native';
+import { ScrollView } from 'react-native';
+import { Text } from '@/components/ReadText';
 import { BigButton, Body, DisclaimerFooter, H1, Screen, Segmented } from '@/components/ui';
 import { useI18n } from '@/i18n/I18nProvider';
 import { calendarAppLabel } from '@/i18n/labels';

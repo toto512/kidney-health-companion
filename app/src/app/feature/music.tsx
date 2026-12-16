@@ -1,7 +1,8 @@
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Linking, ScrollView, Text, View } from 'react-native';
+import { Linking, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ReadText';
 import { BigButton, Body, DisclaimerFooter, H1, H2, Panel, Screen } from '@/components/ui';
 import { MORE_STATIONS, MUSIC, MUSIC_SOURCES, trackUrl, type MusicKind } from '@/content/freeMusic';
 import { useI18n } from '@/i18n/I18nProvider';

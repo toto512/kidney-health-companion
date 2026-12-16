@@ -1,6 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ReadText';
 import { BigButton, Body, DisclaimerFooter, H1, H2, Screen } from '@/components/ui';
 import { localeTag } from '@/i18n/core';
 import { templateHint, templateName, timeLabel } from '@/i18n/labels';

@@ -1,6 +1,7 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollView, Switch, Text, View } from 'react-native';
+import { ScrollView, Switch, View } from 'react-native';
+import { Text } from '@/components/ReadText';
 import { ContactRow } from '@/components/ContactRow';
 import { blankNum, NumberEditor, NumForm, numCodeOk } from '@/components/NumberEditor';
 import { Select } from '@/components/Select';

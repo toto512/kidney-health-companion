@@ -1,7 +1,8 @@
 import * as DocumentPicker from 'expo-document-picker';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Image, Linking, PixelRatio, Pressable, ScrollView, Text, View } from 'react-native';
+import { Image, Linking, PixelRatio, Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ReadText';
 import { fitMinWidth } from '@/lib/browseLayout';
 import { FoodIcon } from '@/components/FoodIcon';
 import { PlateFlagCard } from '@/components/PlateFlagCard';

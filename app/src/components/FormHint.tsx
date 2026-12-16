@@ -1,5 +1,6 @@
 import { ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '@/components/ReadText';
 import { BigButton } from '@/components/ui';
 import { useI18n } from '@/i18n/I18nProvider';
 import { checkPassword, PASSWORD_MIN } from '@/lib/passwordRules';

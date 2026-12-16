@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import * as Speech from 'expo-speech';
 import { useEffect, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '@/components/ReadText';
 import { useI18n } from '@/i18n/I18nProvider';
 import { calendarDate } from '@/i18n/core';
 import type { Key } from '@/i18n/strings/en';

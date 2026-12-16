@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { NativeScrollEvent, NativeSyntheticEvent, Platform, Pressable, ScrollView, ScrollViewInstance, Text, View } from 'react-native';
+import { NativeScrollEvent, NativeSyntheticEvent, Platform, Pressable, ScrollView, ScrollViewInstance, View } from 'react-native';
+import { Text } from '@/components/ReadText';
 import { indexFromOffset, indexOfValue, offsetForIndex, rowHeight, WheelItem } from '@/lib/wheelLogic';
 import { font, MIN_TOUCH, useColors } from '@/theme/tokens';
 

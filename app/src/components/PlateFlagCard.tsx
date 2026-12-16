@@ -1,4 +1,5 @@
-import { Linking, Pressable, Text, View } from 'react-native';
+import { Linking, Pressable, View } from 'react-native';
+import { Text } from '@/components/ReadText';
 import { OfficialQuote, useOfficial } from '@/components/OfficialText';
 import { Panel } from '@/components/ui';
 import { useI18n } from '@/i18n/I18nProvider';

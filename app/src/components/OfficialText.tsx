@@ -1,4 +1,5 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '@/components/ReadText';
 import { Body } from '@/components/ui';
 import { useI18n } from '@/i18n/I18nProvider';
 import { isoDateText, pageDateText, publisherName, titleText, unofficialTranslation } from '@/i18n/officialText';

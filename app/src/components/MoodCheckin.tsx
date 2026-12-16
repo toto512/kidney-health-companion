@@ -11,7 +11,7 @@ import { font, space, useColors } from '@/theme/tokens';
 
 const ACTION_KEY: Record<MoodAction, Key> = {
   myDay: 'mood.act.myDay', appointment: 'mood.act.appointment', callSomeone: 'mood.act.callSomeone', addRest: 'mood.act.addRest',
-  moveTask: 'mood.act.moveTask', emergency: 'mood.act.emergency', needTalk: 'mood.act.needTalk',
+  moveTask: 'mood.act.moveTask', breathe: 'mood.act.breathe', emergency: 'mood.act.emergency', needTalk: 'mood.act.needTalk',
 };
 
 // Daily check-in on Today. Six big tiles (icon plus a word), one answer a day, kept on this device only.

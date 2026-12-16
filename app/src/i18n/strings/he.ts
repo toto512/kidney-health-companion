@@ -1010,7 +1010,7 @@ export const he: Record<Key, string> = {
   "mood.prompt.0": "מה שלומך?",
   "mood.prompt.1": "איך הולך?",
   "mood.prompt.2": "מה המצב?",
-  "mood.prompt.3": "מה קורה?",
+  "mood.prompt.3": "איך אתם מרגישים היום?",
   "mood.prompt.4": "מה חדש?",
   "mood.prompt.5": "איך עבר עליכם לאחרונה?",
   "mood.prompt.6": "איך מחזיקים מעמד?",

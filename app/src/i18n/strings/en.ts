@@ -1009,7 +1009,7 @@ export const en = {
   "mood.prompt.0": "How are you doing?",
   "mood.prompt.1": "How's it going?",
   "mood.prompt.2": "How are things?",
-  "mood.prompt.3": "What's up?",
+  "mood.prompt.3": "How are you feeling today?",
   "mood.prompt.4": "What's new?",
   "mood.prompt.5": "How have you been?",
   "mood.prompt.6": "How are you holding up?",

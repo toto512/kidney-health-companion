@@ -22,7 +22,7 @@ describe('prompt of the day', () => {
   });
   it('has exactly the nine allowed prompts and none of the banned ones', () => {
     const p = Array.from({ length: 9 }, (_, i) => en[`mood.prompt.${i}` as keyof typeof en]);
-    expect(p).toEqual(['How are you doing?', "How's it going?", 'How are things?', "What's up?", "What's new?", 'How have you been?', 'How are you holding up?', "What's on your mind today?", "What's the vibe today?"]);
+    expect(p).toEqual(['How are you doing?', "How's it going?", 'How are things?', 'How are you feeling today?', "What's new?", 'How have you been?', 'How are you holding up?', "What's on your mind today?", "What's the vibe today?"]);
     expect(JSON.stringify(en)).not.toMatch(/How's your heart|One word for your mood|personal weather forecast/);
   });
 });

@@ -1010,7 +1010,7 @@ export const es: Record<Key, string> = {
   "mood.prompt.0": "¿Cómo está?",
   "mood.prompt.1": "¿Cómo va todo?",
   "mood.prompt.2": "¿Cómo andan las cosas?",
-  "mood.prompt.3": "¿Qué tal?",
+  "mood.prompt.3": "¿Cómo se siente hoy?",
   "mood.prompt.4": "¿Qué hay de nuevo?",
   "mood.prompt.5": "¿Cómo ha estado?",
   "mood.prompt.6": "¿Cómo lo lleva?",

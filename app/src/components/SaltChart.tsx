@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '@/components/ReadText';
 import Svg, { G, Line, Rect, Text as SvgText } from 'react-native-svg';
 import { useI18n } from '@/i18n/I18nProvider';
 import { calendarDate } from '@/i18n/core';

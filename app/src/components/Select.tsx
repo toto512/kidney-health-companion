@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Text } from '@/components/ReadText';
 import { useI18n } from '@/i18n/I18nProvider';
 import { font, MIN_TOUCH, useColors } from '@/theme/tokens';
 

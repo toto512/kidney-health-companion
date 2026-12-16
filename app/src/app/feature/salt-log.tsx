@@ -1,6 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ReadText';
 import { SaltChart } from '@/components/SaltChart';
 import { BigButton, Body, DisclaimerFooter, H1, Panel, Screen, Segmented } from '@/components/ui';
 import { calendarDate } from '@/i18n/core';

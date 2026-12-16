@@ -1094,4 +1094,11 @@ export const fr: Record<Key, string> = {
   "weather.sky.snow": "Neige",
   "weather.sky.showers": "Averses",
   "weather.sky.storm": "Orage",
+  "read.start": "Lire à voix haute",
+  "read.stop": "Arrêter",
+  "read.none": "Il n'y a pas de texte à lire ici.",
+  "read.noVoice": "Ce téléphone n'a pas de voix pour cette langue.",
+  "read.silent": "Pas de son ? Désactivez le mode silencieux et montez le volume.",
+  "easy.off": "Lecture facile : Non",
+  "easy.on": "Lecture facile : Oui",
 };

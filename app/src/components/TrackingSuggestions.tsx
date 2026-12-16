@@ -1,6 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '@/components/ReadText';
 import { BigButton, Body, H2, Panel, SectionHeader } from '@/components/ui';
 import { conditionById, isWeightPrompt } from '@/content/conditionList';
 import { useI18n } from '@/i18n/I18nProvider';

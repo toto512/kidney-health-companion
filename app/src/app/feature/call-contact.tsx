@@ -1,6 +1,7 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Linking, Platform, Pressable, ScrollView, Text } from 'react-native';
+import { Linking, Platform, Pressable, ScrollView } from 'react-native';
+import { Text } from '@/components/ReadText';
 import { kindLabel } from '@/components/NumberEditor';
 import { BigButton, Body, Panel, Screen } from '@/components/ui';
 import { EMERGENCY, emergencyView, LISTED_EMERGENCY } from '@/content/emergency';

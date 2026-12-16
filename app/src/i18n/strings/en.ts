@@ -1093,5 +1093,12 @@ export const en = {
   "weather.sky.snow": "Snow",
   "weather.sky.showers": "Showers",
   "weather.sky.storm": "Thunderstorm",
+  "read.start": "Read aloud",
+  "read.stop": "Stop",
+  "read.none": "There is no text to read here.",
+  "read.noVoice": "This phone has no voice for this language.",
+  "read.silent": "No sound? Turn off silent mode and turn the volume up.",
+  "easy.off": "Easy read: Off",
+  "easy.on": "Easy read: On",
 } as const;
 export type Key = keyof typeof en;

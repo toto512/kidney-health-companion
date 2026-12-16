@@ -1,4 +1,5 @@
-import { PixelRatio, Pressable, Text, View } from 'react-native';
+import { PixelRatio, Pressable, View } from 'react-native';
+import { Text } from '@/components/ReadText';
 import { fitMinWidth } from '@/lib/browseLayout';
 import { BigButton } from '@/components/ui';
 import { useI18n } from '@/i18n/I18nProvider';

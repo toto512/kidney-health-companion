@@ -1,6 +1,7 @@
 import * as Location from 'expo-location';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Linking, Pressable, Text, View } from 'react-native';
+import { Linking, Pressable, View } from 'react-native';
+import { Text } from '@/components/ReadText';
 import { useI18n } from '@/i18n/I18nProvider';
 import type { Key } from '@/i18n/strings/en';
 import { ATTRIBUTION_URL, fetchWeather, loadEnabled, loadUnit, otherUnit, saveEnabled, saveUnit, showTemp, SKY_ICON, type Unit, type Weather } from '@/lib/weather';

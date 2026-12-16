@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Image, Linking, PixelRatio, Platform, Pressable, ScrollView, type ScrollViewInstance, Text, View } from 'react-native';
+import { Image, Linking, PixelRatio, Platform, Pressable, ScrollView, type ScrollViewInstance, View } from 'react-native';
+import { Text } from '@/components/ReadText';
 import { BigButton, Body, DisclaimerFooter, Field, H1, Panel, Screen } from '@/components/ui';
 import { FoodIcon } from '@/components/FoodIcon';
 import { OfficialQuote, useOfficial } from '@/components/OfficialText';

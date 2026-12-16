@@ -1,6 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { AppState, Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { AppState, Linking, Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ReadText';
 import { BigButton, Card, CardNote, CardValue, DisclaimerFooter, H1, H2, Screen, Suggestion } from '@/components/ui';
 import { ContactRow } from '@/components/ContactRow';
 import { MoodCheckin } from '@/components/MoodCheckin';
@@ -16,6 +17,7 @@ import { formatWeight, isUnit } from '@/lib/weight';
 import { dayTotal, localIso, type SaltDay } from '@/lib/saltLog';
 import { loadSalt } from '@/lib/saltLogData';
 import { useI18n } from '@/i18n/I18nProvider';
+import { useTextSize } from '@/lib/textSize';
 import { supabase } from '@/lib/supabase';
 import { displayPhone, relationshipLabel } from '@/lib/contactLogic';
 import { Contact, loadContactsOrCopy } from '@/lib/emergencyContacts';
@@ -31,6 +33,7 @@ type Latest = { systolic: number; diastolic: number; taken_at: string } | null |
 
 export default function Today() {
   const { t, date, lang } = useI18n();
+  const { easy } = useTextSize(); // Easy read: Today keeps only the big action tiles
   // The heading shows the real weekday, date and 24-hour time. It ticks on each minute and refreshes when the app returns to the foreground or this screen comes into view.
   const [clock, setClock] = useState(() => new Date());
   useEffect(() => {
@@ -51,7 +54,7 @@ export default function Today() {
   const uid = session?.user.id;
   const [tipGone, setTipGone] = useState(true); // hidden until we know it was not dismissed
   useEffect(() => { if (uid) void wasDismissed('two-step', uid).then(setTipGone); }, [uid]);
-  const showTip = !tipGone && aal === 'aal1' && !needsMfa;
+  const showTip = !easy && !tipGone && aal === 'aal1' && !needsMfa;
   const [people, setPeople] = useState<Contact[] | null>(null);
   const [country, setCountry] = useState<string | null | undefined>(undefined);
   const [flash, setFlashMsg] = useState<string | null>(null);
@@ -133,8 +136,8 @@ export default function Today() {
           <Suggestion label={t('today.extraProtection')} title={t('today.twoStepTitle')} body={t('today.twoStepBody')}
             action={t('today.turnOn')} onAction={() => router.push('/feature/two-step')} onDismiss={() => { setTipGone(true); if (uid) void dismiss('two-step', uid); }} />
         ) : null}
-        <MoodCheckin uid={uid} name={profName} now={clock} firstContactId={people?.[0]?.id ?? null} />
-        <WeatherCard />
+        {easy ? null : <MoodCheckin uid={uid} name={profName} now={clock} firstContactId={people?.[0]?.id ?? null} />}
+        {easy ? null : <WeatherCard />}
         <H2>{t('today.yourHealth')}</H2>
         <View style={{ gap: 16 }}>
           <Card title={t('today.emergencyTitle')} icon="🚨" tone="danger" onPress={() => router.push('/feature/emergency')}>
@@ -150,7 +153,7 @@ export default function Today() {
           <Card title={t('myday.title')} icon="✅" accent="blue" onPress={() => router.push('/feature/my-day')}>
             <CardNote>{myDay === null ? t('myday.cardLoading') : myDay === 'error' ? t('myday.cardError') : !myDay.any ? t('myday.cardNone') : myDay.total === 0 ? t('myday.cardNoneToday') : t('myday.progress', { done: myDay.done, total: myDay.total })}</CardNote>
           </Card>
-          <Card title={t('today.saltTitle')} icon="🧂" accent="blue" onPress={() => router.push('/feature/salt-log')}>
+          {easy ? null : <Card title={t('today.saltTitle')} icon="🧂" accent="blue" onPress={() => router.push('/feature/salt-log')}>
             {salt && salt !== 'error' ? (
               <>
                 <CardValue accent="blue" unit={t('salt.mgSodium')}>{salt.mg}</CardValue>
@@ -159,7 +162,7 @@ export default function Today() {
             ) : (
               <CardNote>{salt === undefined ? t('today.bpLoading') : salt === 'error' ? t('today.saltError') : t('today.saltNone')}</CardNote>
             )}
-          </Card>
+          </Card>}
           <BigButton label={t('today.saltAdd')} onPress={() => router.push('/feature/plate-scan')} />
           <Card title={t('today.bpTitle')} icon="❤️" accent="red" onPress={() => router.push('/feature/blood-pressure')}>
             {bp && bp !== 'error' ? (
@@ -171,7 +174,7 @@ export default function Today() {
               <CardNote>{!loaded ? t('today.bpLoading') : bp === 'error' ? t('today.bpError') : t('today.bpNone')}</CardNote>
             )}
           </Card>
-          <Card title={t('weight.title')} icon="⚖️" accent="blue" onPress={() => router.push('/feature/weight')}>
+          {easy ? null : <Card title={t('weight.title')} icon="⚖️" accent="blue" onPress={() => router.push('/feature/weight')}>
             {wt && wt !== 'error' ? (
               <>
                 <CardValue accent="blue" unit={isUnit(wt.entered_unit) ? wt.entered_unit : 'kg'}>{formatWeight(wt.weight_kg, isUnit(wt.entered_unit) ? wt.entered_unit : 'kg', localeTag(lang))}</CardValue>
@@ -180,12 +183,12 @@ export default function Today() {
             ) : (
               <CardNote>{!wtLoaded ? t('today.bpLoading') : wt === 'error' ? t('today.weightError') : t('today.weightNone')}</CardNote>
             )}
-          </Card>
-          <Card title={t('today.conditionsTitle')} icon="🩺" accent="blue" onPress={() => router.push('/feature/conditions')}>
+          </Card>}
+          {easy ? null : <Card title={t('today.conditionsTitle')} icon="🩺" accent="blue" onPress={() => router.push('/feature/conditions')}>
             <CardNote>{t('today.conditionsNote')}</CardNote>
-          </Card>
+          </Card>}
         </View>
-        <TrackingSuggestions />
+        {easy ? null : <TrackingSuggestions />}
         <DisclaimerFooter />
         <View style={{ height: 110 }} />
       </Screen>

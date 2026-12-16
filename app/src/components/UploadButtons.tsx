@@ -1,7 +1,8 @@
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
-import { PixelRatio, Platform, Pressable, Text, View } from 'react-native';
+import { PixelRatio, Platform, Pressable, View } from 'react-native';
+import { Text } from '@/components/ReadText';
 import { fitMinWidth } from '@/lib/browseLayout';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { useI18n } from '@/i18n/I18nProvider';

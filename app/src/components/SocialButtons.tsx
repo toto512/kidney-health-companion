@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Platform, Text, View } from 'react-native';
+import { Platform, View } from 'react-native';
+import { Text } from '@/components/ReadText';
 import { BigButton, Body } from '@/components/ui';
 import { useI18n } from '@/i18n/I18nProvider';
 import { enabledProviders, SOCIAL_LABELS, SocialProvider } from '@/lib/social';

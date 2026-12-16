@@ -13,3 +13,8 @@ export function scaledFont(step: TextStep): FontSizes {
   const r = (n: number) => Math.round(n * k);
   return { body: Math.max(18, r(BASE_FONT.body)), label: r(BASE_FONT.label), h2: r(BASE_FONT.h2), h1: r(BASE_FONT.h1) };
 }
+
+// Easy read never goes below the Large step (Extra large stays as it is) and makes every touch target 64 tall.
+export const EASY_TOUCH = 64;
+export const BASE_TOUCH = 56;
+export function easyStep(step: TextStep, easy: boolean): TextStep { return easy && step === 'normal' ? 'large' : step; }

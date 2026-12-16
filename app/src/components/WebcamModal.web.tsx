@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Modal, Text, View } from 'react-native';
+import { Modal, View } from 'react-native';
+import { Text } from '@/components/ReadText';
 import { BigButton, Body } from '@/components/ui';
 import { useI18n } from '@/i18n/I18nProvider';
 import { font, useColors } from '@/theme/tokens';

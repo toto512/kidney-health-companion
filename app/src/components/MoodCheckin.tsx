@@ -6,7 +6,7 @@ import { useI18n } from '@/i18n/I18nProvider';
 import { calendarDate } from '@/i18n/core';
 import type { Key } from '@/i18n/strings/en';
 import { localDateKey } from '@/lib/myDayLogic';
-import { actionHref, dayPart, firstName, loadMoods, MOOD_ACTIONS, MOOD_ICON, MOODS, promptIndex, saveMood, weekStrip, type Entries, type Mood, type MoodAction } from '@/lib/moodCheckin';
+import { actionHref, dayPart, firstName, loadMoods, MOOD_ACTIONS, MOOD_ICON, MOOD_MUSIC, MOODS, promptIndex, saveMood, weekStrip, type Entries, type Mood, type MoodAction } from '@/lib/moodCheckin';
 import { font, space, useColors } from '@/theme/tokens';
 
 const ACTION_KEY: Record<MoodAction, Key> = {
@@ -80,6 +80,12 @@ export function MoodCheckin({ uid, name, now, firstContactId }: { uid: string | 
               </Pressable>
             );
           })}
+          {MOOD_MUSIC[chosen] ? (
+            <Pressable accessibilityRole="button" accessibilityLabel={t('mood.act.music')} onPress={() => router.push({ pathname: '/feature/music', params: { kind: MOOD_MUSIC[chosen] as string } } as never)}
+              style={{ minHeight: 72, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 16, borderColor: color.primary, borderWidth: 2, backgroundColor: color.surface }}>
+              <Text style={{ fontSize: font.label, fontWeight: '800', color: color.text }}>🎵 {t('mood.act.music')}</Text>
+            </Pressable>
+          ) : null}
         </View>
       ) : null}
       <Pressable accessibilityRole="button" accessibilityLabel={speaking ? t('mood.stopRead') : t('mood.read')} onPress={toggleRead}

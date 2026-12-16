@@ -7,7 +7,7 @@ vi.mock('@react-native-async-storage/async-storage', () => ({
     removeItem: async (k: string) => { store.delete(k); },
   },
 }));
-import { actionHref, clearMoods, dayPart, firstName, loadMoods, MOOD_ACTIONS, MOODS, parseEntries, promptIndex, PROMPT_COUNT, saveMood, weekStrip, withAnswer } from './moodCheckin';
+import { actionHref, clearMoods, dayPart, firstName, loadMoods, MOOD_ACTIONS, MOOD_MUSIC, MOODS, parseEntries, promptIndex, PROMPT_COUNT, saveMood, weekStrip, withAnswer } from './moodCheckin';
 import { en } from '../i18n/strings/en';
 
 describe('prompt of the day', () => {
@@ -94,5 +94,13 @@ describe('tile to route', () => {
     expect(actionHref('addRest', null)).toEqual({ pathname: '/feature/my-day-tasks', params: { add: 'afternoon' } });
     expect(actionHref('moveTask', null)).toBe('/feature/my-day-tasks');
     expect(actionHref('myDay', null)).toBe('/feature/my-day'); expect(actionHref('appointment', null)).toBe('/feature/appointment');
+  });
+});
+
+describe('mood music', () => {
+  it('lively for good, none when unwell, gentle for the rest', () => {
+    expect(MOOD_MUSIC.good).toBe('lively');
+    expect(MOOD_MUSIC.off).toBeNull();
+    for (const m of ['neutral', 'mixed', 'drained', 'low'] as const) expect(MOOD_MUSIC[m]).toBe('gentle');
   });
 });

@@ -6,7 +6,7 @@ import { useI18n } from '@/i18n/I18nProvider';
 import { calendarDate } from '@/i18n/core';
 import type { Key } from '@/i18n/strings/en';
 import { localDateKey } from '@/lib/myDayLogic';
-import { actionHref, dayPart, firstName, loadMoods, MOOD_ACTIONS, MOOD_ICON, MOODS, promptIndex, saveMood, weekStrip, type Entries, type Mood, type MoodAction } from '@/lib/moodCheckin';
+import { actionHref, dayPart, firstName, clearMood, loadMoods, MOOD_ACTIONS, MOOD_ICON, MOODS, promptIndex, saveMood, weekStrip, withoutAnswer, type Entries, type Mood, type MoodAction } from '@/lib/moodCheckin';
 import { font, space, useColors } from '@/theme/tokens';
 
 const ACTION_KEY: Record<MoodAction, Key> = {
@@ -35,7 +35,13 @@ export function MoodCheckin({ uid, name, now, firstContactId }: { uid: string | 
 
   async function pick(m: Mood) {
     Speech.stop(); setSpeaking(false);
-    setEntries((e) => ({ ...e, [today]: m })); // show it at once, then save
+    // A tap on the ticked tile takes the answer back. A tap on another tile changes it. Shown at once, then saved.
+    if (entries[today] === m) {
+      setEntries((e) => withoutAnswer(e, today));
+      if (uid) setEntries(await clearMood(uid, today));
+      return;
+    }
+    setEntries((e) => ({ ...e, [today]: m }));
     if (uid) setEntries(await saveMood(uid, today, m));
   }
   // Speech only starts when the person taps the button. It never starts by itself.
@@ -56,7 +62,7 @@ export function MoodCheckin({ uid, name, now, firstContactId }: { uid: string | 
         {MOODS.map((m) => {
           const on = chosen === m;
           return (
-            <Pressable key={m} accessibilityRole="button" accessibilityLabel={moodWord(m)} accessibilityState={{ selected: on }} onPress={() => void pick(m)}
+            <Pressable key={m} accessibilityRole="button" accessibilityLabel={moodWord(m)} accessibilityState={{ selected: on }} accessibilityHint={on ? t('mood.changeHint') : undefined} onPress={() => void pick(m)}
               style={{ flexGrow: 1, flexBasis: '45%', minHeight: 72, minWidth: 130, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16,
                 borderWidth: on ? 4 : 2, borderColor: on ? color.primary : color.outline, backgroundColor: on ? color.primaryTint : color.surface }}>
               <Text accessible={false} style={{ fontSize: 32 }}>{MOOD_ICON[m]}</Text>
@@ -65,6 +71,7 @@ export function MoodCheckin({ uid, name, now, firstContactId }: { uid: string | 
           );
         })}
       </View>
+      {chosen ? <Text style={{ fontSize: font.body, color: color.muted }}>{t('mood.changeHint')}</Text> : null}
       {chosen ? (
         <View style={{ gap: 12 }}>
           <Text accessibilityLiveRegion="polite" style={{ fontSize: font.label, fontWeight: '700', color: color.text }}>{t(`mood.reply.${chosen}` as Key)}</Text>

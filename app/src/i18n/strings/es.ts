@@ -1057,4 +1057,5 @@ export const es: Record<Key, string> = {
   "breathe.intro": "Siéntese cómodo. Toque Siguiente cuando esté listo.",
   "breathe.start": "Empezar",
   "breathe.saved": "No se guarda nada en esta pantalla.",
+  "mood.changeHint": "Toque su respuesta otra vez para borrarla, o toque otra para cambiarla.",
 };

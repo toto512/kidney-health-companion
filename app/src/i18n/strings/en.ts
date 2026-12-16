@@ -1056,5 +1056,6 @@ export const en = {
   "breathe.intro": "Sit comfortably. Tap Next when you are ready.",
   "breathe.start": "Start",
   "breathe.saved": "Nothing is saved on this screen.",
+  "mood.changeHint": "Tap your answer again to clear it, or tap another to change it.",
 } as const;
 export type Key = keyof typeof en;

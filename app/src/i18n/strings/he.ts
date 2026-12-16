@@ -1057,4 +1057,5 @@ export const he: Record<Key, string> = {
   "breathe.intro": "שבו בנוחות. לחצו על הבא כשתהיו מוכנים.",
   "breathe.start": "התחל",
   "breathe.saved": "שום דבר לא נשמר במסך הזה.",
+  "mood.changeHint": "לחצו שוב על התשובה כדי למחוק אותה, או על אחרת כדי לשנות.",
 };

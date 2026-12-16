@@ -1068,5 +1068,6 @@ export const en = {
   "music.free": "Free to share recordings ({licence}). Hosted by the Internet Archive.",
   "music.more": "More stations",
   "music.moreNote": "These open another website. They are not played in this app.",
+  "mood.changeHint": "Tap your answer again to clear it, or tap another to change it.",
 } as const;
 export type Key = keyof typeof en;

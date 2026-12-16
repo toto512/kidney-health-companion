@@ -47,6 +47,9 @@ function prune(e: Entries): Entries {
 /** One answer per day: a second tap on the same day replaces the first. */
 export const withAnswer = (e: Entries, dateKey: string, mood: Mood): Entries => prune({ ...e, [dateKey]: mood });
 
+/** Takes today's answer back (a tap on the ticked tile). Other days stay. */
+export const withoutAnswer = (e: Entries, dateKey: string): Entries => { const { [dateKey]: _gone, ...rest } = e; return rest; };
+
 /** The last 7 days ending today, oldest first. `mood` is null for a day with no answer. */
 export function weekStrip(e: Entries, today: Date): { dateKey: string; date: Date; mood: Mood | null }[] {
   return Array.from({ length: 7 }, (_, i) => {
@@ -61,6 +64,11 @@ export async function loadMoods(uid: string): Promise<Entries> {
 }
 export async function saveMood(uid: string, dateKey: string, mood: Mood): Promise<Entries> {
   const next = withAnswer(await loadMoods(uid), dateKey, mood);
+  try { await AsyncStorage.setItem(key(uid), JSON.stringify(next)); } catch { /* convenience only */ }
+  return next;
+}
+export async function clearMood(uid: string, dateKey: string): Promise<Entries> {
+  const next = withoutAnswer(await loadMoods(uid), dateKey);
   try { await AsyncStorage.setItem(key(uid), JSON.stringify(next)); } catch { /* convenience only */ }
   return next;
 }

@@ -1069,4 +1069,5 @@ export const fr: Record<Key, string> = {
   "music.free": "Enregistrements libres de droits ({licence}). Hébergés par l'Internet Archive.",
   "music.more": "Autres stations",
   "music.moreNote": "Ces liens ouvrent un autre site web. Ils ne jouent pas dans cette application.",
+  "mood.changeHint": "Touchez de nouveau votre réponse pour l'effacer, ou une autre pour la changer.",
 };

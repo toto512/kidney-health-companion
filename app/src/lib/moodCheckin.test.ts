@@ -7,7 +7,7 @@ vi.mock('@react-native-async-storage/async-storage', () => ({
     removeItem: async (k: string) => { store.delete(k); },
   },
 }));
-import { actionHref, clearMoods, dayPart, firstName, loadMoods, MOOD_ACTIONS, MOOD_MUSIC, MOODS, parseEntries, promptIndex, PROMPT_COUNT, saveMood, weekStrip, withAnswer } from './moodCheckin';
+import { actionHref, clearMood, clearMoods, dayPart, firstName, loadMoods, MOOD_ACTIONS, MOOD_MUSIC, MOODS, parseEntries, promptIndex, PROMPT_COUNT, saveMood, weekStrip, withAnswer, withoutAnswer } from './moodCheckin';
 import { en } from '../i18n/strings/en';
 
 describe('prompt of the day', () => {
@@ -43,6 +43,14 @@ describe('storage', () => {
     await saveMood('u1', '2026-12-15', 'good');
     const e = await saveMood('u1', '2026-12-15', 'low');
     expect(e).toEqual({ '2026-12-15': 'low' });
+  });
+  it('changes the answer for today and takes it back, leaving other days alone', async () => {
+    await saveMood('u1', '2026-12-14', 'mixed'); await saveMood('u1', '2026-12-15', 'good');
+    expect(await saveMood('u1', '2026-12-15', 'drained')).toEqual({ '2026-12-14': 'mixed', '2026-12-15': 'drained' });
+    expect(await clearMood('u1', '2026-12-15')).toEqual({ '2026-12-14': 'mixed' });
+    expect(await loadMoods('u1')).toEqual({ '2026-12-14': 'mixed' });
+    expect(withoutAnswer({}, '2026-12-15')).toEqual({});
+    expect(weekStrip(await loadMoods('u1'), new Date(2026, 11, 15, 9))[6].mood).toBeNull();
   });
   it('is separate for each account and cleared for one account only', async () => {
     await saveMood('u1', '2026-12-15', 'good'); await saveMood('u2', '2026-12-15', 'low');

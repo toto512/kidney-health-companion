@@ -1069,4 +1069,5 @@ export const he: Record<Key, string> = {
   "music.free": "הקלטות חופשיות לשימוש ({licence}). מאוחסנות ב-Internet Archive.",
   "music.more": "תחנות נוספות",
   "music.moreNote": "הקישורים האלה פותחים אתר אחר. הם לא מתנגנים באפליקציה הזו.",
+  "mood.changeHint": "לחצו שוב על התשובה כדי למחוק אותה, או על אחרת כדי לשנות.",
 };

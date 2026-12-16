@@ -26,7 +26,8 @@
     "scheme": "seniorhealth",
     "plugins": [
       "expo-router",
-      "expo-secure-store"
+      "expo-secure-store",
+      ["expo-location", { "locationWhenInUsePermission": "Health Companion uses your location only when you tap Show my weather, to get the weather where you are. It is not saved." }]
     ],
     "experiments": {
       "typedRoutes": true

@@ -4,6 +4,7 @@ import { AppState, Linking, Pressable, ScrollView, Text, View } from 'react-nati
 import { BigButton, Card, CardNote, CardValue, DisclaimerFooter, H1, H2, Screen, Suggestion } from '@/components/ui';
 import { ContactRow } from '@/components/ContactRow';
 import { MoodCheckin } from '@/components/MoodCheckin';
+import { WeatherCard } from '@/components/WeatherCard';
 import { TrackingSuggestions } from '@/components/TrackingSuggestions';
 import { useAuth } from '@/lib/auth';
 import { loadDone, loadTasks } from '@/lib/myDay';
@@ -133,6 +134,7 @@ export default function Today() {
             action={t('today.turnOn')} onAction={() => router.push('/feature/two-step')} onDismiss={() => { setTipGone(true); if (uid) void dismiss('two-step', uid); }} />
         ) : null}
         <MoodCheckin uid={uid} name={profName} now={clock} firstContactId={people?.[0]?.id ?? null} />
+        <WeatherCard />
         <H2>{t('today.yourHealth')}</H2>
         <View style={{ gap: 16 }}>
           <Card title={t('today.emergencyTitle')} icon="🚨" tone="danger" onPress={() => router.push('/feature/emergency')}>

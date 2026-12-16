@@ -68,13 +68,21 @@ describe('storage', () => {
   });
 });
 
+describe('breathing shortcut', () => {
+  it('is offered on Low, Drained and Mixed, with Call someone kept; Low keeps the Emergency shortcut', () => {
+    for (const m of ['low', 'drained', 'mixed'] as const) { expect(MOOD_ACTIONS[m]).toContain('breathe'); expect(MOOD_ACTIONS[m]).toContain('callSomeone'); }
+    expect(MOOD_ACTIONS.low).toContain('needTalk');
+    expect(actionHref('breathe', null)).toBe('/feature/breathing');
+  });
+});
+
 describe('tile to route', () => {
   it('covers all six tiles with at most 3 shortcuts each', () => {
     expect(MOODS.length).toBe(6);
     for (const m of MOODS) { expect(MOOD_ACTIONS[m].length).toBeGreaterThan(0); expect(MOOD_ACTIONS[m].length).toBeLessThanOrEqual(3); }
   });
   it('Low offers "Need to talk to someone?" to Emergency numbers and Call; Physically off links Emergency', () => {
-    expect(MOOD_ACTIONS.low).toEqual(['needTalk', 'callSomeone']);
+    expect(MOOD_ACTIONS.low).toEqual(['needTalk', 'callSomeone', 'breathe']);
     expect(actionHref('needTalk', null)).toBe('/feature/emergency');
     expect(MOOD_ACTIONS.off).toContain('emergency');
   });

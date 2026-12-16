@@ -70,15 +70,17 @@ export async function clearMoods(uid: string): Promise<void> {
 }
 
 // ---- routing after a tile is tapped: fixed templates, existing screens only ----
-export type MoodAction = 'myDay' | 'appointment' | 'callSomeone' | 'addRest' | 'moveTask' | 'emergency' | 'needTalk';
+export type MoodAction = 'myDay' | 'appointment' | 'callSomeone' | 'addRest' | 'moveTask' | 'emergency' | 'needTalk' | 'breathe';
 export const MOOD_ACTIONS: Record<Mood, MoodAction[]> = {
   good: ['myDay', 'appointment', 'callSomeone'],
   neutral: ['myDay', 'appointment', 'callSomeone'],
-  mixed: ['addRest', 'moveTask', 'callSomeone'],
-  drained: ['addRest', 'moveTask', 'callSomeone'],
+  mixed: ['breathe', 'addRest', 'callSomeone'],
+  drained: ['addRest', 'breathe', 'callSomeone'],
   off: ['emergency', 'callSomeone', 'addRest'],
-  low: ['needTalk', 'callSomeone'],
+  low: ['needTalk', 'callSomeone', 'breathe'],
 };
+/** Breathing screen steps, in order. Moved through by tapping Next; no timer. */
+export const BREATH_STEPS = ['in', 'hold', 'out'] as const;
 export type MoodHref = string | { pathname: string; params: Record<string, string> };
 /** Call opens the existing confirm screen for the first person in My people, or My people itself when the list is empty. */
 export function actionHref(a: MoodAction, firstContactId: string | null): MoodHref {
@@ -87,6 +89,7 @@ export function actionHref(a: MoodAction, firstContactId: string | null): MoodHr
     case 'appointment': return '/feature/appointment';
     case 'addRest': return { pathname: '/feature/my-day-tasks', params: { add: 'afternoon' } }; // the afternoon menu has the Rest task
     case 'moveTask': return '/feature/my-day-tasks';
+    case 'breathe': return '/feature/breathing';
     case 'emergency':
     case 'needTalk': return '/feature/emergency';
     case 'callSomeone': return firstContactId ? { pathname: '/feature/call-contact', params: { id: firstContactId } } : '/feature/my-people';

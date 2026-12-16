@@ -129,8 +129,8 @@ describe('calendarDate', () => {
 describe('no forgotten translations', () => {
   const SAME_OK: Record<string, string[]> = {
     fr: ['emergency.ambulance', 'text.normal', 'rel.parent', 'upload.photo', 'lab.t.potassium', 'lab.t.sodium', 'lab.t.hba1c', 'food.n.sodiumMg', 'food.n.potassiumMg', 'food.unit.mg', 'food.unit.g', 'myday.summary', 'appt.dateLabel', 'appt.minute', 'calapp.google', 'calapp.outlook', 'calapp.apple', 'plate.scan.foodsIn', 'plate.scan.weight', 'food.n.energyKcal', 'food.unit.kcal', 'people.kind.mobile'],
-    es: ['text.normal', 'lab.t.urea', 'lab.t.hba1c', 'food.unit.mg', 'food.unit.g', 'myday.summary', 'calapp.google', 'calapp.outlook', 'calapp.apple', 'plate.scan.foodsIn', 'plate.scan.weight', 'food.unit.kcal', 'weight.picked'],
-    he: ['lab.t.egfr', 'lab.t.hba1c', 'myday.summary', 'calapp.google', 'calapp.outlook', 'calapp.apple', 'plate.scan.foodsIn', 'weight.picked'],
+    es: ['text.normal', 'lab.t.urea', 'lab.t.hba1c', 'food.unit.mg', 'food.unit.g', 'myday.summary', 'calapp.google', 'calapp.outlook', 'calapp.apple', 'plate.scan.foodsIn', 'plate.scan.weight', 'food.unit.kcal', 'weight.picked', 'mood.dayA11y', 'mood.neutral'],
+    he: ['lab.t.egfr', 'lab.t.hba1c', 'myday.summary', 'calapp.google', 'calapp.outlook', 'calapp.apple', 'plate.scan.foodsIn', 'weight.picked', 'mood.dayA11y'],
   };
   for (const code of ['fr', 'es', 'he'] as const) {
     it(`${code} has no unreviewed copies of English`, () => {

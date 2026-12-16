@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { AppState, Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { BigButton, Card, CardNote, CardValue, DisclaimerFooter, H1, H2, Screen, Suggestion } from '@/components/ui';
 import { ContactRow } from '@/components/ContactRow';
+import { MoodCheckin } from '@/components/MoodCheckin';
 import { TrackingSuggestions } from '@/components/TrackingSuggestions';
 import { useAuth } from '@/lib/auth';
 import { loadDone, loadTasks } from '@/lib/myDay';
@@ -55,6 +56,7 @@ export default function Today() {
   const [flash, setFlashMsg] = useState<string | null>(null);
   const [myDay, setMyDay] = useState<MyDayState>(null);
   const [salt, setSalt] = useState<SaltToday>(undefined);
+  const [profName, setProfName] = useState<string | null>(null);
 
   // A confirmation from the screen the person just came from (for example "Profile saved."), shown for 6 seconds.
   useFocusEffect(useCallback(() => {
@@ -70,7 +72,7 @@ export default function Today() {
   useFocusEffect(useCallback(() => {
     let alive = true;
     if (uid) void loadContactsOrCopy(uid).then((r) => { if (alive) setPeople(r?.list ?? null); });
-    supabase.from('profiles').select('country_code').maybeSingle().then(({ data }) => { if (alive) setCountry(data?.country_code ?? null); });
+    supabase.from('profiles').select('country_code,name').maybeSingle().then(({ data }) => { if (alive) { setCountry(data?.country_code ?? null); setProfName((data as { name?: string | null } | null)?.name ?? null); } });
     return () => { alive = false; };
   }, [uid]));
 
@@ -130,6 +132,7 @@ export default function Today() {
           <Suggestion label={t('today.extraProtection')} title={t('today.twoStepTitle')} body={t('today.twoStepBody')}
             action={t('today.turnOn')} onAction={() => router.push('/feature/two-step')} onDismiss={() => { setTipGone(true); if (uid) void dismiss('two-step', uid); }} />
         ) : null}
+        <MoodCheckin uid={uid} name={profName} now={clock} firstContactId={people?.[0]?.id ?? null} />
         <H2>{t('today.yourHealth')}</H2>
         <View style={{ gap: 16 }}>
           <Card title={t('today.emergencyTitle')} icon="🚨" tone="danger" onPress={() => router.push('/feature/emergency')}>

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src https://challenges.cloudflare.com; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<title>Human check</title>
+<style>html,body{margin:0;padding:0;background:#fff}#w{display:flex;justify-content:center;align-items:center;min-height:80px}</style>
+</head>
+<body>
+<!-- Host page for the phone app's human check (Cloudflare Turnstile inside a WebView). Site key comes from ?sitekey=; it is public. -->
+<div id="w"></div>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<script src="captcha-native.js"></script>
+</body>
+</html>

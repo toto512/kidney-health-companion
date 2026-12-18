@@ -1,5 +1,5 @@
 import * as DocumentPicker from 'expo-document-picker';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Image, Linking, PixelRatio, Pressable, ScrollView, Text, View } from 'react-native';
 import { fitMinWidth } from '@/lib/browseLayout';
@@ -37,7 +37,9 @@ export default function PlateScanScreen() {
   const color = useColors();
   const [photo, setPhoto] = useState<string | null>(null);
   const [err, setErr] = useState('');
-  const [items, setItems] = useState<ScanEntry[]>([]);
+  // Opened from a food's details with ?add=<food id>: that food starts on the list, so the person only picks Small, Medium or Large and taps Done.
+  const { add } = useLocalSearchParams<{ add?: string }>();
+  const [items, setItems] = useState<ScanEntry[]>(() => (typeof add === 'string' ? addEntry([], add) : []));
   const [q, setQ] = useState('');
   const [section, setSection] = useState<FoodGroup | null>(null);
   const [results, setResults] = useState(false);

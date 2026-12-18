@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Image, Linking, PixelRatio, Platform, Pressable, ScrollView, type ScrollViewInstance, Text, View } from 'react-native';
-import { BigButton, Body, DisclaimerFooter, Field, H1, Panel, Screen } from '@/components/ui';
+import { BackHandler, Image, Linking, PixelRatio, Platform, Pressable, ScrollView, type ScrollViewInstance, Text, View } from 'react-native';
+import { BackOverride, BigButton, Body, DisclaimerFooter, Field, H1, Panel, Screen } from '@/components/ui';
 import { FoodIcon } from '@/components/FoodIcon';
 import { OfficialQuote, useOfficial } from '@/components/OfficialText';
 import { TILE_IMAGE } from '@/content/foodTileImages';
@@ -29,9 +29,20 @@ type Step = { kind: 'groups' } | { kind: 'wheel'; group: FoodGroup } | { kind: '
 export default function FoodScreen() {
   const [step, setStep] = useState<Step>({ kind: 'groups' });
   const [selId, setSelId] = useState<string | null>(null);
-  if (step.kind === 'groups') return <Groups onPick={(g) => { setSelId(null); setStep({ kind: 'wheel', group: g }); }} onOpen={(food) => { setSelId(food.id); setStep({ kind: 'detail', group: food.group, food }); }} />;
-  if (step.kind === 'wheel') return <Wheel group={step.group} selId={selId} setSelId={setSelId} onBack={() => setStep({ kind: 'groups' })} onOpen={(food) => setStep({ kind: 'detail', group: step.group, food })} />;
-  return <Detail key={step.food.id} group={step.group} food={step.food} onSwitch={(food) => { setSelId(food.id); setStep({ kind: 'detail', group: step.group, food }); }} onAnother={() => { setSelId(step.food.id); setStep({ kind: 'wheel', group: step.group }); }} onGroups={() => setStep({ kind: 'groups' })} />;
+  // The round back arrow (and the phone's back key) goes one step back inside Food: details to the group's list, list to the groups, groups to the previous screen.
+  const stepBack = step.kind === 'detail' ? () => { setSelId(step.food.id); setStep({ kind: 'wheel', group: step.group }); } : step.kind === 'wheel' ? () => setStep({ kind: 'groups' }) : null;
+  const stepBackRef = useRef(stepBack);
+  stepBackRef.current = stepBack;
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => { if (stepBackRef.current) { stepBackRef.current(); return true; } return false; });
+    return () => sub.remove();
+  }, []);
+  let body;
+  if (step.kind === 'groups') body = <Groups onPick={(g) => { setSelId(null); setStep({ kind: 'wheel', group: g }); }} onOpen={(food) => { setSelId(food.id); setStep({ kind: 'detail', group: food.group, food }); }} />;
+  else if (step.kind === 'wheel') body = <Wheel group={step.group} selId={selId} setSelId={setSelId} onBack={() => setStep({ kind: 'groups' })} onOpen={(food) => setStep({ kind: 'detail', group: step.group, food })} />;
+  else body = <Detail key={step.food.id} group={step.group} food={step.food} onSwitch={(food) => { setSelId(food.id); setStep({ kind: 'detail', group: step.group, food }); }} onAnother={() => { setSelId(step.food.id); setStep({ kind: 'wheel', group: step.group }); }} onGroups={() => setStep({ kind: 'groups' })} />;
+  return <BackOverride.Provider value={stepBack}>{body}</BackOverride.Provider>;
 }
 
 function Groups({ onPick, onOpen }: { onPick: (g: FoodGroup) => void; onOpen: (f: Food) => void }) {
@@ -220,6 +231,7 @@ function Detail({ group, food, onSwitch, onAnother, onGroups }: { group: FoodGro
             <Text style={{ fontSize: font.label, fontWeight: '800', color: color.primary }}>{t('food.backShort')}</Text>
           </Pressable>
         </View>
+        <BigButton label={t('food.add')} onPress={() => router.push({ pathname: '/feature/plate-scan', params: { add: food.id } })} />
         <Panel>
           {a ? (
             <>
@@ -237,7 +249,7 @@ function Detail({ group, food, onSwitch, onAnother, onGroups }: { group: FoodGro
                   })}
                 </View>
               ) : null}
-              {a.missing ? <Body>{t('food.formMissing', { form: t(`food.form.${a.missing}` as Key) })}</Body> : null}
+              {a.missing ? <Body>{t('food.formMissing', { shown: t(`food.form.${a.form}` as Key), form: t(`food.form.${a.missing}` as Key) })}</Body> : null}
               <Body>{t(a.typicalServing ? 'food.servingTypical' : 'food.serving', { serving: a.serving })}</Body>
               {a.variant ? <Body>{t('food.variant')}</Body> : null}
               {a.rows.map((r) => (

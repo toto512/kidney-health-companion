@@ -11,7 +11,7 @@ import { countryLabel } from '@/i18n/labels';
 import { sexLabel, stepLabel, trError } from '@/i18n/labels';
 import { useI18n } from '@/i18n/I18nProvider';
 import { LANGUAGES } from '@/i18n/core';
-import { cmToFeetInches, countryName, HeightUnit, isSupported, kgToLb, parseHeightCm, parseProfile, parseWeightKg, SEX_OPTIONS, WeightUnit } from '@/lib/profile';
+import { cmToFeetInches, countryName, HeightUnit, isSupported, kgToLb, parseDobText, parseHeightCm, parseProfile, parseWeightKg, SEX_OPTIONS, WeightUnit } from '@/lib/profile';
 import { font, useColors } from '@/theme/tokens';
 import { supabase } from '@/lib/supabase';
 import { useTextSize } from '@/lib/textSize';
@@ -79,7 +79,7 @@ export default function Profile() {
     if (skipH.current) { skipH.current = false; return; }
     if (cmDb == null) return;
     if (hUnit === 'cm') setHeight(String(cmDb));
-    else { const f = cmToFeetInches(cmDb); setHeightFt(String(f.ft)); setHeightIn(String(f.inch)); }
+    else { const f = cmToFeetInches(cmDb); setHeightFt(`${f.ft} ft ${f.inch} in`); setHeightIn(''); }
   }, [hUnit, cmDb]);
   useEffect(() => {
     if (skipW.current) { skipW.current = false; return; }
@@ -93,6 +93,10 @@ export default function Profile() {
   }
   // Clears a stale message as soon as the person edits anything.
   const edit = <T,>(set: (v: T) => void) => (v: T) => { set(v); setErr(''); setMsg(''); };
+
+  // The date as understood, in words, shown only when the order of day and month was a guess.
+  const dobParsed = parseDobText(dob, country, new Date());
+  const dobRead = dobParsed?.ambiguous ? new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${dobParsed.iso}T00:00:00Z`)) : '';
 
   async function save() {
     setErr(''); setMsg('');
@@ -133,17 +137,15 @@ export default function Profile() {
         {country && !isSupported(country) ? <Body>{t('profile.noContent', { country: countryLabel(country, lang, countryName(country)) })}</Body> : null}
         <Field label={t('profile.nameOpt')} value={name} onChangeText={edit(setName)} maxLength={80} />
         <Select label={t('profile.sex')} value={sex} options={SEX_OPTIONS.map((o) => ({ value: o.value, label: sexLabel(t, o.value, o.label) }))} onChange={edit(setSex)} placeholder={t('profile.choose')} searchable={false} />
-        <Field label={t('profile.dob')} value={dob} onChangeText={edit(setDob)} placeholder="1950-03-27" maxLength={10} />
+        <Field label={t('profile.dob')} value={dob} onChangeText={edit(setDob)} placeholder="1950-03-27" maxLength={12} keyboardType="numbers-and-punctuation" />
+        {dobRead ? <Body>{t('profile.dobReadAs', { date: dobRead })}</Body> : null}
         </Panel>
         <Panel>
           <SectionHeader icon="📏" accent="teal">{t('profile.body')}</SectionHeader>
         <UnitToggle label={t('profile.heightUnit')} value={hUnit} options={[{ value: 'cm', label: 'cm' }, { value: 'ft', label: t('profile.feetInches') }]} onChange={(v) => { const cur = parseHeightCm(hUnit, height, heightFt, heightIn); if (cur !== null) setCmDb(cur); else { setHeight(''); setHeightFt(''); setHeightIn(''); } setHUnit(v); pickUnits(v, wUnit); }} />
         {hUnit === 'cm'
-          ? <Field label={t('profile.heightCm')} value={height} onChangeText={edit(setHeight)} keyboardType="decimal-pad" maxLength={5} />
-          : <>
-              <Field label={t('profile.heightFeet')} value={heightFt} onChangeText={edit(setHeightFt)} keyboardType="number-pad" maxLength={1} />
-              <Field label={t('profile.heightInches')} value={heightIn} onChangeText={edit(setHeightIn)} keyboardType="number-pad" maxLength={2} />
-            </>}
+          ? <Field label={t('profile.heightCm')} value={height} onChangeText={edit(setHeight)} keyboardType="decimal-pad" maxLength={8} />
+          : <Field label={t('profile.heightFeet')} value={heightFt} onChangeText={edit(setHeightFt)} keyboardType="numbers-and-punctuation" maxLength={16} />}
         <UnitToggle label={t('profile.weightUnit')} value={wUnit} options={[{ value: 'kg', label: 'kg' }, { value: 'lb', label: 'lb' }]} onChange={(v) => { const cur = parseWeightKg(wUnit, weight); if (cur !== null) setKgDb(cur); else setWeight(''); setWUnit(v); pickUnits(hUnit, v); }} />
         <Field label={wUnit === 'kg' ? t('profile.weightKg') : t('profile.weightLb')} value={weight} onChangeText={edit(setWeight)} keyboardType="decimal-pad" maxLength={5} />
         </Panel>

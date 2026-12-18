@@ -633,6 +633,8 @@ export const he: Record<Key, string> = {
   "lab.dupSave": "לשמור בכל זאת",
   "lab.dupSkip": "לא לשמור",
   "food.title": "מזון",
+  "food.home.look": "חיפוש מזון",
+  "food.home.add": "הוספת מה שאכלתי",
   "food.serving": "מנה רגילה: {serving}",
   "food.servingTypical": "כמות רגילה, לא מנה רשמית: {serving}",
   "food.amounts": "כמויות למנה",

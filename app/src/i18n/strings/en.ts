@@ -632,6 +632,8 @@ export const en = {
   "lab.dupSave": "Save anyway",
   "lab.dupSkip": "Don't save",
   "food.title": "Food",
+  "food.home.look": "Look up a food",
+  "food.home.add": "Add what I ate",
   "food.serving": "Typical serving: {serving}",
   "food.servingTypical": "Typical amount, not an official serving: {serving}",
   "food.amounts": "Amounts per serving",

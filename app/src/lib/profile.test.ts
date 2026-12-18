@@ -118,10 +118,10 @@ describe('flexible date of birth', () => {
   it('reads year first, day first and month first', () => {
     for (const s of ['1950-3-27', '1950/03/27', '27-03-1950', '27.3.1950', '03-27-1950', '3/27/1950']) expect(parseDobText(s, 'CA', t0)).toEqual({ iso: '1950-03-27', ambiguous: false });
   });
-  it('flags order guesses and follows the country', () => {
+  it('flags order guesses and reads day first in every country', () => {
     expect(parseDobText('03-04-2000', 'IL', t0)).toEqual({ iso: '2000-04-03', ambiguous: true });
     expect(parseDobText('03-04-2000', 'CA', t0)).toEqual({ iso: '2000-04-03', ambiguous: true });
-    expect(parseDobText('03-04-2000', 'US', t0)).toEqual({ iso: '2000-03-04', ambiguous: true });
+    expect(parseDobText('03-04-2000', 'US', t0)).toEqual({ iso: '2000-04-03', ambiguous: true });
     expect(parseDobText('03-03-2000', 'CA', t0)).toEqual({ iso: '2000-03-03', ambiguous: false });
   });
   it('rejects bad dates', () => {

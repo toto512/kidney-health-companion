@@ -77,7 +77,7 @@ export function parseHeightCm(unit: HeightUnit, cm: string, ft: string, inch: st
 }
 
 // Date of birth text. Accepts YYYY-MM-DD (also YYYY/M/D), DD-MM-YYYY and MM-DD-YYYY, separators - / . or space, one or two digits for day and month.
-// When both first numbers are 12 or less and differ, the order follows the country: United States month first, everywhere else day first.
+// When both first numbers are 12 or less and differ, the order is day first in every country (James's decision 2026-12-18: 03-04-2000 is 3 April 2000, also for Canada and the US).
 // The screen shows the date it understood in words so a wrong reading is seen before saving.
 export function parseDobText(s: string, country: string | null | undefined, today: Date): { iso: string; ambiguous: boolean } | null {
   const m = /^(\d{1,4})[-/. ]+(\d{1,2})[-/. ]+(\d{1,4})$/.exec(s.trim());
@@ -89,7 +89,7 @@ export function parseDobText(s: string, country: string | null | undefined, toda
     y = +m[3];
     if (a > 12) { d = a; mo = b; }
     else if (b > 12) { mo = a; d = b; }
-    else { ambiguous = a !== b; if (country === 'US') { mo = a; d = b; } else { d = a; mo = b; } }
+    else { ambiguous = a !== b; d = a; mo = b; }
   } else return null;
   const dt = new Date(Date.UTC(y, mo - 1, d));
   if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d || y < 1900 || dt.getTime() > today.getTime()) return null;

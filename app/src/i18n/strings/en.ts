@@ -127,6 +127,7 @@ export const en = {
   "profile.errLoad": "Could not load your profile. Try again.",
   "profile.errSave": "Could not save. Try again.",
   "profile.saved": "Profile saved.",
+  "profile.notSavedYet": "Your changes are not saved yet. Tap Save profile when you are ready.",
   "sex.female": "Female",
   "sex.male": "Male",
   "sex.other": "Another sex at birth",

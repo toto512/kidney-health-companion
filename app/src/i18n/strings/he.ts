@@ -128,6 +128,7 @@ export const he: Record<Key, string> = {
   "profile.errLoad": "לא ניתן לטעון את הפרופיל. נסו שוב.",
   "profile.errSave": "השמירה נכשלה. נסו שוב.",
   "profile.saved": "הפרופיל נשמר.",
+  "profile.notSavedYet": "השינויים עדיין לא נשמרו. הקישו על שמירת הפרופיל כשתהיו מוכנים.",
   "sex.female": "נקבה",
   "sex.male": "זכר",
   "sex.other": "מין אחר בלידה",

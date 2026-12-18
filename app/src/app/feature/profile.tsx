@@ -20,12 +20,12 @@ import { TEXT_STEPS, TEXT_STEP_LABELS } from '@/theme/textSize';
 const UNITS_KEY = 'profile.units';
 
 // Changing the text size redraws every screen from scratch (see TextSizeProvider), which would clear the form.
-// The form is copied here at the moment of the tap and restored by the new copy of the screen. Valid for 5 seconds, used once.
+// The form is copied here at the moment of the tap and restored by the new copy of the screen. Also used when the person opens My people or Two-step from this page and comes back. Valid for 30 minutes, used once.
 type Draft = { name: string; dob: string; height: string; heightFt: string; heightIn: string; weight: string; hUnit: HeightUnit; wUnit: WeightUnit; country: string; sex: string; cmDb: number | null; kgDb: number | null };
 let keep: { at: number; d: Draft } | null = null;
 const takeDraft = (): Draft | null => {
   const k = keep; keep = null;
-  return k && Date.now() - k.at < 5000 ? k.d : null;
+  return k && Date.now() - k.at < 30 * 60 * 1000 ? k.d : null;
 };
 
 // Country decides which approved medicine list and official sources the app will use later.
@@ -94,6 +94,8 @@ export default function Profile() {
   // Clears a stale message as soon as the person edits anything.
   const edit = <T,>(set: (v: T) => void) => (v: T) => { set(v); setErr(''); setMsg(''); };
 
+  const remember = () => { keep = { at: Date.now(), d: { name, dob, height, heightFt, heightIn, weight, hUnit, wUnit, country, sex, cmDb, kgDb } }; };
+
   // The date as understood, in words, shown only when the order of day and month was a guess.
   const dobParsed = parseDobText(dob, country, new Date());
   const dobRead = dobParsed?.ambiguous ? new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${dobParsed.iso}T00:00:00Z`)) : '';
@@ -119,6 +121,7 @@ export default function Profile() {
     <ScrollView>
       <Screen>
         <H1>{t('profile.title')}</H1>
+        {restored ? <Body tone="danger">{t('profile.notSavedYet')}</Body> : null}
         {profileComplete === false ? <Body>{t('profile.fillAll')}</Body> : null}
         <Panel>
           <SectionHeader icon="🌐" accent="blue">{t('language.title')}</SectionHeader>
@@ -129,7 +132,7 @@ export default function Profile() {
         <Panel>
           <SectionHeader icon="🔠" accent="blue">{t('profile.textSize')}</SectionHeader>
           <Body>{t('profile.textSizeBody')}</Body>
-          <UnitToggle label={t('profile.textSize')} value={textStep} options={TEXT_STEPS.map((s) => ({ value: s, label: stepLabel(t, s, TEXT_STEP_LABELS[s]) }))} onChange={(v) => { keep = { at: Date.now(), d: { name, dob, height, heightFt, heightIn, weight, hUnit, wUnit, country, sex, cmDb, kgDb } }; setTextStep(v); }} />
+          <UnitToggle label={t('profile.textSize')} value={textStep} options={TEXT_STEPS.map((s) => ({ value: s, label: stepLabel(t, s, TEXT_STEP_LABELS[s]) }))} onChange={(v) => { remember(); setTextStep(v); }} />
         </Panel>
         <Panel>
           <SectionHeader icon="👤" accent="blue">{t('profile.aboutYou')}</SectionHeader>
@@ -152,8 +155,10 @@ export default function Profile() {
         {err ? <Body tone="danger">{err}</Body> : null}
         {msg ? <Body>{msg}</Body> : null}
         <BigButton label={busy ? t('profile.saving') : t('profile.save')} onPress={save} disabled={busy} />
-        <BigButton variant="secondary" label={t('profile.myPeopleBtn')} onPress={() => router.push('/feature/my-people')} />
-        <BigButton variant="secondary" label={t('me.twoStep')} onPress={() => router.push('/feature/two-step')} />
+        {profileComplete === false ? null : <>
+          <BigButton variant="secondary" label={t('profile.myPeopleBtn')} onPress={() => { remember(); router.push('/feature/my-people'); }} />
+          <BigButton variant="secondary" label={t('me.twoStep')} onPress={() => { remember(); router.push('/feature/two-step'); }} />
+        </>}
         <BigButton variant="secondary" label={t('profile.backHealth')} onPress={() => router.replace('/')} />
         <DisclaimerFooter />
       </Screen>

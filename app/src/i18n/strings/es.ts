@@ -128,6 +128,7 @@ export const es: Record<Key, string> = {
   "profile.errLoad": "No se pudo cargar su perfil. Inténtelo de nuevo.",
   "profile.errSave": "No se pudo guardar. Inténtelo de nuevo.",
   "profile.saved": "Perfil guardado.",
+  "profile.notSavedYet": "Sus cambios aún no están guardados. Toque Guardar perfil cuando esté listo.",
   "sex.female": "Femenino",
   "sex.male": "Masculino",
   "sex.other": "Otro sexo al nacer",

@@ -633,6 +633,8 @@ export const es: Record<Key, string> = {
   "lab.dupSave": "Guardar de todos modos",
   "lab.dupSkip": "No guardar",
   "food.title": "Alimentos",
+  "food.home.look": "Buscar un alimento",
+  "food.home.add": "Añadir lo que comí",
   "food.serving": "Porción habitual: {serving}",
   "food.servingTypical": "Cantidad habitual, no una porción oficial: {serving}",
   "food.amounts": "Cantidades por porción",

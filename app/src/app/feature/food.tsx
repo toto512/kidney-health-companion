@@ -23,14 +23,14 @@ import { fitMinWidth } from '@/lib/browseLayout';
 
 const CC_BY_URL = 'https://creativecommons.org/licenses/by/4.0/';
 
-type Step = { kind: 'groups' } | { kind: 'wheel'; group: FoodGroup } | { kind: 'detail'; group: FoodGroup; food: Food };
+type Step = { kind: 'home' } | { kind: 'groups' } | { kind: 'wheel'; group: FoodGroup } | { kind: 'detail'; group: FoodGroup; food: Food };
 
 // Tiles, then a wheel of the group's foods, then the details. No amount or rating shows without an official source.
 export default function FoodScreen() {
-  const [step, setStep] = useState<Step>({ kind: 'groups' });
+  const [step, setStep] = useState<Step>({ kind: 'home' });
   const [selId, setSelId] = useState<string | null>(null);
   // The round back arrow (and the phone's back key) goes one step back inside Food: details to the group's list, list to the groups, groups to the previous screen.
-  const stepBack = step.kind === 'detail' ? () => { setSelId(step.food.id); setStep({ kind: 'wheel', group: step.group }); } : step.kind === 'wheel' ? () => setStep({ kind: 'groups' }) : null;
+  const stepBack = step.kind === 'detail' ? () => { setSelId(step.food.id); setStep({ kind: 'wheel', group: step.group }); } : step.kind === 'wheel' ? () => setStep({ kind: 'groups' }) : step.kind === 'groups' ? () => setStep({ kind: 'home' }) : null;
   const stepBackRef = useRef(stepBack);
   stepBackRef.current = stepBack;
   useEffect(() => {
@@ -39,13 +39,29 @@ export default function FoodScreen() {
     return () => sub.remove();
   }, []);
   let body;
-  if (step.kind === 'groups') body = <Groups onPick={(g) => { setSelId(null); setStep({ kind: 'wheel', group: g }); }} onOpen={(food) => { setSelId(food.id); setStep({ kind: 'detail', group: food.group, food }); }} />;
+  if (step.kind === 'home') body = <Home onLook={() => setStep({ kind: 'groups' })} />;
+  else if (step.kind === 'groups') body = <Groups onHome={() => setStep({ kind: 'home' })} onPick={(g) => { setSelId(null); setStep({ kind: 'wheel', group: g }); }} onOpen={(food) => { setSelId(food.id); setStep({ kind: 'detail', group: food.group, food }); }} />;
   else if (step.kind === 'wheel') body = <Wheel group={step.group} selId={selId} setSelId={setSelId} onBack={() => setStep({ kind: 'groups' })} onOpen={(food) => setStep({ kind: 'detail', group: step.group, food })} />;
   else body = <Detail key={step.food.id} group={step.group} food={step.food} onSwitch={(food) => { setSelId(food.id); setStep({ kind: 'detail', group: step.group, food }); }} onAnother={() => { setSelId(step.food.id); setStep({ kind: 'wheel', group: step.group }); }} onGroups={() => setStep({ kind: 'groups' })} />;
   return <BackOverride.Provider value={stepBack}>{body}</BackOverride.Provider>;
 }
 
-function Groups({ onPick, onOpen }: { onPick: (g: FoodGroup) => void; onOpen: (f: Food) => void }) {
+// First Food screen: two big buttons. Back arrows from either one return here.
+function Home({ onLook }: { onLook: () => void }) {
+  const { t } = useI18n();
+  return (
+    <ScrollView>
+      <Screen>
+        <H1>{t('food.title')}</H1>
+        <BigButton label={t('food.home.look')} onPress={onLook} />
+        <BigButton label={t('food.home.add')} onPress={() => router.push('/feature/plate-scan')} />
+        <DisclaimerFooter />
+      </Screen>
+    </ScrollView>
+  );
+}
+
+function Groups({ onHome, onPick, onOpen }: { onHome: () => void; onPick: (g: FoodGroup) => void; onOpen: (f: Food) => void }) {
   const color = useColors();
   const { t } = useI18n();
   const names = useNames();
@@ -92,7 +108,7 @@ function Groups({ onPick, onOpen }: { onPick: (g: FoodGroup) => void; onOpen: (f
         </Pressable>
         </>
         )}
-        <BigButton variant="secondary" label={t('profile.backHealth')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+        <BigButton variant="secondary" label={t('nav.back')} onPress={onHome} />
         <Text style={{ fontSize: font.body * 0.8, color: color.muted }}>
           {t('food.iconCredit')}{' '}
           <Text accessibilityRole="link" onPress={() => Linking.openURL(CC_BY_URL)} style={{ textDecorationLine: 'underline' }}>creativecommons.org/licenses/by/4.0</Text>

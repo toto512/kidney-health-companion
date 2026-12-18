@@ -8,7 +8,7 @@ import { BigButton, Body, DisclaimerFooter, Field, H1, H2, Panel, Screen } from 
 import { canAddMore, MAX_CONTACTS, MAX_NUMBERS, RELATIONSHIPS, Relationship, relationshipLabel, validateContact } from '@/lib/contactLogic';
 import { addContact, Contact, deleteContact, deviceCopyOn, loadContacts, setDeviceCopy, updateContact } from '@/lib/emergencyContacts';
 import { useAuth } from '@/lib/auth';
-import { codeEntries, defaultRegion, splitPhone } from '@/lib/phoneCode';
+import { CodeOrder, codeEntries, defaultRegion, splitPhone } from '@/lib/phoneCode';
 import { CALLING_CODES } from '@/content/callingCodes';
 import { countryName } from '@/lib/profile';
 import { countryLabel, relLabel, trError } from '@/i18n/labels';
@@ -34,8 +34,9 @@ export default function MyPeople() {
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [copyOn, setCopyOn] = useState(false);
-  // Country code wheel: A to Z by country name in the app language. Wheel value is the row number.
-  const codes = useMemo(() => codeEntries((r) => countryLabel(r, lang, countryName(r)), lang), [lang]);
+  // Country code wheel: ascending by code number, or A to Z by country name in the app language. Wheel value is the row number.
+  const [order, setOrder] = useState<CodeOrder>('code');
+  const codes = useMemo(() => codeEntries((r) => countryLabel(r, lang, countryName(r)), lang, order), [lang, order]);
   const codeItems = useMemo(() => codes.map((c, i) => ({ value: i, label: `+${c.code} ${c.name}` })), [codes]);
   const opened = useRef<string | null>(null); // the person opened from the call screen (?edit=id) is opened once
 
@@ -139,7 +140,7 @@ export default function MyPeople() {
               <>
                 <Field label={t('people.nameOf', { role: rel(form.relationship) })} value={form.name} onChangeText={(v) => { setForm({ ...form, name: v }); setErr(''); }} maxLength={60} autoCapitalize="words" />
                 {form.nums.map((n, i) => (
-                  <NumberEditor key={i} n={n} index={i} total={form.nums.length} codes={codes} codeItems={codeItems} country={country}
+                  <NumberEditor key={i} n={n} index={i} total={form.nums.length} codes={codes} codeItems={codeItems} country={country} order={order} onOrder={setOrder}
                     onChange={(next) => setNum(i, next)} onRemove={form.nums.length > 1 ? () => { setForm({ ...form, nums: form.nums.filter((_, j) => j !== i) }); setErr(''); } : undefined} />
                 ))}
                 {form.nums.length < MAX_NUMBERS

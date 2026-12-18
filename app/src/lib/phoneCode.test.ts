@@ -16,8 +16,16 @@ describe('calling code data', () => {
 });
 
 describe('codeEntries', () => {
+  it('sorts ascending by calling code number by default', () => {
+    const e = codeEntries((r) => r, 'en');
+    const codes = e.map((x) => Number(x.code));
+    expect([...codes].sort((a, b) => a - b)).toEqual(codes);
+    expect(codes[0]).toBe(1);
+    expect(e.findIndex((x) => x.code === '7')).toBeLessThan(e.findIndex((x) => x.code === '20'));
+    expect(e.findIndex((x) => x.code === '44')).toBeLessThan(e.findIndex((x) => x.code === '212'));
+  });
   it('sorts A to Z by the name shown', () => {
-    const e = codeEntries((r) => (r === 'US' ? 'Zed' : r === 'CA' ? 'Alpha' : r), 'en');
+    const e = codeEntries((r) => (r === 'US' ? 'Zed' : r === 'CA' ? 'Alpha' : r), 'en', 'name');
     expect(e.findIndex((x) => x.region === 'CA')).toBeLessThan(e.findIndex((x) => x.region === 'US'));
     const names = e.map((x) => x.name);
     expect([...names].sort((a, b) => a.localeCompare(b, 'en'))).toEqual(names);

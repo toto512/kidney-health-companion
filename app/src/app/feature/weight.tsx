@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { goBackOrToday } from '@/lib/nav';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Select } from '@/components/Select';
@@ -122,7 +122,7 @@ export default function BodyWeight() {
           </View>
         ))}
         <Body>{t('weight.showDoctor')}</Body>
-        <BigButton variant="secondary" label={t('profile.backHealth')} onPress={() => router.replace('/')} />
+        <BigButton variant="secondary" label={t('profile.backHealth')} onPress={goBackOrToday} />
         <DisclaimerFooter />
       </Screen>
     </ScrollView>

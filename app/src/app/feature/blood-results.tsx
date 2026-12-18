@@ -1,3 +1,4 @@
+import { goBackOrToday } from '@/lib/nav';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
@@ -109,7 +110,7 @@ export default function BloodResults() {
             <BigButton variant="secondary" label={t('lab.keep')} onPress={() => setConfirmAll(false)} />
           </Panel>
         ) : <BigButton variant="secondary" label={t('lab.deleteAll')} onPress={() => setConfirmAll(true)} />}
-        <BigButton variant="secondary" label={t('profile.backHealth')} onPress={() => router.replace('/')} />
+        <BigButton variant="secondary" label={t('profile.backHealth')} onPress={goBackOrToday} />
         <DisclaimerFooter />
       </Screen>
     </ScrollView>

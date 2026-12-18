@@ -1080,6 +1080,7 @@ export const fr: Record<Key, string> = {
   "weather.denied": "La localisation est désactivée pour cette application. Activez-la dans les réglages de votre téléphone ou navigateur, puis touchez Réessayer.",
   "weather.error": "Impossible d'obtenir la météo. Vérifiez votre connexion internet, puis touchez Réessayer.",
   "weather.noLocation": "Impossible de trouver où vous êtes. Réessayez près d'une fenêtre ou dehors.",
+  "weather.macHint": "Sur un ordinateur, le navigateur peut être autorisé alors que l'ordinateur le bloque. Sur Mac : Réglages Système, Confidentialité et sécurité, Services de localisation, activez votre navigateur. Sous Windows : Paramètres, Confidentialité et sécurité, Localisation. Vérifiez aussi que le Wi-Fi est activé.",
   "weather.retry": "Réessayer",
   "weather.update": "Actualiser",
   "weather.turnOff": "Désactiver la météo",

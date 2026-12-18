@@ -1077,6 +1077,7 @@ export const es: Record<Key, string> = {
   "weather.denied": "La ubicación está desactivada para esta aplicación. Actívela en los ajustes de su teléfono o navegador y toque Reintentar.",
   "weather.error": "No se pudo obtener el tiempo. Revise su conexión a internet y toque Reintentar.",
   "weather.noLocation": "No se pudo encontrar dónde está. Intente de nuevo cerca de una ventana o al aire libre.",
+  "weather.macHint": "En un ordenador, el navegador puede estar permitido y aun así el ordenador lo bloquea. En Mac: Ajustes del Sistema, Privacidad y seguridad, Servicios de localización, active su navegador. En Windows: Configuración, Privacidad y seguridad, Ubicación. Compruebe también que el Wi-Fi esté activado.",
   "weather.retry": "Reintentar",
   "weather.update": "Actualizar",
   "weather.turnOff": "Desactivar el tiempo",

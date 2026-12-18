@@ -1076,6 +1076,7 @@ export const en = {
   "weather.denied": "Location is turned off for this app. Turn it on in your phone or browser settings, then tap Try again.",
   "weather.error": "Could not get the weather. Check your internet, then tap Try again.",
   "weather.noLocation": "Could not find where you are. Try again near a window or outside.",
+  "weather.macHint": "On a computer, the browser may be allowed but the computer itself may block it. On a Mac: System Settings, Privacy & Security, Location Services, turn on your browser. On Windows: Settings, Privacy & security, Location. Also check that Wi-Fi is on.",
   "weather.retry": "Try again",
   "weather.update": "Update",
   "weather.turnOff": "Turn weather off",

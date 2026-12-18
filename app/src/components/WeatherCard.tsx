@@ -1,6 +1,6 @@
 import * as Location from 'expo-location';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Linking, Pressable, Text, View } from 'react-native';
+import { Linking, Platform, Pressable, Text, View } from 'react-native';
 import { useI18n } from '@/i18n/I18nProvider';
 import type { Key } from '@/i18n/strings/en';
 import { ATTRIBUTION_URL, fetchWeather, loadEnabled, loadUnit, otherUnit, saveEnabled, saveUnit, showTemp, SKY_ICON, type Unit, type Weather } from '@/lib/weather';
@@ -20,6 +20,7 @@ export function WeatherCard() {
   const [state, setState] = useState<State>('idle');
   const [weather, setWeather] = useState<Weather | null>(null);
   const [unit, setUnit] = useState<Unit>('C');
+  const [why, setWhy] = useState(''); // the browser's own reason when it could not find the position (web only)
   const run = useRef(0);
   const alive = useRef(true);
   useEffect(() => () => { alive.current = false; }, []);
@@ -27,14 +28,14 @@ export function WeatherCard() {
   const load = useCallback(async (ask: boolean) => {
     const id = ++run.current;
     const live = () => alive.current && id === run.current;
-    setState('loading');
+    setState('loading'); setWhy('');
     try {
       const perm = ask ? await Location.requestForegroundPermissionsAsync() : await Location.getForegroundPermissionsAsync();
       if (!live()) return;
       if (perm.status !== 'granted') { setState(ask ? 'denied' : 'idle'); return; }
       let pos: Location.LocationObject;
       try { pos = await withTimeout(Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }), 20000); }
-      catch { if (live()) setState('nolocation'); return; }
+      catch (e) { if (live()) { const c = e as { code?: number; message?: string }; setWhy(c?.code ? `${c.code}: ${c.message ?? ''}`.trim() : ''); setState('nolocation'); } return; }
       if (!live()) return;
       const w = await fetchWeather(pos.coords.latitude, pos.coords.longitude);
       if (!live()) return;
@@ -76,6 +77,8 @@ export function WeatherCard() {
       {state === 'denied' || state === 'error' || state === 'nolocation' ? (
         <>
           <Text accessibilityLiveRegion="polite" style={{ fontSize: font.label, fontWeight: '600', color: color.text }}>{t(state === 'denied' ? 'weather.denied' : state === 'error' ? 'weather.error' : 'weather.noLocation')}</Text>
+          {state === 'nolocation' && Platform.OS === 'web' ? <Text style={{ fontSize: font.body, color: color.text }}>{t('weather.macHint')}</Text> : null}
+          {state === 'nolocation' && why ? <Text style={{ fontSize: font.body, color: color.muted }}>{why}</Text> : null}
           {btn(t('weather.retry'), () => void load(true), true)}
         </>
       ) : null}

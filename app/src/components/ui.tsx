@@ -1,7 +1,7 @@
 import { Href, Link, router, usePathname } from 'expo-router';
 import { fitMinWidth, SCREEN_MAX, SCREEN_PAD, segmentRows } from '@/lib/browseLayout';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ReactNode, useMemo, useState } from 'react';
+import { createContext, ReactNode, useContext, useMemo, useState } from 'react';
 import { PixelRatio, Pressable, ScrollView, StyleSheet, Text, TextInput, TextInputProps, useWindowDimensions, View } from 'react-native';
 import { badgeSize } from '@/lib/contactLayout';
 import { AccentName, font, mix, MIN_TOUCH, Palette, space, useColors } from '@/theme/tokens';
@@ -33,10 +33,14 @@ export function Screen({ children }: { children: ReactNode }) {
   );
 }
 
+// A screen with its own inner steps (for example Food: groups, list, details) provides this so the round back button goes one step back first.
+export const BackOverride = createContext<(() => void) | null>(null);
+
 // Round back button, same size as the other touch targets. The arrow flips in right-to-left languages.
 export function BackButton({ onPress }: { onPress?: () => void }) {
   const s = useStyles(); const { t, rtl } = useI18n();
-  const go = onPress ?? (() => (router.canGoBack() ? router.back() : router.replace('/')));
+  const override = useContext(BackOverride);
+  const go = onPress ?? override ?? (() => (router.canGoBack() ? router.back() : router.replace('/')));
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={t('nav.back')} onPress={go} hitSlop={8} style={s.backBtn}>
       <Text accessible={false} style={s.backArrow}>{rtl ? '›' : '‹'}</Text>

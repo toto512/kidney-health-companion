@@ -43,12 +43,57 @@ export const cmToFeetInches = (cm: number) => {
 export const lbToKg = (lb: number) => round1(lb * KG_PER_LB);
 export const kgToLb = (kg: number) => round1(kg / KG_PER_LB);
 
-// Returns canonical cm, or null when the entry is not a number or is outside 50 to 250 cm after conversion.
+// Metric text. Accepts 168, 168cm, 168 cm, 1.68, 1,68, 1.68m, 1.68 m and 1m68. A bare number with a decimal point below 3 is metres (1.68 = 168 cm).
+export function parseMetricText(s: string): number | null {
+  const t = s.trim().toLowerCase().replace(',', '.');
+  const mm = /^(\d)\s*m\s*(\d{1,2})$/.exec(t);
+  if (mm) return inRange(round1(Number(mm[1]) * 100 + Number(mm[2])), 50, 250);
+  const m = /^(\d{1,3}(?:\.\d{1,2})?)\s*(cm|m)?$/.exec(t);
+  if (!m) return null;
+  const v = Number(m[1]);
+  const metres = m[2] === 'm' || (!m[2] && m[1].includes('.') && v < 3);
+  return inRange(round1(metres ? v * 100 : v), 50, 250);
+}
+// Imperial text. Accepts 5, 5', 5'3, 5'3", 5 ft 3 in, 5 feet 3 inches, 5ft3 and 5.3. After a dot the digits are INCHES, not a decimal: 5.3 is 5 ft 3 in, 5.10 is 5 ft 10 in.
+export function parseFeetText(s: string): number | null {
+  const t = s.trim().toLowerCase().replace(/[\u2019\u2032]/g, "'").replace(/[\u201d\u2033]/g, '"').replace("''", '"').replace(',', '.');
+  const dot = /^(\d)\.(\d{1,2})$/.exec(t);
+  const ftin = /^(\d)\s*(?:'|ft|feet|foot)\s*(?:(\d{1,2})\s*(?:"|in|inch|inches)?)?$/.exec(t) ?? /^(\d)\s+(\d{1,2})\s*(?:"|in|inch|inches)?$/.exec(t) ?? /^(\d)$/.exec(t);
+  const m = dot ?? ftin;
+  if (!m) return null;
+  const i = m[2] === undefined ? 0 : Number(m[2]);
+  if (i > 11) return null;
+  return inRange(feetInchesToCm(Number(m[1]), i), 50, 250);
+}
+
+// Returns canonical cm, or null when the entry is not understood or is outside 50 to 250 cm after conversion.
+// In feet mode the whole entry goes in `ft` (inch left empty). Separate feet and inch boxes still work.
 export function parseHeightCm(unit: HeightUnit, cm: string, ft: string, inch: string): number | null {
-  if (unit === 'cm') return inRange(num(cm), 50, 250);
-  const f = ft.trim(), i = inch.trim() === '' ? '0' : inch.trim();
+  if (unit === 'cm') return parseMetricText(cm);
+  if (inch.trim() === '') return parseFeetText(ft);
+  const f = ft.trim(), i = inch.trim();
   if (!/^\d$/.test(f) || !/^\d{1,2}$/.test(i) || Number(i) > 11) return null;
   return inRange(feetInchesToCm(Number(f), Number(i)), 50, 250);
+}
+
+// Date of birth text. Accepts YYYY-MM-DD (also YYYY/M/D), DD-MM-YYYY and MM-DD-YYYY, separators - / . or space, one or two digits for day and month.
+// When both first numbers are 12 or less and differ, the order follows the country: United States month first, everywhere else day first.
+// The screen shows the date it understood in words so a wrong reading is seen before saving.
+export function parseDobText(s: string, country: string | null | undefined, today: Date): { iso: string; ambiguous: boolean } | null {
+  const m = /^(\d{1,4})[-/. ]+(\d{1,2})[-/. ]+(\d{1,4})$/.exec(s.trim());
+  if (!m) return null;
+  let y: number, mo: number, d: number, ambiguous = false;
+  if (m[1].length === 4 && m[3].length <= 2) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+  else if (m[3].length === 4 && m[1].length <= 2) {
+    const a = +m[1], b = +m[2];
+    y = +m[3];
+    if (a > 12) { d = a; mo = b; }
+    else if (b > 12) { mo = a; d = b; }
+    else { ambiguous = a !== b; if (country === 'US') { mo = a; d = b; } else { d = a; mo = b; } }
+  } else return null;
+  const dt = new Date(Date.UTC(y, mo - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d || y < 1900 || dt.getTime() > today.getTime()) return null;
+  return { iso: `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`, ambiguous };
 }
 // Returns canonical kg, or null when the entry is not a number or is outside 20 to 400 kg after conversion.
 export function parseWeightKg(unit: WeightUnit, value: string): number | null {
@@ -65,15 +110,13 @@ export function parseProfile(f: { name: string; dob: string; sex: string; height
   if (!f.country || !WORLD_COUNTRIES.some((c) => c.code === f.country)) return { ok: false, error: 'Choose your country.' };
   const name = f.name.trim();
   if (name.length > 80) return { ok: false, error: 'Name is too long.' };
-  const d = f.dob.trim();
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d);
-  const dt = m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])) : null;
-  const real = !!dt && dt.getUTCFullYear() === +m![1] && dt.getUTCMonth() === +m![2] - 1 && dt.getUTCDate() === +m![3];
-  if (!real || +m![1] < 1900 || dt!.getTime() > today.getTime()) return { ok: false, error: 'Enter your date of birth as a real past date, year-month-day, for example 1950-03-27.' };
+  const parsed = parseDobText(f.dob, f.country, today);
+  if (!parsed) return { ok: false, error: 'Enter your date of birth as a real past date, for example 1950-03-27 or 27-03-1950.' };
+  const d = parsed.iso;
   if (!SEX_OPTIONS.some((o) => o.value === f.sex)) return { ok: false, error: 'Choose your sex at birth.' };
   const hu = f.heightUnit ?? 'cm', wu = f.weightUnit ?? 'kg';
   const h = parseHeightCm(hu, f.height, f.heightFt ?? '', f.heightIn ?? '');
-  if (h === null) return { ok: false, error: hu === 'cm' ? 'Enter your height in cm, from 50 to 250.' : 'Enter your height as feet from 1 to 8 and inches from 0 to 11. The total must be between 1 ft 8 in and 8 ft 2 in.' };
+  if (h === null) return { ok: false, error: hu === 'cm' ? 'Enter your height in cm, from 50 to 250. For example 168, 168 cm or 1.68.' : 'Enter your height as feet and inches, for example 5 ft 3 in, 5\'3 or 5.3. The total must be between 1 ft 8 in and 8 ft 2 in.' };
   const w = parseWeightKg(wu, f.weight);
   if (w === null) return { ok: false, error: wu === 'kg' ? 'Enter your weight in kg, from 20 to 400.' : 'Enter your weight in lb, from 45 to 880.' };
   return { ok: true, value: { name: name || null, dob: d, sex_at_birth: f.sex as Sex, height_cm: h, weight_kg: w, country_code: f.country } };

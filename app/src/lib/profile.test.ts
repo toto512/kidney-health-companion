@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cmToFeetInches, feetInchesToCm, isProfileComplete, isSupported, kgToLb, lbToKg, parseHeightCm, parseProfile, parseWeightKg } from './profile';
+import { cmToFeetInches, feetInchesToCm, isProfileComplete, isSupported, kgToLb, lbToKg, parseDobText, parseHeightCm, parseProfile, parseWeightKg } from './profile';
 
 const today = new Date('2026-11-15T00:00:00Z');
 const base = { name: 'Test User', dob: '1950-03-27', sex: 'female', height: '170', weight: '70.5', country: 'CA' };
@@ -22,7 +22,8 @@ describe('parseProfile', () => {
   it('rejects impossible or future dates', () => {
     expect(parseProfile({ ...base, dob: '1950-02-31' }, today).ok).toBe(false);
     expect(parseProfile({ ...base, dob: '2030-01-01' }, today).ok).toBe(false);
-    expect(parseProfile({ ...base, dob: '27/03/1950' }, today).ok).toBe(false);
+    expect(parseProfile({ ...base, dob: '27/03/1950' }, today)).toMatchObject({ ok: true, value: { dob: '1950-03-27' } });
+    expect(parseProfile({ ...base, dob: '27/13/1950' }, today).ok).toBe(false);
     expect(parseProfile({ ...base, dob: '1850-01-01' }, today).ok).toBe(false);
   });
   it('rejects bad sex, height and weight', () => {
@@ -94,5 +95,36 @@ describe('unit conversion', () => {
   it('accepts the values from the reported screenshot (178 cm, 92 kg)', () => {
     const r = parseProfile({ ...base, sex: 'male', dob: '1980-07-21', height: '178', weight: '92' }, today);
     expect(r.ok).toBe(true);
+  });
+});
+
+describe('flexible height text', () => {
+  it('reads metric entries', () => {
+    for (const t of ['168', '168cm', '168 cm', '1.68', '1,68', '1.68m', '1.68 m', '1m68']) expect(parseHeightCm('cm', t, '', '')).toBe(168);
+    expect(parseHeightCm('cm', '1.7', '', '')).toBe(170);
+    for (const t of ['', '5', '30', '168x', '2.6m', '300', 'cm']) expect(parseHeightCm('cm', t, '', '')).toBe(null);
+  });
+  it('reads feet and inches; digits after a dot are inches', () => {
+    const want = feetInchesToCm(5, 3);
+    for (const t of ["5'3", '5\'3"', '5 ft 3 in', '5 feet 3 inches', '5ft3', '5.3', '5 3', "5'3''"]) expect(parseHeightCm('ft', '', t, '')).toBe(want);
+    expect(parseHeightCm('ft', '', '5.10', '')).toBe(feetInchesToCm(5, 10));
+    expect(parseHeightCm('ft', '', "5'", '')).toBe(feetInchesToCm(5, 0));
+    for (const t of ['53', '5.12', '168', "5'12", '9', 'abc']) expect(parseHeightCm('ft', '', t, '')).toBe(null);
+  });
+});
+
+describe('flexible date of birth', () => {
+  const t0 = new Date('2026-12-18T00:00:00Z');
+  it('reads year first, day first and month first', () => {
+    for (const s of ['1950-3-27', '1950/03/27', '27-03-1950', '27.3.1950', '03-27-1950', '3/27/1950']) expect(parseDobText(s, 'CA', t0)).toEqual({ iso: '1950-03-27', ambiguous: false });
+  });
+  it('flags order guesses and follows the country', () => {
+    expect(parseDobText('03-04-2000', 'IL', t0)).toEqual({ iso: '2000-04-03', ambiguous: true });
+    expect(parseDobText('03-04-2000', 'CA', t0)).toEqual({ iso: '2000-04-03', ambiguous: true });
+    expect(parseDobText('03-04-2000', 'US', t0)).toEqual({ iso: '2000-03-04', ambiguous: true });
+    expect(parseDobText('03-03-2000', 'CA', t0)).toEqual({ iso: '2000-03-03', ambiguous: false });
+  });
+  it('rejects bad dates', () => {
+    for (const s of ['', '1950-02-31', '31-02-1950', '2030-01-01', '1850-01-01', '27-03-50', 'x']) expect(parseDobText(s, 'CA', t0)).toBe(null);
   });
 });

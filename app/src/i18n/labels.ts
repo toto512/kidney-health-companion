@@ -18,10 +18,10 @@ export const stepLabel = (t: T, v: string, fallback: string) => (STEP[v] ? t(STE
 const ERR: Record<string, Key> = {
   'Choose your country.': 'err.country',
   'Name is too long.': 'err.nameLong',
-  'Enter your date of birth as a real past date, year-month-day, for example 1950-03-27.': 'err.dob',
+  'Enter your date of birth as a real past date, for example 1950-03-27 or 27-03-1950.': 'err.dob',
   'Choose your sex at birth.': 'err.sex',
-  'Enter your height in cm, from 50 to 250.': 'err.heightCm',
-  'Enter your height as feet from 1 to 8 and inches from 0 to 11. The total must be between 1 ft 8 in and 8 ft 2 in.': 'err.heightFt',
+  'Enter your height in cm, from 50 to 250. For example 168, 168 cm or 1.68.': 'err.heightCm',
+  'Enter your height as feet and inches, for example 5 ft 3 in, 5\'3 or 5.3. The total must be between 1 ft 8 in and 8 ft 2 in.': 'err.heightFt',
   'Enter your weight in kg, from 20 to 400.': 'err.weightKg',
   'Enter your weight in lb, from 45 to 880.': 'err.weightLb',
   'Top number must be a whole number from 70 to 300.': 'err.bpTop',

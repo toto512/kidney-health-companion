@@ -3,11 +3,15 @@ import { CALLING_CODES, MAIN_REGION } from '../content/callingCodes';
 
 export type CodeEntry = { region: string; code: string; name: string };
 
-// Regions that have a code, A to Z by the name shown (in the app language).
-export function codeEntries(nameOf: (region: string) => string, locale?: string): CodeEntry[] {
+export type CodeOrder = 'code' | 'name';
+
+// Regions that have a code. 'code' (default): ascending by calling code as a number (1, 7, 20, 27, 30 ...), then by name.
+// 'name': A to Z by the name shown (in the app language).
+export function codeEntries(nameOf: (region: string) => string, locale?: string, order: CodeOrder = 'code'): CodeEntry[] {
+  const byName = (a: CodeEntry, b: CodeEntry) => a.name.localeCompare(b.name, locale) || a.region.localeCompare(b.region);
   return Object.keys(CALLING_CODES)
     .map((region) => ({ region, code: CALLING_CODES[region], name: nameOf(region) }))
-    .sort((a, b) => a.name.localeCompare(b.name, locale) || a.region.localeCompare(b.region));
+    .sort(order === 'name' ? byName : (a, b) => Number(a.code) - Number(b.code) || byName(a, b));
 }
 
 // Which region the wheel starts on: the profile country when it has a code, else Canada. The wheel always shows the choice, so a wrong start is visible.

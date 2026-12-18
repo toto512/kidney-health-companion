@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
 import { View } from 'react-native';
 import { WheelPicker } from '@/components/WheelPicker';
-import { BigButton, Body, Field, H2 } from '@/components/ui';
+import { BigButton, Body, Field, H2, Segmented } from '@/components/ui';
 import { CALLING_CODES } from '@/content/callingCodes';
 import { displayPhone, PHONE_KINDS, PhoneKind } from '@/lib/contactLogic';
-import { buildPhone, CodeEntry, regionForCode } from '@/lib/phoneCode';
+import { buildPhone, CodeEntry, CodeOrder, regionForCode } from '@/lib/phoneCode';
 import { useI18n } from '@/i18n/I18nProvider';
 import type { Key } from '@/i18n/strings/en';
 
@@ -15,8 +15,8 @@ export const numCodeOk = (n: NumForm): boolean => CALLING_CODES[n.region] === n.
 const KIND_KEY: Record<PhoneKind, Key> = { mobile: 'people.kind.mobile', home: 'people.kind.home', business: 'people.kind.business' };
 export const kindLabel = (t: (k: Key) => string, k: string): string => t(KIND_KEY[k as PhoneKind] ?? 'people.kind.mobile');
 
-export function NumberEditor({ n, index, total, codes, codeItems, country, onChange, onRemove }: {
-  n: NumForm; index: number; total: number; codes: CodeEntry[]; codeItems: { value: number; label: string }[]; country: string | null;
+export function NumberEditor({ n, index, total, codes, codeItems, country, order, onOrder, onChange, onRemove }: {
+  n: NumForm; index: number; total: number; codes: CodeEntry[]; codeItems: { value: number; label: string }[]; country: string | null; order: CodeOrder; onOrder: (o: CodeOrder) => void;
   onChange: (next: NumForm) => void; onRemove?: () => void;
 }) {
   const { t } = useI18n();
@@ -39,6 +39,7 @@ export function NumberEditor({ n, index, total, codes, codeItems, country, onCha
         </View>
       </View>
       {!ok && n.codeText ? <Body tone="danger">{t('people.errCode')}</Body> : null}
+      <Segmented label={t('people.codeSort')} value={order} options={[{ value: 'code', label: t('people.sortCode') }, { value: 'name', label: t('people.sortName') }]} onChange={onOrder} />
       <WheelPicker label={t('people.codeScroll')} items={codeItems} value={codeIndex} onChange={(v) => { const r = codes[v].region; onChange({ ...n, region: r, codeText: CALLING_CODES[r] }); }} />
       {shown ? <Body>{t('people.willCall', { phone: displayPhone(shown) })}</Body> : null}
       {onRemove ? <BigButton variant="secondary" label={t('people.removeNumber', { n: index + 1 })} onPress={onRemove} /> : null}

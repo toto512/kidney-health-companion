@@ -1,3 +1,4 @@
+import { goBackOrToday } from '@/lib/nav';
 import * as DocumentPicker from 'expo-document-picker';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -134,7 +135,7 @@ export default function BloodPressure() {
           </View>
         ))}
         <Body>{t('bp.showDoctor')}</Body>
-        <BigButton variant="secondary" label={t('profile.backHealth')} onPress={() => router.replace('/')} />
+        <BigButton variant="secondary" label={t('profile.backHealth')} onPress={goBackOrToday} />
         <DisclaimerFooter />
       </Screen>
     </ScrollView>

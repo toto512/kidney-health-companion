@@ -1,3 +1,4 @@
+import { goBackOrToday } from '@/lib/nav';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
@@ -88,7 +89,7 @@ export default function SaltLogScreen() {
         )}
         <Panel><Body>{t('salt.note')}</Body></Panel>
         <BigButton label={t('salt.scan')} onPress={() => router.push('/feature/plate-scan')} />
-        <BigButton variant="secondary" label={t('profile.backHealth')} onPress={() => router.replace('/')} />
+        <BigButton variant="secondary" label={t('profile.backHealth')} onPress={goBackOrToday} />
         <DisclaimerFooter />
       </Screen>
     </ScrollView>

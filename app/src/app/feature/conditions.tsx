@@ -1,3 +1,4 @@
+import { goBackOrToday } from '@/lib/nav';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
@@ -111,7 +112,7 @@ export default function Conditions() {
             })}
           </>
         ) : null}
-        <BigButton variant="secondary" label={t('profile.backHealth')} onPress={() => router.replace('/')} />
+        <BigButton variant="secondary" label={t('profile.backHealth')} onPress={goBackOrToday} />
         <DisclaimerFooter />
       </Screen>
     </ScrollView>

@@ -1,3 +1,4 @@
+import { goBackOrToday } from '@/lib/nav';
 import * as DocumentPicker from 'expo-document-picker';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
@@ -76,7 +77,7 @@ export default function Medications() {
         {m ? <UploadButtons onFile={() => void pickFile()} onAsset={scan} /> : null}
         {m ? <BigButton variant="secondary" label={items.length || m.custom.length ? t('medlist.change') : t('medlist.pick')} onPress={() => router.push('/feature/choose-medicines')} /> : null}
         <Body>{t('medlist.note')}</Body>
-        <BigButton variant="secondary" label={t('profile.backHealth')} onPress={() => router.replace('/')} />
+        <BigButton variant="secondary" label={t('profile.backHealth')} onPress={goBackOrToday} />
         <DisclaimerFooter />
       </Screen>
     </ScrollView>

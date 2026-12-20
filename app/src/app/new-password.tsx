@@ -26,7 +26,7 @@ export default function NewPassword() {
 
   return (
     <AuthScreen title={t('newpw.title')}>
-        <Field label={t('newpw.label')} value={password} onChangeText={(v) => { setPassword(v); setMsg(''); }} secureTextEntry autoComplete="new-password" />
+        <Field label={t('newpw.label')} value={password} onChangeText={(v) => { setPassword(v); setMsg(''); }} secureTextEntry autoComplete="new-password" invalid={(password.length > 0 || tapped) && !checkPassword(password).ok} />
         <PasswordHint password={password} forceShow={tapped} />
         {msg ? <Body tone="danger">{msg}</Body> : null}
         <GuardedButton label={busy ? t('profile.saving') : t('newpw.save')} onPress={save} busy={busy} blocked={!checkPassword(password).ok} onBlocked={() => setTapped(true)} />

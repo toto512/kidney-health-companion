@@ -8,17 +8,18 @@ import { markOffered } from '@/lib/twoStepOffer';
 export default function OfferTwoStep() {
   const { session, setOffered } = useAuth();
   const { t } = useI18n();
-  async function done(next: '/feature/two-step' | '/') {
+  // Only "Not now" ends the offer. Opening Two-step does not: if the person backs out before the code is confirmed, the offer comes back.
+  async function notNow() {
     if (session) await markOffered(session.user.id);
     setOffered(true);
-    router.replace(next);
+    router.replace('/');
   }
   return (
     <AuthScreen title={t('today.extraProtection')}>
       <Body>{t('offer.body1')}</Body>
       <Body>{t('offer.body2')}</Body>
-      <BigButton label={t('today.twoStepTitle')} onPress={() => done('/feature/two-step')} />
-      <BigButton label={t('offer.notNow')} variant="secondary" onPress={() => done('/')} />
+      <BigButton label={t('today.twoStepTitle')} onPress={() => router.replace('/feature/two-step')} />
+      <BigButton label={t('offer.notNow')} variant="secondary" onPress={notNow} />
     </AuthScreen>
   );
 }

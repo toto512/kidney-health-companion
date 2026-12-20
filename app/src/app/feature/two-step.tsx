@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, Linking, Pressable, ScrollView } from 'react-native';
 import { BigButton, Body, DisclaimerFooter, Field, H1, Screen } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
@@ -22,6 +22,19 @@ export default function TwoStep() {
   const [adding, setAdding] = useState<{ id: string; qr: string; secret: string; uri: string } | null>(null);
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
+  // A started but unconfirmed authenticator must never be left behind: leaving the screen or tapping Cancel removes it.
+  const pending = useRef('');
+  useEffect(() => { pending.current = adding?.id ?? ''; }, [adding]);
+  useEffect(() => () => {
+    const id = pending.current;
+    if (id) void supabase.auth.mfa.unenroll({ factorId: id });
+  }, []);
+
+  async function cancelAdd() {
+    const id = adding?.id;
+    setAdding(null); setCode(''); pending.current = '';
+    if (id) await supabase.auth.mfa.unenroll({ factorId: id });
+  }
 
   const load = useCallback(async () => {
     const { data, error } = await supabase.auth.mfa.listFactors();
@@ -50,6 +63,7 @@ export default function TwoStep() {
     setBusy(false);
     if (v.error) { setErr(t('ts.errBad')); return; }
     const first = factors.length === 0;
+    pending.current = '';
     setAdding(null); setCode(''); setName(''); setMsg(first ? t('ts.msgOn') : t('ts.msgAdded'));
     await load();
     await refreshAal();
@@ -91,7 +105,7 @@ export default function TwoStep() {
             <Body>{t('mfa.typeKey', { key: adding.secret.match(/.{1,4}/g)?.join(' ') ?? '' })}</Body>
             <Field label={t('mfa.code')} value={code} onChangeText={setCode} keyboardType="number-pad" maxLength={6} />
             <BigButton label={busy ? t('mfa.checking') : t('ts.confirmNew')} onPress={confirmAdd} disabled={busy || code.length !== 6} />
-            <BigButton variant="secondary" label={t('people.cancel')} onPress={() => { setAdding(null); setCode(''); }} disabled={busy} />
+            <BigButton variant="secondary" label={t('people.cancel')} onPress={cancelAdd} disabled={busy} />
           </>
         ) : (
           <>

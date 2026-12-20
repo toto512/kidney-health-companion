@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useI18n } from '@/i18n/I18nProvider';
+import { FieldError } from '@/components/ui';
 import { font, MIN_TOUCH, useColors } from '@/theme/tokens';
 
 // Only one dropdown is open at a time: opening one closes any other (accordion behaviour).
@@ -12,8 +13,8 @@ const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
 
 // Dropdown that opens directly under its field, with a search box and a scrollable list.
 // Built from core components so it behaves the same on web, iOS and Android.
-export function Select<T extends string>({ label, value, options, onChange, placeholder: placeholderIn, searchLabel: searchLabelIn, searchable = true, width, valueSize = font.label }: {
-  label: string; value: T | ''; options: { value: T; label: string }[]; onChange: (v: T) => void; placeholder?: string; searchLabel?: string; searchable?: boolean; width?: number; valueSize?: number;
+export function Select<T extends string>({ label, value, options, onChange, placeholder: placeholderIn, searchLabel: searchLabelIn, searchable = true, width, valueSize = font.label, error, invalid, onClose }: {
+  label: string; value: T | ''; options: { value: T; label: string }[]; onChange: (v: T) => void; placeholder?: string; searchLabel?: string; searchable?: boolean; width?: number; valueSize?: number; error?: string; invalid?: boolean; onClose?: () => void;
 }) {
   const color = useColors();
   const { t } = useI18n();
@@ -31,12 +32,12 @@ export function Select<T extends string>({ label, value, options, onChange, plac
   const current = options.find((o) => o.value === value)?.label;
   const shown = useMemo(() => { const f = fold(q.trim()); return f ? options.filter((o) => fold(o.label).includes(f)) : options; }, [q, options]);
   useEffect(() => { if (!open) setQ(''); }, [open]);
-  const close = () => { setOpen(false); setQ(''); };
+  const close = () => { setOpen(false); setQ(''); onClose?.(); };
   return (
     <View style={{ gap: 8, width }}>
       <Text style={{ fontSize: font.label, fontWeight: '600', color: color.text }}>{label}</Text>
       <Pressable accessibilityRole="combobox" accessibilityLabel={`${label}: ${current ?? placeholder}`} accessibilityState={{ expanded: open }} onPress={() => (open ? close() : setOpen(true))}
-        style={{ minHeight: MIN_TOUCH, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, borderWidth: 2, borderColor: color.text, borderRadius: 12 }}>
+        style={{ minHeight: MIN_TOUCH, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, borderWidth: error || invalid ? 3 : 2, borderColor: error || invalid ? color.danger : color.text, borderRadius: 12 }}>
         <Text style={{ fontSize: valueSize, color: current ? color.text : color.muted }}>{current ?? placeholder}</Text>
         <Text accessible={false} style={{ fontSize: font.label, color: color.text }}>{open ? '▴' : '▾'}</Text>
       </Pressable>
@@ -55,6 +56,7 @@ export function Select<T extends string>({ label, value, options, onChange, plac
           </ScrollView>
         </View>
       ) : null}
+      {error ? <FieldError>{error}</FieldError> : null}
     </View>
   );
 }

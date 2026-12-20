@@ -1,3 +1,4 @@
+import type React from 'react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -14,7 +15,7 @@ let insideTouch = false;
 // Called by the root layout on every touch/click start. Closes the open dropdown unless the same
 // touch landed inside a Select (its own capture handler runs right after this one, same tick).
 export function dismissOpenSelect() {
-  if (!openId) return;
+  if (!openId || Platform.OS === 'web') return; // web uses a document listener inside Select
   insideTouch = false;
   setTimeout(() => {
     if (!insideTouch && openId) closers.get(openId)?.();
@@ -46,6 +47,7 @@ export function Select<T extends string>({ label, value, options, onChange, plac
   const shown = useMemo(() => { const f = fold(q.trim()); return f ? options.filter((o) => fold(o.label).includes(f)) : options; }, [q, options]);
   useEffect(() => { if (!open) setQ(''); }, [open]);
   const close = () => { setOpen(false); setQ(''); onClose?.(); };
+  const boxRef = useRef<React.ComponentRef<typeof View>>(null);
   const closeRef = useRef(close);
   closeRef.current = close;
   useEffect(() => {
@@ -55,11 +57,25 @@ export function Select<T extends string>({ label, value, options, onChange, plac
   useEffect(() => {
     if (!open || Platform.OS !== 'web') return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') closeRef.current(); };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    // Any press that starts outside this dropdown (its field and its list) closes it.
+    const onDown = (e: Event) => {
+      const el = boxRef.current as unknown as { contains?: (n: Node) => boolean } | null;
+      if (el?.contains && e.target instanceof Node && el.contains(e.target)) return;
+      closeRef.current();
+    };
+    document.addEventListener('keydown', onKey, true);
+    document.addEventListener('pointerdown', onDown, true);
+    document.addEventListener('mousedown', onDown, true);
+    document.addEventListener('touchstart', onDown, true);
+    return () => {
+      document.removeEventListener('keydown', onKey, true);
+      document.removeEventListener('pointerdown', onDown, true);
+      document.removeEventListener('mousedown', onDown, true);
+      document.removeEventListener('touchstart', onDown, true);
+    };
   }, [open]);
   return (
-    <View style={{ gap: 8, width }} onStartShouldSetResponderCapture={() => { insideTouch = true; return false; }}>
+    <View ref={boxRef} style={{ gap: 8, width }} onStartShouldSetResponderCapture={() => { insideTouch = true; return false; }}>
       <Text style={{ fontSize: font.label, fontWeight: '600', color: color.text }}>{label}</Text>
       <Pressable accessibilityRole="combobox" accessibilityLabel={`${label}: ${current ?? placeholder}`} accessibilityState={{ expanded: open }} onPress={() => (open ? close() : setOpen(true))}
         style={{ minHeight: MIN_TOUCH, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, borderWidth: error || invalid ? 3 : 2, borderColor: error || invalid ? color.danger : color.text, borderRadius: 12 }}>

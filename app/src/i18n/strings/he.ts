@@ -1118,4 +1118,13 @@ export const he: Record<Key, string> = {
   "weather.sky.snow": "שלג",
   "weather.sky.showers": "ממטרים",
   "weather.sky.storm": "סופת רעמים",
+  "cards.title": "מה מוצג בדף היום",
+  "cards.intro": "בחרו מה לראות קודם בדף היום. השאר נשאר תחת עוד. שירותי חירום תמיד מוצגים.",
+  "cards.more": "עוד",
+  "cards.less": "הצג פחות",
+  "cards.choose": "בחירת מה מוצג בדף היום",
+  "cards.reset": "השתמש ברשימה הקצרה",
+  "cards.saved": "נשמר.",
+  "cards.errSave": "לא ניתן היה לשמור. נסו שוב.",
+  "cards.tile": "מה מוצג בדף היום",
 };

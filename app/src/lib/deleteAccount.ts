@@ -1,5 +1,6 @@
 import { FunctionsHttpError } from '@supabase/supabase-js';
 import { clearMoods } from './moodCheckin';
+import { clearCards } from './todayCards';
 import { supabase } from './supabase';
 
 export type DeleteError = 'twostep' | 'notSetUp' | 'signin' | 'failed';
@@ -17,7 +18,7 @@ export async function deleteMyAccount(): Promise<{ ok: true } | { ok: false; err
     }
     return { ok: false, error: 'failed' };
   }
-  if (uid) await clearMoods(uid); // the device-only mood answers go with the account
+  if (uid) { await clearMoods(uid); await clearCards(uid); } // the device-only mood answers and Today choice go with the account
   await supabase.auth.signOut({ scope: 'local' });
   return { ok: true };
 }

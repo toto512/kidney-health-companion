@@ -23,7 +23,7 @@ export default function CalendarAppScreen() {
   useEffect(() => { let alive = true; void loadCalendarApp().then((v) => { if (alive && v) setChoice(v); }); return () => { alive = false; }; }, []);
 
   const finish = () => {
-    if (wizard) { setFlash(t('profile.saved')); router.replace('/'); }
+    if (wizard) { setFlash(t('profile.saved')); router.replace('/feature/choose-cards?first=1'); } // last optional wizard step
     else router.canGoBack() ? router.back() : router.replace('/');
   };
   async function save() {

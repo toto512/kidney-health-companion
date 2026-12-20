@@ -1118,4 +1118,13 @@ export const fr: Record<Key, string> = {
   "weather.sky.snow": "Neige",
   "weather.sky.showers": "Averses",
   "weather.sky.storm": "Orage",
+  "cards.title": "Ce que Aujourd'hui affiche",
+  "cards.intro": "Choisissez ce que vous voulez voir en premier dans Aujourd'hui. Le reste reste sous Plus. Les services d'urgence s'affichent toujours.",
+  "cards.more": "Plus",
+  "cards.less": "Afficher moins",
+  "cards.choose": "Choisir ce qui s'affiche",
+  "cards.reset": "Utiliser la liste courte",
+  "cards.saved": "Enregistré.",
+  "cards.errSave": "Impossible d'enregistrer. Réessayez.",
+  "cards.tile": "Ce qui s'affiche",
 };

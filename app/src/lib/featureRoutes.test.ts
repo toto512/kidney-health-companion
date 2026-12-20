@@ -46,6 +46,15 @@ describe('first-login wizard', () => {
     expect(line).toContain("'/feature/calendar-app'");
     expect(line).toContain("'/feature/my-people'");
   });
+  it('ends with the Today cards step, also let through the two-step offer redirect', () => {
+    const layout = src('../app/_layout.tsx');
+    const line = layout.split('\n').find((l) => l.includes('/offer-two-step" />')) ?? '';
+    expect(line).toContain("'/feature/choose-cards'");
+    expect(src('../app/feature/calendar-app.tsx')).toContain('/feature/choose-cards?first=1');
+  });
+  it('Emergency services is not one of the Today choices and Today always renders it', () => {
+    expect(src('../app/(tabs)/index.tsx')).toContain("t('today.emergencyTitle')");
+  });
 });
 
 describe('My conditions shows only what the person chose', () => {

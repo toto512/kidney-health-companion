@@ -16,6 +16,7 @@ export default function SettingsScreen() {
         <H1>{t('me.settings')}</H1>
         <Body>{t('profile.textSizeBody')}</Body>
         <Segmented label={t('profile.textSize')} value={step} options={TEXT_STEPS.map((s) => ({ value: s, label: stepLabel(t, s, TEXT_STEP_LABELS[s]) }))} onChange={setStep} />
+        <BigButton variant="secondary" label={t('cards.choose')} onPress={() => router.push('/feature/choose-cards')} />
         <BigButton variant="secondary" label={t('me.language')} onPress={() => router.push('/feature/language')} />
         <BigButton variant="secondary" label={t('tab.profile')} onPress={() => router.back()} />
         <View style={{ height: 110 }} />

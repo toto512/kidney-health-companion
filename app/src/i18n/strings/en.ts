@@ -1117,5 +1117,14 @@ export const en = {
   "weather.sky.snow": "Snow",
   "weather.sky.showers": "Showers",
   "weather.sky.storm": "Thunderstorm",
+  "cards.title": "What Today shows",
+  "cards.intro": "Pick what you want to see first on Today. The rest stays under More. Emergency services always shows.",
+  "cards.more": "More",
+  "cards.less": "Show less",
+  "cards.choose": "Choose what Today shows",
+  "cards.reset": "Use the short list",
+  "cards.saved": "Saved.",
+  "cards.errSave": "Could not save. Try again.",
+  "cards.tile": "What Today shows",
 } as const;
 export type Key = keyof typeof en;

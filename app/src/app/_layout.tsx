@@ -1,6 +1,7 @@
 import { Redirect, Slot, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
+import { dismissOpenSelect } from '@/components/Select';
 import { GateScreen } from '@/components/GateScreen';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { I18nProvider } from '@/i18n/I18nProvider';
@@ -20,7 +21,7 @@ function Guard() {
   if (session && !needsMfa && !recovery && profileComplete === true && offered === false && aal !== 'aal2' && path !== '/offer-two-step' && path !== '/feature/two-step' && path !== '/feature/recovery-codes' && path !== '/feature/my-people' && path !== '/feature/call-contact' && path !== '/feature/calendar-app' && path !== '/feature/choose-cards') return <Redirect href="/offer-two-step" />;
   if (session && !needsMfa && !recovery && (isAuthRoute || path === '/mfa-verify')) return <Redirect href="/" />;
   return (
-    <View style={{ flex: 1, backgroundColor: color.bg }} onStartShouldSetResponderCapture={() => { touch(); return false; }}>
+    <View style={{ flex: 1, backgroundColor: color.bg }} onStartShouldSetResponderCapture={() => { touch(); dismissOpenSelect(); return false; }}>
       <Slot />
     </View>
   );

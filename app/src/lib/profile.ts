@@ -105,19 +105,56 @@ export function parseWeightKg(unit: WeightUnit, value: string): number | null {
 export const isProfileComplete = (p: { country_code?: string | null; dob?: string | null; sex_at_birth?: string | null; height_cm?: number | null; weight_kg?: number | null } | null | undefined) =>
   !!p && !!p.country_code && !!p.dob && !!p.sex_at_birth && p.height_cm != null && p.weight_kg != null;
 
-// `today` is injected so the check is testable. Date format is YYYY-MM-DD.
-export function parseProfile(f: { name: string; dob: string; sex: string; height: string; heightFt?: string; heightIn?: string; heightUnit?: HeightUnit; weight: string; weightUnit?: WeightUnit; country: string }, today: Date): ProfileResult {
-  if (!f.country || !WORLD_COUNTRIES.some((c) => c.code === f.country)) return { ok: false, error: 'Choose your country.' };
-  const name = f.name.trim();
-  if (name.length > 80) return { ok: false, error: 'Name is too long.' };
-  const parsed = parseDobText(f.dob, f.country, today);
-  if (!parsed) return { ok: false, error: 'Enter your date of birth as a real past date, for example 1950-03-27 or 27-03-1950.' };
-  const d = parsed.iso;
-  if (!SEX_OPTIONS.some((o) => o.value === f.sex)) return { ok: false, error: 'Choose your sex at birth.' };
+export type ProfileForm = { name: string; dob: string; sex: string; height: string; heightFt?: string; heightIn?: string; heightUnit?: HeightUnit; weight: string; weightUnit?: WeightUnit; country: string };
+export type ProfileField = 'country' | 'name' | 'dob' | 'sex' | 'height' | 'weight';
+// Field order on the screen, so "first problem" and "first highlighted field" are the same one.
+export const PROFILE_FIELD_ORDER: ProfileField[] = ['country', 'name', 'sex', 'dob', 'height', 'weight'];
+
+// One message per field that is wrong (the messages are English keys, translated by trError). Empty object means the form is valid.
+export function profileErrors(f: ProfileForm, today: Date): Partial<Record<ProfileField, string>> {
+  const e: Partial<Record<ProfileField, string>> = {};
+  if (!f.country || !WORLD_COUNTRIES.some((c) => c.code === f.country)) e.country = 'Choose your country.';
+  if (f.name.trim().length > 80) e.name = 'Name is too long.';
+  if (!parseDobText(f.dob, f.country, today)) e.dob = 'Enter your date of birth as a real past date, for example 1950-03-27 or 27-03-1950.';
+  if (!SEX_OPTIONS.some((o) => o.value === f.sex)) e.sex = 'Choose your sex at birth.';
   const hu = f.heightUnit ?? 'cm', wu = f.weightUnit ?? 'kg';
-  const h = parseHeightCm(hu, f.height, f.heightFt ?? '', f.heightIn ?? '');
-  if (h === null) return { ok: false, error: hu === 'cm' ? 'Enter your height in cm, from 50 to 250. For example 168, 168 cm or 1.68.' : 'Enter your height as feet and inches, for example 5 ft 3 in, 5\'3 or 5.3. The total must be between 1 ft 8 in and 8 ft 2 in.' };
-  const w = parseWeightKg(wu, f.weight);
-  if (w === null) return { ok: false, error: wu === 'kg' ? 'Enter your weight in kg, from 20 to 400.' : 'Enter your weight in lb, from 45 to 880.' };
-  return { ok: true, value: { name: name || null, dob: d, sex_at_birth: f.sex as Sex, height_cm: h, weight_kg: w, country_code: f.country } };
+  if (parseHeightCm(hu, f.height, f.heightFt ?? '', f.heightIn ?? '') === null) e.height = hu === 'cm' ? 'Enter your height in cm, from 50 to 250. For example 168, 168 cm or 1.68.' : 'Enter your height as feet and inches, for example 5 ft 3 in, 5\'3 or 5.3. The total must be between 1 ft 8 in and 8 ft 2 in.';
+  if (parseWeightKg(wu, f.weight) === null) e.weight = wu === 'kg' ? 'Enter your weight in kg, from 20 to 400.' : 'Enter your weight in lb, from 45 to 880.';
+  return e;
 }
+
+// `today` is injected so the check is testable. Date format is YYYY-MM-DD.
+export function parseProfile(f: ProfileForm, today: Date): ProfileResult {
+  const errors = profileErrors(f, today);
+  const first = PROFILE_FIELD_ORDER.find((k) => errors[k]);
+  if (first) return { ok: false, error: errors[first] as string };
+  const hu = f.heightUnit ?? 'cm', wu = f.weightUnit ?? 'kg';
+  const h = parseHeightCm(hu, f.height, f.heightFt ?? '', f.heightIn ?? '') as number;
+  const w = parseWeightKg(wu, f.weight) as number;
+  const d = (parseDobText(f.dob, f.country, today) as { iso: string }).iso;
+  return { ok: true, value: { name: f.name.trim() || null, dob: d, sex_at_birth: f.sex as Sex, height_cm: h, weight_kg: w, country_code: f.country } };
+}
+
+// Dropdown helpers. Date of birth is chosen as day, month and year; the form still keeps one text value (YYYY-MM-DD) so typing stays a fallback.
+export const MIN_BIRTH_YEAR = 1900;
+export const birthYears = (today: Date): number[] => Array.from({ length: today.getUTCFullYear() - MIN_BIRTH_YEAR + 1 }, (_, i) => today.getUTCFullYear() - i);
+export const splitDob = (text: string, country: string | null | undefined, today: Date): { y: string; m: string; d: string } => {
+  const p = parseDobText(text, country, today);
+  if (!p) return { y: '', m: '', d: '' };
+  const [y, m, d] = p.iso.split('-');
+  return { y, m: String(Number(m)), d: String(Number(d)) };
+};
+// All three chosen gives YYYY-MM-DD, with the day pulled back to the last day of a shorter month. Anything missing gives ''.
+export const joinDob = (y: string, m: string, d: string): string => {
+  if (!y || !m || !d) return '';
+  const last = new Date(Date.UTC(Number(y), Number(m), 0)).getUTCDate();
+  return `${y}-${m.padStart(2, '0')}-${String(Math.min(Number(d), last)).padStart(2, '0')}`;
+};
+// Height lists: whole cm (the saved value, if it has a decimal, is added so it still shows), and feet 1 to 8 with inches 0 to 11.
+export const HEIGHT_CM_RANGE = { min: 50, max: 250 } as const;
+export const heightCmOptions = (current: string): string[] => {
+  const base = Array.from({ length: HEIGHT_CM_RANGE.max - HEIGHT_CM_RANGE.min + 1 }, (_, i) => String(HEIGHT_CM_RANGE.min + i));
+  const n = Number(current);
+  if (current && Number.isFinite(n) && n >= HEIGHT_CM_RANGE.min && n <= HEIGHT_CM_RANGE.max && !base.includes(String(n))) base.push(String(n));
+  return base.sort((a, b) => Number(a) - Number(b));
+};

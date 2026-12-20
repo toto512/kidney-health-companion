@@ -22,7 +22,7 @@ function CallButtons({ country }: { country: string }) {
   return (
     <>
       {targets.map((d) => (
-        <BigButton key={d.tel} label={dialText(t, d)} onPress={() => { Linking.openURL(d.tel).catch(() => setFailed(true)); }} />
+        <BigButton variant="danger" key={d.tel} label={dialText(t, d)} onPress={() => { Linking.openURL(d.tel).catch(() => setFailed(true)); }} />
       ))}
       {Platform.OS === 'web' ? <Body>{t('contact.webNote')}</Body> : null}
       {failed ? <Body tone="danger">{t('emergency.failed')}</Body> : null}

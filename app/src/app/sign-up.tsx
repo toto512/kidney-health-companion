@@ -91,9 +91,8 @@ export default function SignUp() {
 
   return (
     <AuthScreen title={t('auth.createTitle')} disclaimer>
-        <Field label={t('auth.email')} value={email} onChangeText={(v) => { setEmail(v); setMsg(''); }} autoCapitalize="none" keyboardType="email-address" autoComplete="email" onBlur={() => setEmailLeft(true)} />
-        {!emailOk && ((emailLeft && email.length > 0) || tapped) ? <HintLine kind="problem">{t('auth.emailHint')}</HintLine> : null}
-        <Field label={t('auth.passwordMin')} value={password} onChangeText={(v) => { setPassword(v); setMsg(''); }} secureTextEntry autoComplete="new-password" />
+        <Field label={t('auth.email')} value={email} onChangeText={(v) => { setEmail(v); setMsg(''); }} autoCapitalize="none" keyboardType="email-address" autoComplete="email" onBlur={() => setEmailLeft(true)} error={!emailOk && ((emailLeft && email.length > 0) || tapped) ? t('auth.emailHint') : undefined} />
+        <Field label={t('auth.passwordMin')} value={password} onChangeText={(v) => { setPassword(v); setMsg(''); }} secureTextEntry autoComplete="new-password" invalid={!pwOk && (password.length > 0 || tapped)} />
         <PasswordHint password={password} forceShow={tapped} />
         <Captcha onToken={setCaptchaToken} />
         {msg ? <Body>{msg}</Body> : null}

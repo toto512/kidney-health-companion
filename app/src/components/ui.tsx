@@ -58,7 +58,7 @@ export function Body({ children, tone, rtl, ltr }: { children: ReactNode; tone?:
   return <Text style={[s.body, tone === 'danger' && { color: color.danger }, rtl && { writingDirection: 'rtl', textAlign: 'right' }, ltr && { writingDirection: 'ltr', textAlign: 'left' }]}>{children}</Text>;
 }
 
-export function BigButton({ label, onPress, disabled, variant }: { label: string; onPress: () => void; disabled?: boolean; variant?: 'secondary' }) {
+export function BigButton({ label, onPress, disabled, variant }: { label: string; onPress: () => void; disabled?: boolean; variant?: 'secondary' | 'danger' }) {
   const s = useStyles(); const color = useColors();
   return (
     <Pressable
@@ -66,7 +66,7 @@ export function BigButton({ label, onPress, disabled, variant }: { label: string
       accessibilityLabel={label}
       disabled={disabled}
       onPress={onPress}
-      style={[s.btn, variant === 'secondary' && s.btnSecondary, disabled && { opacity: 0.5 }]}
+      style={[s.btn, variant === 'secondary' && s.btnSecondary, variant === 'danger' && { backgroundColor: color.danger }, disabled && { opacity: 0.5 }]}
     >
       <Text style={[s.btnText, variant === 'secondary' && { color: color.primary }]}>{label}</Text>
     </Pressable>
@@ -95,14 +95,28 @@ export function SectionHeader({ icon, accent, children }: { icon: string; accent
   );
 }
 
-export function Field(props: TextInputProps & { label: string }) {
+// `error` (already translated) turns the border red and shows the message right under the box.
+export function Field(props: TextInputProps & { label: string; error?: string; invalid?: boolean }) {
   const s = useStyles(); const color = useColors();
-  const { label, ...rest } = props;
+  const { label, error: errorText, invalid, ...rest } = props;
+  const error = errorText || invalid;
   const [focus, setFocus] = useState(false);
   return (
     <View style={{ gap: space.s }}>
       <Text style={s.label}>{label}</Text>
-      <TextInput accessibilityLabel={label} style={[s.input, focus && s.inputFocus]} placeholderTextColor={color.muted} onFocus={() => setFocus(true)} onBlur={() => setFocus(false)} {...rest} />
+      <TextInput accessibilityLabel={label} style={[s.input, focus && s.inputFocus, !!error && { borderColor: color.danger, borderWidth: 3 }]} placeholderTextColor={color.muted} onFocus={() => setFocus(true)} {...rest} onBlur={(e) => { setFocus(false); rest.onBlur?.(e); }} aria-invalid={!!error} />
+      {errorText ? <FieldError>{errorText}</FieldError> : null}
+    </View>
+  );
+}
+
+// Message under a form box that is wrong. Colour plus a "!" mark, so it does not rely on colour alone.
+export function FieldError({ children }: { children: ReactNode }) {
+  const color = useColors();
+  return (
+    <View accessible accessibilityRole="alert" style={{ flexDirection: 'row', gap: space.s, alignItems: 'flex-start' }}>
+      <Text accessible={false} style={{ fontSize: font.body, fontWeight: '800', color: color.danger, lineHeight: font.body * 1.4 }}>!</Text>
+      <Text style={{ flex: 1, fontSize: font.body, fontWeight: '600', color: color.danger, lineHeight: font.body * 1.4 }}>{children}</Text>
     </View>
   );
 }

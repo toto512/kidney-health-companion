@@ -141,7 +141,7 @@ export default function Today() {
             <CardNote>{emergencyNote}</CardNote>
           </Card>
           {emergencyDialFor(country).slice(0, 2).map((d) => (
-            <BigButton key={d.tel} label={dialText(t, d)} onPress={() => { Linking.openURL(d.tel).catch(() => {}); }} />
+            <BigButton variant="danger" key={d.tel} label={dialText(t, d)} onPress={() => { Linking.openURL(d.tel).catch(() => {}); }} />
           ))}
           <Card title={t('today.peopleTitle')} icon="👥" accent="teal" onPress={() => router.push('/feature/my-people')}>
             <CardNote>{people && people.length ? t('today.peopleNoteSome') : t('today.peopleNoteNone')}</CardNote>
